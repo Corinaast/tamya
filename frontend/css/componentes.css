@@ -1,0 +1,26 @@
+/* Componentes reutilizables · Responsable: Frontend y UX
+   Fase 0: paneles, pestañas y sellos de estado. */
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%), var(--superficie);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  box-shadow: var(--sombra);
+  min-width: 0;
+}
+.panel-titulo { font-size: 15px; margin-bottom: 8px; }
+.subtitulo { color: var(--texto-2); font-size: 12px; margin-bottom: 10px; }
+
+.pestana {
+  background: transparent; border: none; border-bottom: 2px solid transparent;
+  padding: 8px 14px; color: var(--texto-2); font-weight: 600;
+}
+.pestana.activa { color: var(--texto); border-bottom-color: var(--acento); }
+
+.sello-demo {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(251, 179, 21, 0.5); color: #ffd36b; background: rgba(251, 179, 21, 0.08);
+}
+.estado-api { font-size: 12px; color: var(--texto-3); }
+.estado-api.ok { color: #6fe07f; }
+.estado-api.error { color: #ff8e8e; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAMYA · Territorio, Agua, Monitoreo y Alerta</title>
+  <meta name="description" content="Prototipo académico de simulación de inundaciones, índice de riesgo y alerta temprana con datos demostrativos.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+</head>
+<body>
+  <!-- ============ Barra superior ============ -->
+  <header class="barra-superior">
+    <div class="marca">
+      <img src="assets/logo.svg" alt="" class="marca-logo">
+      <div>
+        <h1 class="marca-nombre">TAMYA</h1>
+        <p class="marca-lema">Territorio, Agua, Monitoreo y Alerta</p>
+      </div>
+    </div>
+    <div class="barra-estado">
+      <span class="sello-demo" title="Los datos no corresponden a mediciones reales">Prototipo académico · Datos demostrativos</span>
+      <span id="estado-api" class="estado-api">● API sin conectar</span>
+    </div>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <button class="pestana activa" data-vista="vista-panel">Panel de control</button>
+    <button class="pestana" data-vista="vista-historial">Historial y comparación</button>
+    <button class="pestana" data-vista="vista-incidentes">Incidentes y socavones</button>
+    <button class="pestana" data-vista="vista-acerca">Acerca de</button>
+  </nav>
+
+  <main>
+    <!-- Fase 0: cada vista muestra qué contendrá. El contenido real llega en las fases 2 a 6. -->
+    <section id="vista-panel" class="vista">
+      <div class="grid-esqueleto">
+        <article class="panel"><h2 class="panel-titulo">Indicadores</h2><p class="subtitulo">Índice máximo, sectores en alerta, población expuesta, nivel del cauce y lluvia acumulada.</p></article>
+        <article class="panel"><h2 class="panel-titulo">Simulador de lluvia</h2><p class="subtitulo">Lluvia moderada, intensa o extrema con intensidad, duración y drenaje ajustables.</p></article>
+        <article class="panel"><h2 class="panel-titulo">Mapa de riesgo</h2><p class="subtitulo">Sectores vulnerables sobre OpenStreetMap con su nivel de riesgo.</p></article>
+        <article class="panel"><h2 class="panel-titulo">Alertas y asistente</h2><p class="subtitulo">Alertas preventivas y críticas, y un asistente que explica cada resultado.</p></article>
+      </div>
+    </section>
+
+    <section id="vista-historial" class="vista" hidden>
+      <article class="panel"><h2 class="panel-titulo">Historial y comparación</h2><p class="subtitulo">Simulaciones guardadas y comparación entre dos escenarios.</p></article>
+    </section>
+
+    <section id="vista-incidentes" class="vista" hidden>
+      <article class="panel"><h2 class="panel-titulo">Incidentes y socavones</h2><p class="subtitulo">Registro de socavones e incidentes ubicados en el mapa.</p></article>
+    </section>
+
+    <section id="vista-acerca" class="vista" hidden>
+      <article class="panel"><h2 class="panel-titulo">Acerca de TAMYA</h2><p class="subtitulo">Equipo, alcance del prototipo y aviso de uso.</p></article>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>TAMYA · Prototipo académico</span>
+    <span>No es un servicio oficial de predicción ni de emergencias. Emergencias reales: ECU 911.</span>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
