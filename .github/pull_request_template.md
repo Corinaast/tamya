@@ -8,7 +8,7 @@
 - [ ] Alertas, asistente y pruebas (Christopher)
 
 ## ¿Cómo se probó?
-- [ ] `scripts\pruebas.ps1` pasa sin errores
+- [ ] `pytest` pasa sin errores dentro de la carpeta backend
 - [ ] Probé el panel en http://127.0.0.1:8000 y no hay errores en la consola (F12)
 - [ ] Adjunto captura de pantalla si cambia la interfaz
 
