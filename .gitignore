@@ -1,0 +1,14 @@
+# Entorno y secretos
+.venv/
+.env
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# Base de datos local (cada integrante genera la suya)
+backend/*.db
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
