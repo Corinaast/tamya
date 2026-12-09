@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TAMYA">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#25c4d8"/>
+      <stop offset="1" stop-color="#3d8bfd"/>
+    </linearGradient>
+    <clipPath id="gota">
+      <path d="M32 4 C32 4 12 28 12 41 a20 20 0 0 0 40 0 C52 28 32 4 32 4 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M32 4 C32 4 12 28 12 41 a20 20 0 0 0 40 0 C52 28 32 4 32 4 Z" fill="#0f233b" stroke="url(#g)" stroke-width="3"/>
+  <g clip-path="url(#gota)">
+    <path d="M6 40 q6.5 -5 13 0 t13 0 t13 0 t13 0 V64 H6 Z" fill="url(#g)" opacity="0.95"/>
+    <path d="M6 48 q6.5 -5 13 0 t13 0 t13 0 t13 0" fill="none" stroke="#0f233b" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <path d="M32 16 v14 M26 24 l6 6 6 -6" fill="none" stroke="#e9f2fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
