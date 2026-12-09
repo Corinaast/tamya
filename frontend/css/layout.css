@@ -1,0 +1,81 @@
+/* Distribución de la página · Responsable: Frontend y UX */
+.barra-superior {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: rgba(6, 17, 31, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borde-suave);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca-logo { width: 40px; height: 40px; }
+.marca-nombre {
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  background: var(--degradado-marca);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.marca-lema { margin: 0; font-size: 12px; color: var(--texto-2); }
+.barra-escenario { display: flex; align-items: center; gap: 8px; margin-left: 24px; }
+.barra-escenario label { color: var(--texto-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.barra-escenario select {
+  background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio-chico);
+  padding: 6px 10px; min-width: 300px;
+}
+.barra-estado { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+.pestanas { display: flex; gap: 4px; padding: 12px 24px 0; }
+
+main { padding: 16px 24px 24px; }
+.vista { display: flex; flex-direction: column; gap: var(--espacio); }
+
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--espacio); }
+
+.grid-principal {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 380px;
+  gap: var(--espacio);
+  height: 700px;
+}
+.grid-principal > * { min-height: 0; }
+#panel-simulador { overflow-y: auto; }
+.columna-derecha { display: flex; flex-direction: column; gap: var(--espacio); min-height: 0; }
+
+.grid-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio); }
+.grid-inferior { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: var(--espacio); }
+.grid-historial { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--espacio); }
+.grid-acerca { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--espacio); }
+.ancho-completo { grid-column: 1 / -1; }
+
+.pie {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 24px; border-top: 1px solid var(--borde-suave);
+  color: var(--texto-3); font-size: 12px;
+}
+
+@media (max-width: 1280px) {
+  .grid-principal { grid-template-columns: 300px minmax(0, 1fr); height: auto; }
+  .grid-principal > :not(.columna-derecha) { height: 700px; }
+  .columna-derecha { grid-column: 1 / -1; flex-direction: row; }
+  .columna-derecha > * { flex: 1; height: 460px; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .grid-inferior { grid-template-columns: 1fr 1fr; }
+  .grid-inferior > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .barra-superior { flex-wrap: wrap; }
+  .barra-escenario { margin-left: 0; }
+  .barra-escenario select { min-width: 0; width: 100%; }
+  .grid-principal, .grid-graficos, .grid-inferior, .grid-historial, .grid-acerca { grid-template-columns: 1fr; }
+  .columna-derecha { flex-direction: column; }
+  .grid-principal > :not(.columna-derecha) { height: auto; }
+  #mapa { min-height: 420px; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  main { padding: 12px; }
+}
