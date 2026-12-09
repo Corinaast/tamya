@@ -1,0 +1,55 @@
+// Cliente de la API REST · Responsable: Frontend y UX
+// Todas las llamadas al backend pasan por aquí, así se cambia la URL en un solo lugar.
+import { API_BASE } from "./config.js";
+
+async function solicitar(ruta, opciones = {}) {
+  const respuesta = await fetch(API_BASE + ruta, {
+    headers: { "Content-Type": "application/json" },
+    ...opciones,
+  });
+  if (!respuesta.ok) {
+    let detalle = `Error ${respuesta.status}`;
+    try {
+      const cuerpo = await respuesta.json();
+      detalle = typeof cuerpo.detail === "string" ? cuerpo.detail : "Datos no válidos";
+    } catch {
+      /* la respuesta no era JSON */
+    }
+    throw new Error(detalle);
+  }
+  return respuesta.status === 204 ? null : respuesta.json();
+}
+
+const enviar = (metodo, datos) => ({ method: metodo, body: JSON.stringify(datos) });
+const consulta = (parametros) => {
+  const limpios = Object.entries(parametros).filter(([, v]) => v !== undefined && v !== null);
+  return limpios.length ? "?" + new URLSearchParams(limpios).toString() : "";
+};
+
+export const api = {
+  salud: () => solicitar("/api/salud"),
+  info: () => solicitar("/api/sistema/info"),
+  estadisticas: () => solicitar("/api/estadisticas/resumen"),
+
+  escenarios: () => solicitar("/api/escenarios"),
+  escenario: (id) => solicitar(`/api/escenarios/${encodeURIComponent(id)}`),
+
+  presets: () => solicitar("/api/simulaciones/presets"),
+  previsualizar: (p) => solicitar("/api/simulaciones/previsualizar", enviar("POST", p)),
+  guardar: (p) => solicitar("/api/simulaciones", enviar("POST", p)),
+  umbrales: (p) => solicitar("/api/simulaciones/umbrales", enviar("POST", p)),
+  historial: (escenarioId) => solicitar("/api/simulaciones" + consulta({ escenario_id: escenarioId })),
+  simulacion: (id) => solicitar(`/api/simulaciones/${id}`),
+  eliminarSimulacion: (id) => solicitar(`/api/simulaciones/${id}`, { method: "DELETE" }),
+  comparar: (a, b) => solicitar("/api/simulaciones/comparar" + consulta({ a, b })),
+
+  alertas: (escenarioId) => solicitar("/api/alertas" + consulta({ escenario_id: escenarioId })),
+  atenderAlerta: (id) => solicitar(`/api/alertas/${id}/atender`, { method: "PATCH" }),
+
+  incidentes: (escenarioId) => solicitar("/api/incidentes" + consulta({ escenario_id: escenarioId })),
+  crearIncidente: (datos) => solicitar("/api/incidentes", enviar("POST", datos)),
+  eliminarIncidente: (id) => solicitar(`/api/incidentes/${id}`, { method: "DELETE" }),
+
+  asistenteInfo: () => solicitar("/api/asistente/info"),
+  consultar: (datos) => solicitar("/api/asistente/consultar", enviar("POST", datos)),
+};
