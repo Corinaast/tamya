@@ -63,6 +63,7 @@ async function guardar(datosFormulario) {
     const creado = await api.crearIncidente(datos);
     aviso(`Incidente #${creado.id} registrado en ${nombreSector(creado.sector_id)}.`);
     await recargarIncidentes();
+    emitir("resimular"); // la vulnerabilidad del sector cambió
   } catch (error) {
     aviso(`No se pudo registrar: ${error.message}`, "error");
   }
@@ -80,6 +81,7 @@ export function iniciarIncidentes() {
     try {
       await api.eliminarIncidente(boton.dataset.eliminar);
       await recargarIncidentes();
+      emitir("resimular");
     } catch (error) {
       aviso(error.message, "error");
     }
