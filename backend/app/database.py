@@ -1,11 +1,12 @@
-"""Conexión a SQLite y esquema de las cuatro tablas.
+"""Acceso a la base de datos SQLite de TAMYA.
+
 Responsable: Backend y Simulación.
-Aquí solo vive el esquema. Las consultas SQL van únicamente en app/repos/.
+Se usa el módulo estándar sqlite3 para que todo el equipo vea el SQL real.
 """
 import sqlite3
 from contextlib import contextmanager
 
-from app import config
+from . import config
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS simulaciones (
@@ -16,9 +17,10 @@ CREATE TABLE IF NOT EXISTS simulaciones (
     intensidad_mm_h     REAL    NOT NULL,
     duracion_h          REAL    NOT NULL,
     factor_drenaje      REAL    NOT NULL,
-    humedad_suelo       REAL    NOT NULL,
+    humedad_suelo       TEXT    NOT NULL,
     patron              TEXT    NOT NULL,
     indice_max          REAL    NOT NULL,
+    indice_promedio     REAL    NOT NULL,
     nivel_max           TEXT    NOT NULL,
     sectores_en_alerta  INTEGER NOT NULL,
     poblacion_expuesta  INTEGER NOT NULL,
@@ -30,6 +32,7 @@ CREATE TABLE IF NOT EXISTS resultados_sector (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     simulacion_id       INTEGER NOT NULL REFERENCES simulaciones(id) ON DELETE CASCADE,
     sector_id           TEXT    NOT NULL,
+    sector_nombre       TEXT    NOT NULL,
     indice              REAL    NOT NULL,
     nivel               TEXT    NOT NULL,
     profundidad_max_cm  REAL    NOT NULL,
@@ -39,58 +42,64 @@ CREATE TABLE IF NOT EXISTS resultados_sector (
 );
 
 CREATE TABLE IF NOT EXISTS alertas (
-    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    simulacion_id       INTEGER NOT NULL REFERENCES simulaciones(id) ON DELETE CASCADE,
-    sector_id           TEXT    NOT NULL,
-    tipo                TEXT    NOT NULL CHECK (tipo IN ('preventiva', 'critica')),
-    indice              REAL    NOT NULL,
-    mensaje             TEXT    NOT NULL,
-    atendida            INTEGER NOT NULL DEFAULT 0 CHECK (atendida IN (0, 1)),
-    creada_en           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    simulacion_id   INTEGER NOT NULL REFERENCES simulaciones(id) ON DELETE CASCADE,
+    escenario_id    TEXT    NOT NULL,
+    sector_id       TEXT    NOT NULL,
+    sector_nombre   TEXT    NOT NULL,
+    tipo            TEXT    NOT NULL CHECK (tipo IN ('preventiva', 'critica')),
+    indice          REAL    NOT NULL,
+    mensaje         TEXT    NOT NULL,
+    atendida        INTEGER NOT NULL DEFAULT 0,
+    creada_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
 CREATE TABLE IF NOT EXISTS incidentes (
-    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    escenario_id        TEXT    NOT NULL,
-    sector_id           TEXT    NOT NULL,
-    tipo                TEXT    NOT NULL,
-    severidad           TEXT    NOT NULL CHECK (severidad IN ('leve', 'moderada', 'grave')),
-    descripcion         TEXT,
-    lat                 REAL    NOT NULL,
-    lng                 REAL    NOT NULL,
-    es_demo             INTEGER NOT NULL DEFAULT 0 CHECK (es_demo IN (0, 1)),
-    creada_en           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    escenario_id    TEXT    NOT NULL,
+    sector_id       TEXT,
+    tipo            TEXT    NOT NULL,
+    severidad       TEXT    NOT NULL CHECK (severidad IN ('leve', 'moderada', 'grave')),
+    descripcion     TEXT    NOT NULL,
+    lat             REAL    NOT NULL,
+    lng             REAL    NOT NULL,
+    reportado_por   TEXT    NOT NULL DEFAULT 'Anónimo',
+    es_demo         INTEGER NOT NULL DEFAULT 0,
+    creado_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_resultados_simulacion ON resultados_sector(simulacion_id);
-CREATE INDEX IF NOT EXISTS idx_alertas_simulacion ON alertas(simulacion_id);
+CREATE INDEX IF NOT EXISTS idx_alertas_simulacion   ON alertas(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_incidentes_escenario ON incidentes(escenario_id);
 """
 
 
-@contextmanager
-def conexion(ruta=None):
-    """Abre una conexión, confirma al terminar y la cierra siempre.
+def conectar() -> sqlite3.Connection:
+    conexion = sqlite3.connect(config.DB_PATH)
+    conexion.row_factory = sqlite3.Row  # permite leer columnas por nombre
+    conexion.execute("PRAGMA foreign_keys = ON")
+    return conexion
 
-    Si algo falla, deshace los cambios. Activa las claves foráneas porque
-    SQLite las trae apagadas, y sin ellas el borrado en cascada no funciona.
-    """
-    if ruta is None:
-        ruta = config.RUTA_BD
-    con = sqlite3.connect(str(ruta))
-    con.row_factory = sqlite3.Row
-    con.execute("PRAGMA foreign_keys = ON")
+
+@contextmanager
+def obtener_conexion():
+    """Abre una conexión, confirma los cambios si todo sale bien y siempre la cierra."""
+    conexion = conectar()
     try:
-        yield con
-        con.commit()
+        yield conexion
+        conexion.commit()
     except Exception:
-        con.rollback()
+        conexion.rollback()
         raise
     finally:
-        con.close()
+        conexion.close()
 
 
-def inicializar_bd(ruta=None):
-    """Crea las tablas si todavía no existen."""
-    with conexion(ruta) as con:
-        con.executescript(ESQUEMA)
+def inicializar_bd() -> None:
+    """Crea las tablas y carga los incidentes demostrativos la primera vez."""
+    from .repos import incidentes as repo_incidentes  # import local para evitar ciclos
+
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with obtener_conexion() as conexion:
+        conexion.executescript(ESQUEMA)
+        repo_incidentes.sembrar_demostrativos(conexion)
