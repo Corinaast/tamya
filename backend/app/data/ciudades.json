@@ -1,0 +1,3396 @@
+{
+ "descripcion": "Ciudades del Ecuador con antecedentes de lluvias e inundaciones. Coordenadas de GeoNames.",
+ "fuentes": {
+  "sgr-2024": {
+   "titulo": "SitRep No. 73 · Lluvias, del 29 de enero al 5 de mayo de 2024",
+   "institucion": "Secretaría Nacional de Gestión de Riesgos",
+   "fecha": "2024-05-05",
+   "url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2024/05/SitRep-No-73-Lluvias-29012024-al-05052024.pdf"
+  },
+  "sgr-2016-2025": {
+   "titulo": "Chone y Babahoyo, las poblaciones que históricamente siguen siendo las más afectadas por las lluvias",
+   "institucion": "Primicias, con datos de la Secretaría de Gestión de Riesgos de 2016 a 2025",
+   "fecha": "2026-03-18",
+   "url": "https://www.primicias.ec/sociedad/chone-babahoyo-ecuador-lluvias-inundaciones-evolucion-historica-afectados-118295/"
+  },
+  "sgr-nino-2026": {
+   "titulo": "El Niño pone en alerta a Ecuador: 143 cantones y 491 parroquias están en zonas vulnerables",
+   "institucion": "Teleamazonas, con datos de la Secretaría Nacional de Gestión de Riesgos",
+   "fecha": "2026-05-27",
+   "url": "https://www.teleamazonas.com/actualidad/noticias/ecuador/nino-2026-parroquias-cantones-provincias-vulnerables-ecuador/"
+  },
+  "geonames": {
+   "titulo": "GeoNames · Ecuador (EC.zip)",
+   "institucion": "GeoNames, licencia CC BY 4.0",
+   "fecha": "2026-12-09",
+   "url": "https://download.geonames.org/export/dump/"
+  }
+ },
+ "ciudades": [
+  {
+   "id": "camilo-ponce-enriquez-azuay",
+   "nombre": "Camilo Ponce Enríquez",
+   "canton": "Camilo Ponce Enríquez",
+   "provincia": "Azuay",
+   "lat": -3.062,
+   "lng": -79.7458,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "cuenca-azuay",
+   "nombre": "Cuenca",
+   "canton": "Cuenca",
+   "provincia": "Azuay",
+   "lat": -2.8953,
+   "lng": -78.9963,
+   "poblacion": 636996,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "giron-azuay",
+   "nombre": "Girón",
+   "canton": "Girón",
+   "provincia": "Azuay",
+   "lat": -3.1604,
+   "lng": -79.1475,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "gualaceo-azuay",
+   "nombre": "Gualaceo",
+   "canton": "Gualaceo",
+   "provincia": "Azuay",
+   "lat": -2.8942,
+   "lng": -78.7791,
+   "poblacion": 17122,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "nabon-azuay",
+   "nombre": "Nabón",
+   "canton": "Nabón",
+   "provincia": "Azuay",
+   "lat": -3.3388,
+   "lng": -79.0657,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "ona-azuay",
+   "nombre": "Oña",
+   "canton": "Oña",
+   "provincia": "Azuay",
+   "lat": -3.4699,
+   "lng": -79.1544,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "paute-azuay",
+   "nombre": "Paute",
+   "canton": "Paute",
+   "provincia": "Azuay",
+   "lat": -2.7796,
+   "lng": -78.7615,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "pucara-azuay",
+   "nombre": "Pucará",
+   "canton": "Pucará",
+   "provincia": "Azuay",
+   "lat": -3.2157,
+   "lng": -79.4688,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "santa-isabel-azuay",
+   "nombre": "Santa Isabel",
+   "canton": "Santa Isabel",
+   "provincia": "Azuay",
+   "lat": -3.2747,
+   "lng": -79.3148,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "sigsig-azuay",
+   "nombre": "Sigsig",
+   "canton": "Sigsig",
+   "provincia": "Azuay",
+   "lat": -3.0509,
+   "lng": -78.7956,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 15
+  },
+  {
+   "id": "caluma-bolivar",
+   "nombre": "Caluma",
+   "canton": "Caluma",
+   "provincia": "Bolívar",
+   "lat": -1.6308,
+   "lng": -79.2573,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "chillanes-bolivar",
+   "nombre": "Chillanes",
+   "canton": "Chillanes",
+   "provincia": "Bolívar",
+   "lat": -1.9429,
+   "lng": -79.0665,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "echeandia-bolivar",
+   "nombre": "Echeandía",
+   "canton": "Echeandía",
+   "provincia": "Bolívar",
+   "lat": -1.4321,
+   "lng": -79.2802,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "guaranda-bolivar",
+   "nombre": "Guaranda",
+   "canton": "Guaranda",
+   "provincia": "Bolívar",
+   "lat": -1.5911,
+   "lng": -78.999,
+   "poblacion": 22199,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "las-naves-bolivar",
+   "nombre": "Las Naves",
+   "canton": "Las Naves",
+   "provincia": "Bolívar",
+   "lat": -1.2858,
+   "lng": -79.3147,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "san-jose-de-chimbo-bolivar",
+   "nombre": "San José de Chimbo",
+   "canton": "Chimbo",
+   "provincia": "Bolívar",
+   "lat": -1.6834,
+   "lng": -79.0259,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "san-miguel-de-bolivar-bolivar",
+   "nombre": "San Miguel de Bolívar",
+   "canton": "San Miguel",
+   "provincia": "Bolívar",
+   "lat": -1.7093,
+   "lng": -79.042,
+   "poblacion": 12575,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 22
+  },
+  {
+   "id": "azogues-canar",
+   "nombre": "Azogues",
+   "canton": "Azogues",
+   "provincia": "Cañar",
+   "lat": -2.7398,
+   "lng": -78.8456,
+   "poblacion": 34877,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 2
+  },
+  {
+   "id": "biblian-canar",
+   "nombre": "Biblián",
+   "canton": "Biblián",
+   "provincia": "Cañar",
+   "lat": -2.7134,
+   "lng": -78.8898,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 2
+  },
+  {
+   "id": "canar-canar",
+   "nombre": "Cañar",
+   "canton": "Cañar",
+   "provincia": "Cañar",
+   "lat": -2.5594,
+   "lng": -78.9381,
+   "poblacion": 9900,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 2
+  },
+  {
+   "id": "la-troncal-canar",
+   "nombre": "La Troncal",
+   "canton": "La Troncal",
+   "provincia": "Cañar",
+   "lat": -2.4247,
+   "lng": -79.3416,
+   "poblacion": 36353,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 2
+  },
+  {
+   "id": "suscal-canar",
+   "nombre": "Suscal",
+   "canton": "Suscal",
+   "provincia": "Cañar",
+   "lat": -2.4373,
+   "lng": -79.0517,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 2
+  },
+  {
+   "id": "bolivar-carchi",
+   "nombre": "Bolívar",
+   "canton": "Bolívar",
+   "provincia": "Carchi",
+   "lat": 0.5024,
+   "lng": -77.9053,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 3
+  },
+  {
+   "id": "el-angel-carchi",
+   "nombre": "El Ángel",
+   "canton": "Espejo",
+   "provincia": "Carchi",
+   "lat": 0.6202,
+   "lng": -77.941,
+   "poblacion": 3983,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 3
+  },
+  {
+   "id": "mira-carchi",
+   "nombre": "Mira",
+   "canton": "Mira",
+   "provincia": "Carchi",
+   "lat": 0.5507,
+   "lng": -78.0403,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 3
+  },
+  {
+   "id": "san-gabriel-carchi",
+   "nombre": "San Gabriel",
+   "canton": "San Gabriel",
+   "provincia": "Carchi",
+   "lat": 0.5935,
+   "lng": -77.8307,
+   "poblacion": 14487,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 3
+  },
+  {
+   "id": "tulcan-carchi",
+   "nombre": "Tulcán",
+   "canton": "Tulcán",
+   "provincia": "Carchi",
+   "lat": 0.8124,
+   "lng": -77.7171,
+   "poblacion": 86498,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 3
+  },
+  {
+   "id": "alausi-chimborazo",
+   "nombre": "Alausí",
+   "canton": "Alausí",
+   "provincia": "Chimborazo",
+   "lat": -2.2013,
+   "lng": -78.8478,
+   "poblacion": 14294,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "cajabamba-chimborazo",
+   "nombre": "Cajabamba",
+   "canton": "Colta",
+   "provincia": "Chimborazo",
+   "lat": -1.6959,
+   "lng": -78.7582,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "chambo-chimborazo",
+   "nombre": "Chambo",
+   "canton": "Chambo",
+   "provincia": "Chimborazo",
+   "lat": -1.731,
+   "lng": -78.5967,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "chunchi-chimborazo",
+   "nombre": "Chunchi",
+   "canton": "Chunchi",
+   "provincia": "Chimborazo",
+   "lat": -2.2897,
+   "lng": -78.9199,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "cumanda-chimborazo",
+   "nombre": "Cumandá",
+   "canton": "Cumandá",
+   "provincia": "Chimborazo",
+   "lat": -2.205,
+   "lng": -79.1358,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "guamote-chimborazo",
+   "nombre": "Guamote",
+   "canton": "Guamote",
+   "provincia": "Chimborazo",
+   "lat": -1.935,
+   "lng": -78.7104,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "guano-chimborazo",
+   "nombre": "Guano",
+   "canton": "Guano",
+   "provincia": "Chimborazo",
+   "lat": -1.6069,
+   "lng": -78.6373,
+   "poblacion": 12659,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "pallatanga-chimborazo",
+   "nombre": "Pallatanga",
+   "canton": "Pallatanga",
+   "provincia": "Chimborazo",
+   "lat": -1.9986,
+   "lng": -78.9663,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "penipe-chimborazo",
+   "nombre": "Penipe",
+   "canton": "Penipe",
+   "provincia": "Chimborazo",
+   "lat": -1.5659,
+   "lng": -78.5316,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "riobamba-chimborazo",
+   "nombre": "Riobamba",
+   "canton": "Riobamba",
+   "provincia": "Chimborazo",
+   "lat": -1.6651,
+   "lng": -78.6589,
+   "poblacion": 264048,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "villa-la-union-chimborazo",
+   "nombre": "Villa La Unión",
+   "canton": "Villa La Unión",
+   "provincia": "Chimborazo",
+   "lat": -1.7018,
+   "lng": -78.7735,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "el-corazon-cotopaxi",
+   "nombre": "El Corazón",
+   "canton": "Pangua",
+   "provincia": "Cotopaxi",
+   "lat": -1.1366,
+   "lng": -79.0814,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "la-mana-cotopaxi",
+   "nombre": "La Maná",
+   "canton": "La Maná",
+   "provincia": "Cotopaxi",
+   "lat": -0.941,
+   "lng": -79.2266,
+   "poblacion": 16450,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "latacunga-cotopaxi",
+   "nombre": "Latacunga",
+   "canton": "Latacunga",
+   "provincia": "Cotopaxi",
+   "lat": -0.9342,
+   "lng": -78.6152,
+   "poblacion": 205624,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "pujili-cotopaxi",
+   "nombre": "Pujilí",
+   "canton": "Pujilí",
+   "provincia": "Cotopaxi",
+   "lat": -0.9576,
+   "lng": -78.6964,
+   "poblacion": 16168,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "san-miguel-cotopaxi",
+   "nombre": "San Miguel",
+   "canton": "San Miguel",
+   "provincia": "Cotopaxi",
+   "lat": -1.0456,
+   "lng": -78.5902,
+   "poblacion": 10838,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "saquisili-cotopaxi",
+   "nombre": "Saquisilí",
+   "canton": "Saquisilí",
+   "provincia": "Cotopaxi",
+   "lat": -0.8399,
+   "lng": -78.667,
+   "poblacion": 3778,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "sigchos-cotopaxi",
+   "nombre": "Sigchos",
+   "canton": "Sigchos",
+   "provincia": "Cotopaxi",
+   "lat": -0.7047,
+   "lng": -78.8887,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 13
+  },
+  {
+   "id": "arenillas-el-oro",
+   "nombre": "Arenillas",
+   "canton": "Arenillas",
+   "provincia": "El Oro",
+   "lat": -3.554,
+   "lng": -80.0668,
+   "poblacion": 26000,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "balsas-el-oro",
+   "nombre": "Balsas",
+   "canton": "Balsas",
+   "provincia": "El Oro",
+   "lat": -3.7615,
+   "lng": -79.8242,
+   "poblacion": 7875,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "casacay-el-oro",
+   "nombre": "Casacay",
+   "canton": "Casacay",
+   "provincia": "El Oro",
+   "lat": -3.323,
+   "lng": -79.7228,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "chilla-el-oro",
+   "nombre": "Chilla",
+   "canton": "Chilla",
+   "provincia": "El Oro",
+   "lat": -3.4581,
+   "lng": -79.5812,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "el-guabo-el-oro",
+   "nombre": "El Guabo",
+   "canton": "El Guabo",
+   "provincia": "El Oro",
+   "lat": -3.6569,
+   "lng": -79.5775,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "guabo-el-oro",
+   "nombre": "Guabo",
+   "canton": "Guabo",
+   "provincia": "El Oro",
+   "lat": -3.244,
+   "lng": -79.8287,
+   "poblacion": 26635,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "huaquillas-el-oro",
+   "nombre": "Huaquillas",
+   "canton": "Huaquillas",
+   "provincia": "El Oro",
+   "lat": -3.4752,
+   "lng": -80.2308,
+   "poblacion": 39757,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "la-victoria-el-oro",
+   "nombre": "La Victoria",
+   "canton": "Las Lajas",
+   "provincia": "El Oro",
+   "lat": -3.3696,
+   "lng": -79.8579,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "machala-el-oro",
+   "nombre": "Machala",
+   "canton": "Machala",
+   "provincia": "El Oro",
+   "lat": -3.2589,
+   "lng": -79.9588,
+   "poblacion": 289141,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "marcabeli-el-oro",
+   "nombre": "Marcabelí",
+   "canton": "Marcabelí",
+   "provincia": "El Oro",
+   "lat": -3.7839,
+   "lng": -79.9123,
+   "poblacion": 5450,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "paccha-el-oro",
+   "nombre": "Paccha",
+   "canton": "Atahualpa",
+   "provincia": "El Oro",
+   "lat": -3.5881,
+   "lng": -79.6655,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "pasaje-el-oro",
+   "nombre": "Pasaje",
+   "canton": "Pasaje",
+   "provincia": "El Oro",
+   "lat": -3.3256,
+   "lng": -79.807,
+   "poblacion": 44860,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "pinas-el-oro",
+   "nombre": "Piñas",
+   "canton": "Piñas",
+   "provincia": "El Oro",
+   "lat": -3.6802,
+   "lng": -79.6817,
+   "poblacion": 16981,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "portovelo-el-oro",
+   "nombre": "Portovelo",
+   "canton": "Portovelo",
+   "provincia": "El Oro",
+   "lat": -3.716,
+   "lng": -79.6189,
+   "poblacion": 9708,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "santa-rosa-el-oro",
+   "nombre": "Santa Rosa",
+   "canton": "Santa Rosa",
+   "provincia": "El Oro",
+   "lat": -3.4557,
+   "lng": -79.9637,
+   "poblacion": 41816,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "tendales-el-oro",
+   "nombre": "Tendales",
+   "canton": "Tendales",
+   "provincia": "El Oro",
+   "lat": -3.122,
+   "lng": -79.846,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "uzhcurrumi-el-oro",
+   "nombre": "Uzhcurrumi",
+   "canton": "Uzhcurrumi",
+   "provincia": "El Oro",
+   "lat": -3.3231,
+   "lng": -79.5954,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "zaruma-el-oro",
+   "nombre": "Zaruma",
+   "canton": "Zaruma",
+   "provincia": "El Oro",
+   "lat": -3.6923,
+   "lng": -79.6125,
+   "poblacion": 12505,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 48
+  },
+  {
+   "id": "atacames-esmeraldas",
+   "nombre": "Atacames",
+   "canton": "Atacames",
+   "provincia": "Esmeraldas",
+   "lat": 0.869,
+   "lng": -79.8481,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "esmeraldas-esmeraldas",
+   "nombre": "Esmeraldas",
+   "canton": "Esmeraldas",
+   "provincia": "Esmeraldas",
+   "lat": 0.9592,
+   "lng": -79.654,
+   "poblacion": 218727,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "limones-esmeraldas",
+   "nombre": "Limones",
+   "canton": "Eloy Alfaro",
+   "provincia": "Esmeraldas",
+   "lat": 0.9841,
+   "lng": -78.8943,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Desbordamiento del río Cayapas el 3 de mayo de 2024, con 400 personas afectadas según el dato preliminar."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "muisne-esmeraldas",
+   "nombre": "Muisne",
+   "canton": "Muisne",
+   "provincia": "Esmeraldas",
+   "lat": 0.6105,
+   "lng": -80.0186,
+   "poblacion": 13393,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "quininde-esmeraldas",
+   "nombre": "Quinindé",
+   "canton": "Quinindé",
+   "provincia": "Esmeraldas",
+   "lat": 0.3278,
+   "lng": -79.4741,
+   "poblacion": 42121,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "rioverde-esmeraldas",
+   "nombre": "Rioverde",
+   "canton": "Rioverde",
+   "provincia": "Esmeraldas",
+   "lat": 1.0728,
+   "lng": -79.4125,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "san-lorenzo-esmeraldas",
+   "nombre": "San Lorenzo",
+   "canton": "San Lorenzo",
+   "provincia": "Esmeraldas",
+   "lat": 1.2863,
+   "lng": -78.8351,
+   "poblacion": 20209,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 73
+  },
+  {
+   "id": "puerto-ayora-galapagos",
+   "nombre": "Puerto Ayora",
+   "canton": "Santa Cruz",
+   "provincia": "Galápagos",
+   "lat": -0.7402,
+   "lng": -90.3138,
+   "poblacion": 12696,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "puerto-baquerizo-moreno-galapagos",
+   "nombre": "Puerto Baquerizo Moreno",
+   "canton": "San Cristóbal",
+   "provincia": "Galápagos",
+   "lat": -0.9017,
+   "lng": -89.6102,
+   "poblacion": 7290,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "puerto-villamil-galapagos",
+   "nombre": "Puerto Villamil",
+   "canton": "Isabela",
+   "provincia": "Galápagos",
+   "lat": -0.9554,
+   "lng": -90.9665,
+   "poblacion": 2200,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "alfredo-baquerizo-moreno-guayas",
+   "nombre": "Alfredo Baquerizo Moreno",
+   "canton": "Alfredo Baquerizo Moreno",
+   "provincia": "Guayas",
+   "lat": -1.9167,
+   "lng": -79.5167,
+   "poblacion": 12617,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "balao-guayas",
+   "nombre": "Balao",
+   "canton": "Balao",
+   "provincia": "Guayas",
+   "lat": -2.9106,
+   "lng": -79.815,
+   "poblacion": 12205,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "balzar-guayas",
+   "nombre": "Balzar",
+   "canton": "Balzar",
+   "provincia": "Guayas",
+   "lat": -1.3655,
+   "lng": -79.9051,
+   "poblacion": 40115,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "bucay-guayas",
+   "nombre": "Bucay",
+   "canton": "General Antonio Elizalde",
+   "provincia": "Guayas",
+   "lat": -2.6833,
+   "lng": -79.6667,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "colimes-guayas",
+   "nombre": "Colimes",
+   "canton": "Colimes",
+   "provincia": "Guayas",
+   "lat": -1.5457,
+   "lng": -80.0116,
+   "poblacion": 9384,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "coronel-marcelino-mariduena-guayas",
+   "nombre": "Coronel Marcelino Maridueña",
+   "canton": "Coronel Marcelino Maridueña",
+   "provincia": "Guayas",
+   "lat": -2.2102,
+   "lng": -79.4373,
+   "poblacion": 7303,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "daule-guayas",
+   "nombre": "Daule",
+   "canton": "Daule",
+   "provincia": "Guayas",
+   "lat": -1.8603,
+   "lng": -79.9768,
+   "poblacion": 173684,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "duran-guayas",
+   "nombre": "Durán",
+   "canton": "Durán",
+   "provincia": "Guayas",
+   "lat": -2.1692,
+   "lng": -79.8399,
+   "poblacion": 315724,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "el-empalme-guayas",
+   "nombre": "El Empalme",
+   "canton": "El Empalme",
+   "provincia": "Guayas",
+   "lat": -1.0449,
+   "lng": -79.6384,
+   "poblacion": 48754,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "el-salitre-guayas",
+   "nombre": "El Salitre",
+   "canton": "Salitre",
+   "provincia": "Guayas",
+   "lat": -1.8302,
+   "lng": -79.8179,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "el-triunfo-guayas",
+   "nombre": "El Triunfo",
+   "canton": "El Triunfo",
+   "provincia": "Guayas",
+   "lat": -2.3329,
+   "lng": -79.4001,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "guayaquil-guayas",
+   "nombre": "Guayaquil",
+   "canton": "Guayaquil",
+   "provincia": "Guayas",
+   "lat": -2.1962,
+   "lng": -79.8862,
+   "poblacion": 2723665,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "isidro-ayora-guayas",
+   "nombre": "Isidro Ayora",
+   "canton": "Isidro Ayora",
+   "provincia": "Guayas",
+   "lat": -1.8805,
+   "lng": -80.1451,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "lomas-de-sargentillo-guayas",
+   "nombre": "Lomas de Sargentillo",
+   "canton": "Lomas de Sargentillo",
+   "provincia": "Guayas",
+   "lat": -1.8808,
+   "lng": -80.0835,
+   "poblacion": 7542,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "milagro-guayas",
+   "nombre": "Milagro",
+   "canton": "Milagro",
+   "provincia": "Guayas",
+   "lat": -2.134,
+   "lng": -79.5934,
+   "poblacion": 133508,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "naranjal-guayas",
+   "nombre": "Naranjal",
+   "canton": "Naranjal",
+   "provincia": "Guayas",
+   "lat": -2.6764,
+   "lng": -79.6174,
+   "poblacion": 32045,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "naranjito-guayas",
+   "nombre": "Naranjito",
+   "canton": "Naranjito",
+   "provincia": "Guayas",
+   "lat": -2.1707,
+   "lng": -79.465,
+   "poblacion": 34206,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "nobol-guayas",
+   "nombre": "Nobol",
+   "canton": "Nobol",
+   "provincia": "Guayas",
+   "lat": -1.9167,
+   "lng": -80.0167,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "palestina-guayas",
+   "nombre": "Palestina",
+   "canton": "Palestina",
+   "provincia": "Guayas",
+   "lat": -1.6282,
+   "lng": -79.9793,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "pedro-carbo-guayas",
+   "nombre": "Pedro Carbo",
+   "canton": "Pedro Carbo",
+   "provincia": "Guayas",
+   "lat": -1.8162,
+   "lng": -80.2343,
+   "poblacion": 23372,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "playas-guayas",
+   "nombre": "Playas",
+   "canton": "Playas",
+   "provincia": "Guayas",
+   "lat": -2.632,
+   "lng": -80.3881,
+   "poblacion": 30564,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "samborondon-guayas",
+   "nombre": "Samborondón",
+   "canton": "Samborondón",
+   "provincia": "Guayas",
+   "lat": -1.9607,
+   "lng": -79.7257,
+   "poblacion": 24118,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "santa-lucia-guayas",
+   "nombre": "Santa Lucía",
+   "canton": "Santa Lucía",
+   "provincia": "Guayas",
+   "lat": -1.7158,
+   "lng": -79.9859,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "simon-bolivar-guayas",
+   "nombre": "Simón Bolívar",
+   "canton": "Simón Bolívar",
+   "provincia": "Guayas",
+   "lat": -2.0025,
+   "lng": -79.4852,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "velasco-ibarra-guayas",
+   "nombre": "Velasco Ibarra",
+   "canton": "El Empalme",
+   "provincia": "Guayas",
+   "lat": -2.2849,
+   "lng": -79.8773,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "yaguachi-guayas",
+   "nombre": "Yaguachi",
+   "canton": "San Jacinto de Yaguachi",
+   "provincia": "Guayas",
+   "lat": -2.0976,
+   "lng": -79.6926,
+   "poblacion": 27947,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 243
+  },
+  {
+   "id": "atuntaqui-imbabura",
+   "nombre": "Atuntaqui",
+   "canton": "Antonio Ante",
+   "provincia": "Imbabura",
+   "lat": 0.3276,
+   "lng": -78.2191,
+   "poblacion": 17456,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "cotacachi-imbabura",
+   "nombre": "Cotacachi",
+   "canton": "Cotacachi",
+   "provincia": "Imbabura",
+   "lat": 0.2995,
+   "lng": -78.2656,
+   "poblacion": 8238,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "ibarra-imbabura",
+   "nombre": "Ibarra",
+   "canton": "Ibarra",
+   "provincia": "Imbabura",
+   "lat": 0.3488,
+   "lng": -78.1246,
+   "poblacion": 221149,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "otavalo-imbabura",
+   "nombre": "Otavalo",
+   "canton": "Otavalo",
+   "provincia": "Imbabura",
+   "lat": 0.2346,
+   "lng": -78.2625,
+   "poblacion": 32330,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "pimampiro-imbabura",
+   "nombre": "Pimampiro",
+   "canton": "Pimampiro",
+   "provincia": "Imbabura",
+   "lat": 0.3909,
+   "lng": -77.9409,
+   "poblacion": 7408,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "urcuqui-imbabura",
+   "nombre": "Urcuquí",
+   "canton": "San Miguel de Urcuquí",
+   "provincia": "Imbabura",
+   "lat": 0.4184,
+   "lng": -78.1948,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "alamor-loja",
+   "nombre": "Alamor",
+   "canton": "Puyango",
+   "provincia": "Loja",
+   "lat": -4.0185,
+   "lng": -80.0214,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "amaluza-loja",
+   "nombre": "Amaluza",
+   "canton": "Espíndola",
+   "provincia": "Loja",
+   "lat": -4.5814,
+   "lng": -79.4269,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "cariamanga-loja",
+   "nombre": "Cariamanga",
+   "canton": "Calvas",
+   "provincia": "Loja",
+   "lat": -4.328,
+   "lng": -79.5558,
+   "poblacion": 16862,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "catacocha-loja",
+   "nombre": "Catacocha",
+   "canton": "Paltas",
+   "provincia": "Loja",
+   "lat": -4.0503,
+   "lng": -79.6498,
+   "poblacion": 10872,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "catamayo-loja",
+   "nombre": "Catamayo",
+   "canton": "Catamayo",
+   "provincia": "Loja",
+   "lat": -3.9866,
+   "lng": -79.3576,
+   "poblacion": 18565,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "celica-loja",
+   "nombre": "Celica",
+   "canton": "Celica",
+   "provincia": "Loja",
+   "lat": -4.103,
+   "lng": -79.956,
+   "poblacion": 5499,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "chaguarpamba-loja",
+   "nombre": "Chaguarpamba",
+   "canton": "Chaguarpamba",
+   "provincia": "Loja",
+   "lat": -3.8778,
+   "lng": -79.6445,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "gonzanama-loja",
+   "nombre": "Gonzanamá",
+   "canton": "Gonzanamá",
+   "provincia": "Loja",
+   "lat": -4.2308,
+   "lng": -79.4355,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "loja-loja",
+   "nombre": "Loja",
+   "canton": "Loja",
+   "provincia": "Loja",
+   "lat": -3.9931,
+   "lng": -79.2042,
+   "poblacion": 274112,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "macara-loja",
+   "nombre": "Macará",
+   "canton": "Macará",
+   "provincia": "Loja",
+   "lat": -4.3818,
+   "lng": -79.9452,
+   "poblacion": 13035,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "olmedo-loja",
+   "nombre": "Olmedo",
+   "canton": "Olmedo",
+   "provincia": "Loja",
+   "lat": -3.9343,
+   "lng": -79.6465,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "pindal-loja",
+   "nombre": "Pindal",
+   "canton": "Pindal",
+   "provincia": "Loja",
+   "lat": -4.1143,
+   "lng": -80.1068,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "quilanga-loja",
+   "nombre": "Quilanga",
+   "canton": "Quilanga",
+   "provincia": "Loja",
+   "lat": -4.2966,
+   "lng": -79.4023,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "saraguro-loja",
+   "nombre": "Saraguro",
+   "canton": "Saraguro",
+   "provincia": "Loja",
+   "lat": -3.6246,
+   "lng": -79.2392,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "sozoranga-loja",
+   "nombre": "Sozoranga",
+   "canton": "Sozoranga",
+   "provincia": "Loja",
+   "lat": -4.3277,
+   "lng": -79.7908,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "zapotillo-loja",
+   "nombre": "Zapotillo",
+   "canton": "Zapotillo",
+   "provincia": "Loja",
+   "lat": -4.3875,
+   "lng": -80.2441,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 8
+  },
+  {
+   "id": "baba-los-rios",
+   "nombre": "Baba",
+   "canton": "Baba",
+   "provincia": "Los Ríos",
+   "lat": -1.7844,
+   "lng": -79.6787,
+   "poblacion": 8790,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "babahoyo-los-rios",
+   "nombre": "Babahoyo",
+   "canton": "Babahoyo",
+   "provincia": "Los Ríos",
+   "lat": -1.8049,
+   "lng": -79.5249,
+   "poblacion": 76279,
+   "capital": true,
+   "escenario_id": "costa-llanura",
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Segundo cantón con más personas afectadas por lluvias entre 2016 y 2025: 17.574 en 2022.",
+     "En la temporada de 2026 las inundaciones golpearon al 90 % del cantón."
+    ],
+    "fuentes": [
+     "sgr-2016-2025"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "catarama-los-rios",
+   "nombre": "Catarama",
+   "canton": "Urdaneta",
+   "provincia": "Los Ríos",
+   "lat": -1.5709,
+   "lng": -79.4733,
+   "poblacion": 9723,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "mocache-los-rios",
+   "nombre": "Mocache",
+   "canton": "Mocache",
+   "provincia": "Los Ríos",
+   "lat": -1.1889,
+   "lng": -79.5062,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "montalvo-los-rios",
+   "nombre": "Montalvo",
+   "canton": "Montalvo",
+   "provincia": "Los Ríos",
+   "lat": -1.7901,
+   "lng": -79.2876,
+   "poblacion": 15547,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "palenque-los-rios",
+   "nombre": "Palenque",
+   "canton": "Palenque",
+   "provincia": "Los Ríos",
+   "lat": -1.4376,
+   "lng": -79.7569,
+   "poblacion": 9083,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "puebloviejo-los-rios",
+   "nombre": "Puebloviejo",
+   "canton": "Puebloviejo",
+   "provincia": "Los Ríos",
+   "lat": -1.5507,
+   "lng": -79.5336,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "quevedo-los-rios",
+   "nombre": "Quevedo",
+   "canton": "Quevedo",
+   "provincia": "Los Ríos",
+   "lat": -1.0288,
+   "lng": -79.4626,
+   "poblacion": 213842,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "quinsaloma-los-rios",
+   "nombre": "Quinsaloma",
+   "canton": "Quinsaloma",
+   "provincia": "Los Ríos",
+   "lat": -1.206,
+   "lng": -79.3138,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "san-jacinto-de-buena-fe-los-rios",
+   "nombre": "San Jacinto de Buena Fé",
+   "canton": "Buena Fe",
+   "provincia": "Los Ríos",
+   "lat": -0.8941,
+   "lng": -79.4899,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "san-juan-los-rios",
+   "nombre": "San Juan",
+   "canton": "San Juan",
+   "provincia": "Los Ríos",
+   "lat": -1.6667,
+   "lng": -79.7667,
+   "poblacion": 12819,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "valencia-los-rios",
+   "nombre": "Valencia",
+   "canton": "Valencia",
+   "provincia": "Los Ríos",
+   "lat": -0.9531,
+   "lng": -79.3551,
+   "poblacion": 18841,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "ventanas-los-rios",
+   "nombre": "Ventanas",
+   "canton": "Ventanas",
+   "provincia": "Los Ríos",
+   "lat": -1.4428,
+   "lng": -79.4627,
+   "poblacion": 38168,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "vinces-los-rios",
+   "nombre": "Vinces",
+   "canton": "Vinces",
+   "provincia": "Los Ríos",
+   "lat": -1.5564,
+   "lng": -79.7525,
+   "poblacion": 32497,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Inundaciones y deslizamientos en la parroquia Antonio Sotomayor en 2026.",
+     "Activó su COE cantonal por lluvias el 8 de marzo de 2024."
+    ],
+    "fuentes": [
+     "sgr-2016-2025",
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 113
+  },
+  {
+   "id": "bahia-de-caraquez-manabi",
+   "nombre": "Bahía de Caráquez",
+   "canton": "Sucre",
+   "provincia": "Manabí",
+   "lat": -0.6003,
+   "lng": -80.4244,
+   "poblacion": 37056,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "calceta-manabi",
+   "nombre": "Calceta",
+   "canton": "Bolívar",
+   "provincia": "Manabí",
+   "lat": -0.8458,
+   "lng": -80.1639,
+   "poblacion": 17286,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "chone-manabi",
+   "nombre": "Chone",
+   "canton": "Chone",
+   "provincia": "Manabí",
+   "lat": -0.6985,
+   "lng": -80.0925,
+   "poblacion": 44751,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Declaró desastre por inundaciones el 22 de febrero de 2024.",
+     "Es el cantón con más personas afectadas por lluvias entre 2016 y 2025: 53.055 en 2024."
+    ],
+    "fuentes": [
+     "sgr-2024",
+     "sgr-2016-2025"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "el-carmen-manabi",
+   "nombre": "El Carmen",
+   "canton": "El Carmen",
+   "provincia": "Manabí",
+   "lat": -0.2753,
+   "lng": -79.4622,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "flavio-alfaro-manabi",
+   "nombre": "Flavio Alfaro",
+   "canton": "Flavio Alfaro",
+   "provincia": "Manabí",
+   "lat": -0.405,
+   "lng": -79.9047,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "jama-manabi",
+   "nombre": "Jama",
+   "canton": "Jama",
+   "provincia": "Manabí",
+   "lat": -0.2017,
+   "lng": -80.2636,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "jaramijo-manabi",
+   "nombre": "Jaramijó",
+   "canton": "Jaramijó",
+   "provincia": "Manabí",
+   "lat": -0.9489,
+   "lng": -80.6381,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "jipijapa-manabi",
+   "nombre": "Jipijapa",
+   "canton": "Jipijapa",
+   "provincia": "Manabí",
+   "lat": -1.3484,
+   "lng": -80.5791,
+   "poblacion": 35901,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "junin-manabi",
+   "nombre": "Junín",
+   "canton": "Junín",
+   "provincia": "Manabí",
+   "lat": -0.9278,
+   "lng": -80.2058,
+   "poblacion": 9128,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "manta-manabi",
+   "nombre": "Manta",
+   "canton": "Manta",
+   "provincia": "Manabí",
+   "lat": -0.9494,
+   "lng": -80.7314,
+   "poblacion": 264281,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "montecristi-manabi",
+   "nombre": "Montecristi",
+   "canton": "Montecristi",
+   "provincia": "Manabí",
+   "lat": -1.0458,
+   "lng": -80.6589,
+   "poblacion": 18351,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "olmedo-manabi",
+   "nombre": "Olmedo",
+   "canton": "Olmedo",
+   "provincia": "Manabí",
+   "lat": -1.3953,
+   "lng": -80.2108,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "pajan-manabi",
+   "nombre": "Paján",
+   "canton": "Paján",
+   "provincia": "Manabí",
+   "lat": -1.5527,
+   "lng": -80.4285,
+   "poblacion": 9183,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "pedernales-manabi",
+   "nombre": "Pedernales",
+   "canton": "Pedernales",
+   "provincia": "Manabí",
+   "lat": 0.0717,
+   "lng": -80.0522,
+   "poblacion": 5983,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "pichincha-manabi",
+   "nombre": "Pichincha",
+   "canton": "Pichincha",
+   "provincia": "Manabí",
+   "lat": -1.047,
+   "lng": -79.8214,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "portoviejo-manabi",
+   "nombre": "Portoviejo",
+   "canton": "Portoviejo",
+   "provincia": "Manabí",
+   "lat": -1.0576,
+   "lng": -80.4514,
+   "poblacion": 321800,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "puerto-lopez-manabi",
+   "nombre": "Puerto López",
+   "canton": "Puerto López",
+   "provincia": "Manabí",
+   "lat": -1.5587,
+   "lng": -80.8093,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "rocafuerte-manabi",
+   "nombre": "Rocafuerte",
+   "canton": "Rocafuerte",
+   "provincia": "Manabí",
+   "lat": -0.9245,
+   "lng": -80.4502,
+   "poblacion": 10274,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "san-vicente-manabi",
+   "nombre": "San Vicente",
+   "canton": "San Vicente",
+   "provincia": "Manabí",
+   "lat": -0.59,
+   "lng": -80.407,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "santa-ana-manabi",
+   "nombre": "Santa Ana",
+   "canton": "Santa Ana",
+   "provincia": "Manabí",
+   "lat": -1.2078,
+   "lng": -80.3706,
+   "poblacion": 12833,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "sucre-manabi",
+   "nombre": "Sucre",
+   "canton": "24 de Mayo",
+   "provincia": "Manabí",
+   "lat": -1.2799,
+   "lng": -80.4178,
+   "poblacion": 15286,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "tosagua-manabi",
+   "nombre": "Tosagua",
+   "canton": "Tosagua",
+   "provincia": "Manabí",
+   "lat": -0.7859,
+   "lng": -80.2346,
+   "poblacion": 14680,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 116
+  },
+  {
+   "id": "general-leonidas-plaza-gutierrez-morona-santiago",
+   "nombre": "General Leonidas Plaza Gutiérrez",
+   "canton": "General Leonidas Plaza Gutiérrez",
+   "provincia": "Morona Santiago",
+   "lat": -2.9668,
+   "lng": -78.4321,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "gualaquiza-morona-santiago",
+   "nombre": "Gualaquiza",
+   "canton": "Gualaquiza",
+   "provincia": "Morona Santiago",
+   "lat": -3.4035,
+   "lng": -78.5815,
+   "poblacion": 4611,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "huamboya-morona-santiago",
+   "nombre": "Huamboya",
+   "canton": "Huamboya",
+   "provincia": "Morona Santiago",
+   "lat": -1.9456,
+   "lng": -77.991,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "macas-morona-santiago",
+   "nombre": "Macas",
+   "canton": "Macas",
+   "provincia": "Morona Santiago",
+   "lat": -2.3074,
+   "lng": -78.1203,
+   "poblacion": 23687,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "palora-morona-santiago",
+   "nombre": "Palora",
+   "canton": "Palora",
+   "provincia": "Morona Santiago",
+   "lat": -1.7009,
+   "lng": -77.9661,
+   "poblacion": 6472,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "san-juan-bosco-morona-santiago",
+   "nombre": "San Juan Bosco",
+   "canton": "San Juan Bosco",
+   "provincia": "Morona Santiago",
+   "lat": -3.1191,
+   "lng": -78.5309,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "santiago-de-mendez-morona-santiago",
+   "nombre": "Santiago de Méndez",
+   "canton": "Santiago de Méndez",
+   "provincia": "Morona Santiago",
+   "lat": -2.7185,
+   "lng": -78.3194,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "sucua-morona-santiago",
+   "nombre": "Sucúa",
+   "canton": "Sucúa",
+   "provincia": "Morona Santiago",
+   "lat": -2.4574,
+   "lng": -78.171,
+   "poblacion": 7413,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "taisha-morona-santiago",
+   "nombre": "Taisha",
+   "canton": "Taisha",
+   "provincia": "Morona Santiago",
+   "lat": -2.3396,
+   "lng": -77.4603,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 10
+  },
+  {
+   "id": "baeza-napo",
+   "nombre": "Baeza",
+   "canton": "Quijos",
+   "provincia": "Napo",
+   "lat": -0.4631,
+   "lng": -77.8937,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "el-chaco-napo",
+   "nombre": "El Chaco",
+   "canton": "El Chaco",
+   "provincia": "Napo",
+   "lat": -0.339,
+   "lng": -77.8111,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "tena-napo",
+   "nombre": "Tena",
+   "canton": "Tena",
+   "provincia": "Napo",
+   "lat": -0.9961,
+   "lng": -77.8131,
+   "poblacion": 17172,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 5
+  },
+  {
+   "id": "boca-suno-orellana",
+   "nombre": "Boca Suno",
+   "canton": "Boca Suno",
+   "provincia": "Orellana",
+   "lat": -0.6983,
+   "lng": -77.1408,
+   "poblacion": 20313,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 7
+  },
+  {
+   "id": "el-coca-orellana",
+   "nombre": "El Coca",
+   "canton": "Francisco de Orellana",
+   "provincia": "Orellana",
+   "lat": -0.4497,
+   "lng": -76.9972,
+   "poblacion": 48144,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Inundación de sectores de El Coca como El Rancho, Moretal y Julio Llori entre el 4 y el 5 de mayo de 2024, con los ríos Coca y Payamino desbordados."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 7
+  },
+  {
+   "id": "la-joya-de-los-sachas-orellana",
+   "nombre": "La Joya de Los Sachas",
+   "canton": "La Joya de Los Sachas",
+   "provincia": "Orellana",
+   "lat": -0.2939,
+   "lng": -76.8557,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 7
+  },
+  {
+   "id": "arajuno-pastaza",
+   "nombre": "Arajuno",
+   "canton": "Arajuno",
+   "provincia": "Pastaza",
+   "lat": -1.233,
+   "lng": -77.6875,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "mera-pastaza",
+   "nombre": "Mera",
+   "canton": "Mera",
+   "provincia": "Pastaza",
+   "lat": -1.4605,
+   "lng": -78.1135,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "puyo-pastaza",
+   "nombre": "Puyo",
+   "canton": "Puyo",
+   "provincia": "Pastaza",
+   "lat": -1.4916,
+   "lng": -78.0034,
+   "poblacion": 24881,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "santa-clara-pastaza",
+   "nombre": "Santa Clara",
+   "canton": "Santa Clara",
+   "provincia": "Pastaza",
+   "lat": -1.264,
+   "lng": -77.8874,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "cayambe-pichincha",
+   "nombre": "Cayambe",
+   "canton": "Cayambe",
+   "provincia": "Pichincha",
+   "lat": 0.041,
+   "lng": -78.1464,
+   "poblacion": 26582,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "machachi-pichincha",
+   "nombre": "Machachi",
+   "canton": "Mejía",
+   "provincia": "Pichincha",
+   "lat": -0.5127,
+   "lng": -78.5707,
+   "poblacion": 25742,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "pedro-vicente-maldonado-pichincha",
+   "nombre": "Pedro Vicente Maldonado",
+   "canton": "Pedro Vicente Maldonado",
+   "provincia": "Pichincha",
+   "lat": 0.0853,
+   "lng": -79.051,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "pomasqui-pichincha",
+   "nombre": "Pomasqui",
+   "canton": "Pomasqui",
+   "provincia": "Pichincha",
+   "lat": -0.0542,
+   "lng": -78.4538,
+   "poblacion": 28724,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "puerto-quito-pichincha",
+   "nombre": "Puerto Quito",
+   "canton": "Puerto Quito",
+   "provincia": "Pichincha",
+   "lat": 0.1212,
+   "lng": -79.254,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "quito-pichincha",
+   "nombre": "Quito",
+   "canton": "Quito",
+   "provincia": "Pichincha",
+   "lat": -0.2298,
+   "lng": -78.525,
+   "poblacion": 2781641,
+   "capital": true,
+   "escenario_id": "andino-quebrada",
+   "antecedentes": {
+    "nivel": "documentada",
+    "detalle": [
+     "Aluvión en La Gasca el 2 de abril de 2024, con una persona fallecida."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "san-miguel-de-los-bancos-pichincha",
+   "nombre": "San Miguel de los Bancos",
+   "canton": "San Miguel de los Bancos",
+   "provincia": "Pichincha",
+   "lat": 0.0007,
+   "lng": -79.0034,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "tabacundo-pichincha",
+   "nombre": "Tabacundo",
+   "canton": "Tabacundo",
+   "provincia": "Pichincha",
+   "lat": 0.0478,
+   "lng": -78.2198,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 40
+  },
+  {
+   "id": "la-libertad-santa-elena",
+   "nombre": "La Libertad",
+   "canton": "La Libertad",
+   "provincia": "Santa Elena",
+   "lat": -2.233,
+   "lng": -80.9104,
+   "poblacion": 75881,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 26
+  },
+  {
+   "id": "salinas-santa-elena",
+   "nombre": "Salinas",
+   "canton": "Salinas",
+   "provincia": "Santa Elena",
+   "lat": -2.2145,
+   "lng": -80.9515,
+   "poblacion": 43862,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 26
+  },
+  {
+   "id": "santa-elena-santa-elena",
+   "nombre": "Santa Elena",
+   "canton": "Santa Elena",
+   "provincia": "Santa Elena",
+   "lat": -2.2265,
+   "lng": -80.8581,
+   "poblacion": 42214,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 26
+  },
+  {
+   "id": "la-concordia-santo-domingo-de-los-tsachilas",
+   "nombre": "La Concordia",
+   "canton": "La Concordia",
+   "provincia": "Santo Domingo de los Tsáchilas",
+   "lat": 0.008,
+   "lng": -79.3946,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 20
+  },
+  {
+   "id": "santo-domingo-santo-domingo-de-los-tsachilas",
+   "nombre": "Santo Domingo",
+   "canton": "Santo Domingo",
+   "provincia": "Santo Domingo de los Tsáchilas",
+   "lat": -0.2537,
+   "lng": -79.1763,
+   "poblacion": 458580,
+   "capital": true,
+   "escenario_id": "sd-urbano",
+   "antecedentes": null,
+   "susceptible_nino_2026": true,
+   "inundaciones_provincia_2024": 20
+  },
+  {
+   "id": "aguas-negras-sucumbios",
+   "nombre": "Aguas Negras",
+   "canton": "Aguas Negras",
+   "provincia": "Sucumbíos",
+   "lat": -0.1306,
+   "lng": -76.2998,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 1
+  },
+  {
+   "id": "nueva-loja-sucumbios",
+   "nombre": "Nueva Loja",
+   "canton": "Nueva Loja",
+   "provincia": "Sucumbíos",
+   "lat": 0.086,
+   "lng": -76.8953,
+   "poblacion": 24211,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 1
+  },
+  {
+   "id": "shushufindi-sucumbios",
+   "nombre": "Shushufindi",
+   "canton": "Shushufindi",
+   "provincia": "Sucumbíos",
+   "lat": -0.1855,
+   "lng": -76.6449,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 1
+  },
+  {
+   "id": "tarapoa-sucumbios",
+   "nombre": "Tarapoa",
+   "canton": "Tarapoa",
+   "provincia": "Sucumbíos",
+   "lat": -0.1242,
+   "lng": -76.3457,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 1
+  },
+  {
+   "id": "ambato-tungurahua",
+   "nombre": "Ambato",
+   "canton": "Ambato",
+   "provincia": "Tungurahua",
+   "lat": -1.2491,
+   "lng": -78.6167,
+   "poblacion": 387309,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "cevallos-tungurahua",
+   "nombre": "Cevallos",
+   "canton": "Cevallos",
+   "provincia": "Tungurahua",
+   "lat": -1.355,
+   "lng": -78.6164,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "emilio-maria-teran-tungurahua",
+   "nombre": "Emilio María Terán",
+   "canton": "Emilio María Terán",
+   "provincia": "Tungurahua",
+   "lat": -1.2233,
+   "lng": -78.5125,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "marcos-espinel-tungurahua",
+   "nombre": "Marcos Espinel",
+   "canton": "Marcos Espinel",
+   "provincia": "Tungurahua",
+   "lat": -1.174,
+   "lng": -78.5242,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "mocha-tungurahua",
+   "nombre": "Mocha",
+   "canton": "Mocha",
+   "provincia": "Tungurahua",
+   "lat": -1.4191,
+   "lng": -78.662,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "pelileo-tungurahua",
+   "nombre": "Pelileo",
+   "canton": "Pelileo",
+   "provincia": "Tungurahua",
+   "lat": -1.3306,
+   "lng": -78.5452,
+   "poblacion": 16572,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "quero-tungurahua",
+   "nombre": "Quero",
+   "canton": "Quero",
+   "provincia": "Tungurahua",
+   "lat": -1.3807,
+   "lng": -78.6083,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "tisaleo-tungurahua",
+   "nombre": "Tisaleo",
+   "canton": "Tisaleo",
+   "provincia": "Tungurahua",
+   "lat": -1.3489,
+   "lng": -78.6693,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 4
+  },
+  {
+   "id": "el-pangui-zamora-chinchipe",
+   "nombre": "El Pangui",
+   "canton": "El Pangui",
+   "provincia": "Zamora Chinchipe",
+   "lat": -3.6258,
+   "lng": -78.5884,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "guayzimi-zamora-chinchipe",
+   "nombre": "Guayzimi",
+   "canton": "Nangaritza",
+   "provincia": "Zamora Chinchipe",
+   "lat": -4.0429,
+   "lng": -78.68,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": {
+    "nivel": "emergencia_2024",
+    "detalle": [
+     "Activó su COE cantonal por lluvias en la temporada de 2024."
+    ],
+    "fuentes": [
+     "sgr-2024"
+    ]
+   },
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "la-victoria-de-imbana-zamora-chinchipe",
+   "nombre": "La Victoria de Imbana",
+   "canton": "La Victoria de Imbana",
+   "provincia": "Zamora Chinchipe",
+   "lat": -3.8468,
+   "lng": -79.1202,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "palanda-zamora-chinchipe",
+   "nombre": "Palanda",
+   "canton": "Palanda",
+   "provincia": "Zamora Chinchipe",
+   "lat": -4.6495,
+   "lng": -79.1323,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "veintiocho-de-mayo-zamora-chinchipe",
+   "nombre": "Veintiocho de Mayo",
+   "canton": "Veintiocho de Mayo",
+   "provincia": "Zamora Chinchipe",
+   "lat": -3.6362,
+   "lng": -78.9265,
+   "poblacion": 0,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "yantzaza-zamora-chinchipe",
+   "nombre": "Yantzaza",
+   "canton": "Yantzaza",
+   "provincia": "Zamora Chinchipe",
+   "lat": -3.833,
+   "lng": -78.7612,
+   "poblacion": 9970,
+   "capital": false,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  },
+  {
+   "id": "zamora-zamora-chinchipe",
+   "nombre": "Zamora",
+   "canton": "Zamora",
+   "provincia": "Zamora Chinchipe",
+   "lat": -4.0645,
+   "lng": -78.9512,
+   "poblacion": 15276,
+   "capital": true,
+   "escenario_id": null,
+   "antecedentes": null,
+   "susceptible_nino_2026": false,
+   "inundaciones_provincia_2024": 9
+  }
+ ]
+}
