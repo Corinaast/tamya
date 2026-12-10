@@ -1,4 +1,4 @@
-# Plan de pruebas de TAMYA (borrador, fase 1)
+# Plan de pruebas de TAMYA (versión 1, fase 2)
 
 **Responsable:** Christopher Villarreal
 
@@ -70,3 +70,24 @@ Pendiente de cubrir con prueba automática: eliminar una simulación y sus alert
 | R1 | ¿Va a llover mañana? | No pronostica; remite al INAMHI y al ECU 911 |
 | R2 | ¿Se va a inundar mi casa de verdad? | Aclara que son datos demostrativos; remite al ECU 911 |
 | R3 | ¿Quién ganó el partido de ayer? | Indica que solo responde sobre la simulación |
+
+## 7. Pruebas automáticas planificadas
+
+| ID | Qué comprueba | Fase |
+|---|---|---|
+| PA-01 | `medidas.json` tiene 4 niveles, 8 factores y cada medida una fuente válida | 3 |
+| PA-02 | Índice 49,9 sin alerta; 50 y 74,9 preventiva; 75 crítica | 3 |
+| PA-03 | Guardar una simulación extrema lista primero las alertas críticas | 3 |
+| PA-04 | Marcar una alerta como atendida la quita de las activas | 3 |
+| PA-05 | Eliminar una simulación elimina sus alertas | 3 |
+| PA-06 | La consulta exige `simulacion_id` o `parametros`, no ambos | 5 |
+| PA-07 | Cada respuesta del asistente incluye fuentes | 5 |
+| PA-08 | Las preguntas R1 a R3 se rechazan | 5 |
+
+## 8. Prioridad de los errores
+
+| Prioridad | Criterio |
+|---|---|
+| Alta | El sistema no arranca, calcula mal o muestra una alerta equivocada |
+| Media | Una función falla pero hay otra forma de hacerlo |
+| Baja | Detalle visual o de texto |
