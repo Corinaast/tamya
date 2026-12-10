@@ -4,10 +4,13 @@
 // de población. El cauce y la lámina de agua de cada sector suben con la línea de tiempo.
 // La altura del agua está exagerada para que se vea y los edificios son ilustrativos:
 // los valores reales se leen en las etiquetas, en el mapa 2D y en los gráficos.
+// Durante la reproducción cae lluvia con la intensidad de cada momento, el cielo se oscurece
+// y con aguaceros fuertes aparecen relámpagos.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { NIVELES, RAMPA_AGUA } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
 import { refrescarTamano } from "./mapa.js";
+import { temaActual } from "./tema.js";
 import { $, $$, aviso, escaparHTML, numero } from "./ui.js";
 
 const METROS_POR_UNIDAD = 100;   // 1 unidad de la escena equivale a 100 m
@@ -17,6 +20,21 @@ const AGUA_POR_METRO = 0.95;     // exageración vertical de la lámina de agua
 const ANCHO_CAUCE = 0.7;
 const COLOR_SIN_DATOS = "#5b6b80";
 const COLOR_NEUTRO = "#40556f";
+const GOTAS = 2200;              // gotas de lluvia como máximo
+const LLUVIA_MAXIMA = 80;        // mm/h con los que se ven todas las gotas
+const ALTO_LLUVIA = 26;
+const MOVIMIENTO_REDUCIDO = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PALETAS = {
+  claro: {
+    fondo: "#dce7f1", tormenta: "#7d8fa3", terreno: "#c6d5e3", rejilla: "#a7bacd", rejillaSuave: "#bccbda",
+    bordes: "#34495f", seleccion: "#0f2233", emisivo: "#1b2a3a", edificios: "#ffffff", suelo: "#9cb0c5", gotas: "#3f6b9e",
+  },
+  oscuro: {
+    fondo: "#0b1a2b", tormenta: "#03070d", terreno: "#14283f", rejilla: "#22436b", rejillaSuave: "#1a3554",
+    bordes: "#0b1a2b", seleccion: "#ffffff", emisivo: "#ffffff", edificios: "#dfe7f0", suelo: "#0b1a2b", gotas: "#a9cdf2",
+  },
+};
+const paleta = () => PALETAS[temaActual()];
 const PREFIJOS = /^(barrio|sector|urbanización|cooperativa|lotización|ciudadela|recinto|conjunto|zona)\s+/i;
 
 let contenedor;
@@ -31,6 +49,12 @@ let activo = false;
 let girando = true;
 let animacion = null;
 let capa = "riesgo";
+let lluvia3d = null;        // { lineas, posiciones, velocidades }
+let intensidad = 0;         // mm/h en el momento elegido de la línea de tiempo
+let destello = 0;           // brillo del relámpago, se apaga solo
+let luzSol;
+let luzCielo;
+const colorTemporal = new THREE.Color();
 const orbita = { az: -0.55, el: 0.85, dist: 40, min: 10, max: 120, objetivo: new THREE.Vector3(0, 0.6, 0) };
 const raycaster = new THREE.Raycaster();
 
@@ -139,6 +163,7 @@ function construirEscena(detalle) {
   raiz = new THREE.Group();
   sectores3d = [];
   cauce3d = null;
+  lluvia3d = null;
   escena.add(raiz);
 
   const { proyectar, ancho, fondo } = crearProyector(detalle);
@@ -147,11 +172,11 @@ function construirEscena(detalle) {
   // Terreno y rejilla de referencia
   const terreno = new THREE.Mesh(
     new THREE.PlaneGeometry(ancho + 12, fondo + 12),
-    new THREE.MeshStandardMaterial({ color: "#14283f", roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: paleta().terreno, roughness: 1 }),
   );
   terreno.rotation.x = -Math.PI / 2;
   raiz.add(terreno);
-  const rejilla = new THREE.GridHelper(lado + 12, Math.round((lado + 12) / 2), "#22436b", "#1a3554");
+  const rejilla = new THREE.GridHelper(lado + 12, Math.round((lado + 12) / 2), paleta().rejilla, paleta().rejillaSuave);
   rejilla.position.y = 0.005;
   raiz.add(rejilla);
 
@@ -175,7 +200,7 @@ function construirEscena(detalle) {
 
     const bordes = new THREE.LineSegments(
       new THREE.EdgesGeometry(geometria, 20),
-      new THREE.LineBasicMaterial({ color: "#0b1a2b" }),
+      new THREE.LineBasicMaterial({ color: paleta().bordes }),
     );
     bordes.scale.y = cima;
     raiz.add(bordes);
@@ -227,7 +252,7 @@ function construirEscena(detalle) {
     const geometria = new THREE.BoxGeometry(1, 1, 1);
     geometria.translate(0, 0.5, 0);
     const instancias = new THREE.InstancedMesh(
-      geometria, new THREE.MeshStandardMaterial({ color: "#dfe7f0", roughness: 0.9 }), edificios.length);
+      geometria, new THREE.MeshStandardMaterial({ color: paleta().edificios, roughness: 0.9 }), edificios.length);
     const matriz = new THREE.Matrix4();
     const giro = new THREE.Quaternion();
     edificios.forEach((e, k) => {
@@ -239,12 +264,85 @@ function construirEscena(detalle) {
   }
 
   construirCauce(detalle, proyectar);
+  construirLluvia(ancho, fondo);
 
   orbita.dist = lado * 1.75;
   orbita.min = lado * 0.4;
   orbita.max = lado * 3;
   actualizarColores();
   actualizarAgua(true);
+}
+
+// ---------------------------------------------------------------- lluvia, cielo y relámpagos
+function construirLluvia(ancho, fondo) {
+  const posiciones = new Float32Array(GOTAS * 6);
+  const velocidades = new Float32Array(GOTAS);
+  const azar = aleatorio("lluvia");
+  for (let i = 0; i < GOTAS; i += 1) {
+    const x = (azar() - 0.5) * (ancho + 10);
+    const y = azar() * ALTO_LLUVIA;
+    const z = (azar() - 0.5) * (fondo + 10);
+    posiciones.set([x, y, z, x + 0.1, y + 0.85, z], i * 6); // gota inclinada por el viento
+    velocidades[i] = 0.5 + azar() * 0.4;
+  }
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
+  geometria.setDrawRange(0, 0);
+  const lineas = new THREE.LineSegments(geometria, new THREE.LineBasicMaterial({
+    color: paleta().gotas, transparent: true, opacity: 0.6, depthWrite: false,
+  }));
+  lineas.frustumCulled = false;
+  raiz.add(lineas);
+  lluvia3d = { lineas, posiciones, velocidades };
+}
+
+function moverLluvia() {
+  if (!lluvia3d) return;
+  const proporcion = Math.min(intensidad, LLUVIA_MAXIMA) / LLUVIA_MAXIMA;
+  const visibles = intensidad > 0 ? Math.max(60, Math.round(GOTAS * proporcion)) : 0;
+  lluvia3d.lineas.geometry.setDrawRange(0, visibles * 2);
+  if (!visibles || MOVIMIENTO_REDUCIDO) return;
+  const p = lluvia3d.posiciones;
+  const rapidez = 0.7 + proporcion;
+  for (let i = 0; i < visibles; i += 1) {
+    const k = i * 6;
+    const caida = lluvia3d.velocidades[i] * rapidez;
+    p[k + 1] -= caida;
+    p[k + 4] -= caida;
+    if (p[k + 1] < 0) {
+      p[k + 1] += ALTO_LLUVIA;
+      p[k + 4] += ALTO_LLUVIA;
+    }
+  }
+  lluvia3d.lineas.geometry.attributes.position.needsUpdate = true;
+}
+
+function actualizarCielo() {
+  const pal = paleta();
+  if (!MOVIMIENTO_REDUCIDO && intensidad >= 45 && destello < 0.05 && Math.random() < 0.004) destello = 1;
+  destello *= 0.86;
+  const nubes = Math.min(intensidad / 70, 1) * 0.6;
+  escena.background.set(pal.fondo).lerp(colorTemporal.set(pal.tormenta), nubes);
+  if (destello > 0.02) escena.background.lerp(colorTemporal.set("#ffffff"), destello * 0.45);
+  escena.fog.color.copy(escena.background);
+  luzSol.intensity = 1.8 * (1 - nubes * 0.55) + destello * 2.5;
+  luzCielo.intensity = 1.6 * (1 - nubes * 0.35);
+}
+
+function leerIntensidad() {
+  const r = estado.resultado;
+  intensidad = r?.series.lluvia_mm_h[estado.pasoActual] ?? 0;
+  const indicador = $("#lluvia-3d");
+  indicador.hidden = !r;
+  indicador.textContent = intensidad > 0
+    ? `Lluvia en este momento: ${numero(intensidad, 1)} mm/h`
+    : "Sin lluvia en este momento";
+}
+
+function aplicarTema() {
+  if (!renderer) return;
+  luzCielo.groundColor.set(paleta().suelo);
+  if (estado.escenario) construirEscena(estado.escenario);
 }
 
 // ---------------------------------------------------------------- actualización con los datos
@@ -259,9 +357,9 @@ function actualizarColores() {
     if (r) color = capa === "agua" ? COLOR_NEUTRO : NIVELES[r.nivel].color;
     s.malla.material.color.set(color);
     const elegido = s.id === estado.sectorSeleccionado;
-    s.malla.material.emissive.set(elegido ? "#ffffff" : "#000000");
+    s.malla.material.emissive.set(elegido ? paleta().emisivo : "#000000");
     s.malla.material.emissiveIntensity = elegido ? 0.18 : 0;
-    s.bordes.material.color.set(elegido ? "#ffffff" : "#0b1a2b");
+    s.bordes.material.color.set(elegido ? paleta().seleccion : paleta().bordes);
   }
   actualizarEtiquetas();
 }
@@ -361,6 +459,8 @@ function bucle() {
   }
   if (girando) orbita.az += 0.0015;
   suavizar();
+  moverLluvia();
+  actualizarCielo();
   ubicarCamara();
   renderer.render(escena, camara);
   ubicarEtiquetas();
@@ -440,13 +540,14 @@ function crearRenderer() {
   contenedor.prepend(renderer.domElement);
 
   escena = new THREE.Scene();
-  escena.background = new THREE.Color("#0b1a2b");
-  escena.fog = new THREE.Fog("#0b1a2b", 70, 200);
+  escena.background = new THREE.Color(paleta().fondo);
+  escena.fog = new THREE.Fog(paleta().fondo, 70, 200);
   camara = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
-  escena.add(new THREE.HemisphereLight("#cfe3ff", "#0b1a2b", 1.6));
-  const sol = new THREE.DirectionalLight("#ffffff", 1.8);
-  sol.position.set(-30, 50, 25);
-  escena.add(sol);
+  luzCielo = new THREE.HemisphereLight("#cfe3ff", paleta().suelo, 1.6);
+  escena.add(luzCielo);
+  luzSol = new THREE.DirectionalLight("#ffffff", 1.8);
+  luzSol.position.set(-30, 50, 25);
+  escena.add(luzSol);
 
   iniciarControles(renderer.domElement);
   new ResizeObserver(ajustarTamano).observe(contenedor);
@@ -470,6 +571,7 @@ function mostrar(modo) {
   registrar.title = en3d ? "Vuelva al mapa 2D para registrar incidentes" : "Haga clic en el mapa para ubicar el incidente";
   if (en3d) {
     ajustarTamano();
+    leerIntensidad();
     actualizarAgua(true);
     if (!animacion) animacion = requestAnimationFrame(bucle);
   } else {
@@ -491,10 +593,15 @@ export function iniciarVista3D() {
 
   escuchar("escenario", (detalle) => { if (renderer) construirEscena(detalle); });
   escuchar("resultado", () => {
+    leerIntensidad();
     actualizarColores();
     actualizarAgua();
   });
-  escuchar("paso", () => actualizarAgua());
+  escuchar("paso", () => {
+    leerIntensidad();
+    actualizarAgua();
+  });
+  escuchar("tema", aplicarTema);
   escuchar("sector", actualizarColores);
   escuchar("capa", (nueva) => {
     capa = nueva;
