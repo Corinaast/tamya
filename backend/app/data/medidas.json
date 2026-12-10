@@ -1,0 +1,190 @@
+{
+  "version": "1.0",
+  "consultado": "2026-12-09",
+  "fuentes": {
+    "SGR1": {
+      "titulo": "SGR: recomendaciones ante pronóstico de incremento de lluvias (2023)",
+      "url": "https://www.gestionderiesgos.gob.ec/de-acuerdo-a-la-informacion-de-la-direccion-de-monitoreo-de-eventos-adversos-de-la-sgr-existen-192-cantones-con-pronostico-de-afectacion-por-inundacion-alta-mientras-que-153-cantones-tendrian-prono/"
+    },
+    "SGR2": {
+      "titulo": "SGR: campaña de prevención ante inundaciones en Los Ríos",
+      "url": "https://www.gestionderiesgos.gob.ec/campana-de-prevencion-ante-inundaciones-inicio-en-los-rios/"
+    },
+    "SGR3": {
+      "titulo": "SGR: acciones de prevención en Puerto Francisco de Orellana",
+      "url": "https://www.gestionderiesgos.gob.ec/acciones-de-prevencion-ante-inundaciones-en-puerto-francisco-de-orellana/"
+    },
+    "EQUIPO": {
+      "titulo": "Propuesta del equipo TAMYA (no es recomendación oficial)",
+      "url": null
+    }
+  },
+  "niveles": {
+    "bajo": [
+      {
+        "texto": "Infórmese si su casa está en una zona de riesgo.",
+        "fuente": "SGR1"
+      },
+      {
+        "texto": "No bote basura a ríos ni quebradas.",
+        "fuente": "SGR1"
+      },
+      {
+        "texto": "Prepare su Plan Familiar de Emergencia.",
+        "fuente": "SGR1"
+      }
+    ],
+    "moderado": [
+      {
+        "texto": "Tenga lista su mochila de emergencia.",
+        "fuente": "SGR1"
+      },
+      {
+        "texto": "Identifique una ruta de evacuación y rutas alternativas.",
+        "fuente": "SGR3"
+      },
+      {
+        "texto": "Guarde los documentos importantes en una bolsa plástica.",
+        "fuente": "SGR3"
+      }
+    ],
+    "alto": [
+      {
+        "texto": "Suba los objetos de valor a un lugar alto.",
+        "fuente": "SGR3"
+      },
+      {
+        "texto": "Manténgase atento a la radio para recibir información.",
+        "fuente": "SGR2"
+      },
+      {
+        "texto": "No camine ni conduzca por áreas inundadas.",
+        "fuente": "SGR1"
+      }
+    ],
+    "critico": [
+      {
+        "texto": "Vaya a un terreno más alto.",
+        "fuente": "SGR2"
+      },
+      {
+        "texto": "Evacúe cuanto antes si la situación lo amerita o las autoridades lo indican.",
+        "fuente": "SGR3"
+      },
+      {
+        "texto": "No intente cruzar corrientes de agua, ni a pie ni en vehículo.",
+        "fuente": "SGR2"
+      },
+      {
+        "texto": "Avise a los servicios de emergencia (911).",
+        "fuente": "SGR1"
+      }
+    ]
+  },
+  "factores": {
+    "profundidad_agua": {
+      "nombre": "Profundidad de agua estimada",
+      "medidas": [
+        {
+          "texto": "No camine ni conduzca por áreas inundadas.",
+          "fuente": "SGR1"
+        },
+        {
+          "texto": "Si el agua sube dentro de casa antes de evacuar, vaya a la planta alta o al techo.",
+          "fuente": "SGR2"
+        }
+      ]
+    },
+    "sobrecarga_drenaje": {
+      "nombre": "Sobrecarga del drenaje",
+      "medidas": [
+        {
+          "texto": "Organice mingas de limpieza con sus vecinos.",
+          "fuente": "SGR1"
+        },
+        {
+          "texto": "Revisar y limpiar sumideros del sector antes de la lluvia.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    },
+    "presion_cauce": {
+      "nombre": "Presión del cauce cercano",
+      "medidas": [
+        {
+          "texto": "No cruce puentes si el río ha subido.",
+          "fuente": "SGR1"
+        },
+        {
+          "texto": "No camine cerca del agua: el nivel puede subir rápido.",
+          "fuente": "SGR3"
+        }
+      ]
+    },
+    "poblacion_vulnerable": {
+      "nombre": "Población vulnerable",
+      "medidas": [
+        {
+          "texto": "Dar prioridad a niños, adultos mayores y personas con discapacidad al evacuar.",
+          "fuente": "EQUIPO"
+        },
+        {
+          "texto": "Identificar con anticipación quién necesitará ayuda para evacuar.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    },
+    "susceptibilidad_suelo": {
+      "nombre": "Susceptibilidad del suelo",
+      "medidas": [
+        {
+          "texto": "Compruebe daños estructurales antes de volver a entrar a su casa.",
+          "fuente": "SGR2"
+        },
+        {
+          "texto": "Reportar grietas o hundimientos en el terreno.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    },
+    "incidentes": {
+      "nombre": "Socavones e incidentes",
+      "medidas": [
+        {
+          "texto": "Señalizar y no acercarse a los socavones registrados.",
+          "fuente": "EQUIPO"
+        },
+        {
+          "texto": "Reportar el socavón a la autoridad local.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    },
+    "densidad_poblacion": {
+      "nombre": "Densidad de población",
+      "medidas": [
+        {
+          "texto": "Acordar puntos de encuentro y realizar ejercicios de evacuación.",
+          "fuente": "SGR1"
+        },
+        {
+          "texto": "Definir más de un punto de encuentro en sectores muy poblados.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    },
+    "infraestructura_critica": {
+      "nombre": "Infraestructura crítica",
+      "medidas": [
+        {
+          "texto": "Aléjese de las líneas de suministro eléctrico.",
+          "fuente": "SGR1"
+        },
+        {
+          "texto": "Definir accesos alternos a centros de salud y escuelas.",
+          "fuente": "EQUIPO"
+        }
+      ]
+    }
+  }
+}
