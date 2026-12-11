@@ -3,7 +3,7 @@
 Responsable: Backend y Simulación (punto de integración con GIS y Alertas).
 """
 from ..repos import incidentes as repo_incidentes
-from . import alertas, escenarios, simulador
+from . import alertas, ciudades, escenarios, simulador
 
 
 class EscenarioNoEncontrado(LookupError):
@@ -21,6 +21,10 @@ def ejecutar(parametros: dict) -> dict:
     escenario, incidentes = _preparar(parametros["escenario_id"])
     resultado = simulador.simular(escenario, parametros, incidentes)
     resultado["alertas"] = alertas.generar_alertas(resultado)
+    ciudad = ciudades.de_escenario(escenario["id"])
+    resultado["ciudad"] = {k: ciudad[k] for k in ("id", "nombre", "provincia")} if ciudad else None
+    resultado["aviso_ciudad"] = (alertas.aviso_ciudad(ciudad, resultado["alertas"], escenario["nombre"])
+                                 if ciudad else None)
     return resultado
 
 
