@@ -512,3 +512,24 @@ textarea.campo { resize: vertical; margin-top: 0; }
 .burbuja-whatsapp p { margin: 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 .burbuja-whatsapp footer { margin-top: 4px; text-align: right; font-size: 11px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
 .doble-check { color: #2196c9; font-weight: 700; letter-spacing: -2px; }
+
+/* Chatbot Tamya dentro de WhatsApp */
+.panel-bot { border-left: 4px solid var(--color-borde, #cbd5e1); }
+.panel-bot[data-estado="conectado"] { border-left-color: #25d366; }
+.panel-bot[data-estado="vincular"] { border-left-color: #f59e0b; }
+.etiqueta-bot { margin-left: .5rem; padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 600; background: rgba(100, 116, 139, .18); vertical-align: middle; }
+.panel-bot[data-estado="conectado"] .etiqueta-bot { background: rgba(37, 211, 102, .2); color: #128c4a; }
+.panel-bot[data-estado="vincular"] .etiqueta-bot { background: rgba(245, 158, 11, .2); color: #b45309; }
+.bot-cuerpo { display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bot-texto { flex: 1 1 320px; min-width: 0; }
+.bot-texto p, .bot-texto ol { margin: 0 0 .6rem; line-height: 1.5; }
+.bot-texto ol { padding-left: 1.2rem; }
+.bot-texto code { padding: .1rem .35rem; border-radius: 4px; background: rgba(100, 116, 139, .16); font-size: .85em; }
+.bot-enlace { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.bot-enlace a { font-weight: 600; overflow-wrap: anywhere; }
+.bot-qr { margin: 0; text-align: center; }
+.bot-qr img { display: block; border-radius: 8px; background: #fff; padding: 6px; }
+.bot-qr figcaption { margin-top: .35rem; font-size: .75rem; opacity: .75; }
+.grupo-acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+.boton-mini.whatsapp:not(:disabled) { background: #25d366; border-color: #25d366; color: #06301a; font-weight: 600; }
+.boton-mini:disabled { opacity: .5; cursor: not-allowed; }

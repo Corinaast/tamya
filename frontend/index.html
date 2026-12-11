@@ -351,6 +351,14 @@
         </div>
       </div>
       <div class="grid-whatsapp">
+        <section class="panel ancho-completo panel-bot" id="panel-bot" data-estado="apagado">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Tamya en WhatsApp <span class="etiqueta-bot" id="etiqueta-bot">Apagado</span></h2>
+          </div>
+          <div class="bot-cuerpo" id="bot-cuerpo" aria-live="polite">
+            <p class="subtitulo">Comprobando el chatbot…</p>
+          </div>
+        </section>
         <section class="panel">
           <h2 class="panel-titulo">Registrar un celular</h2>
           <form id="form-suscripcion" autocomplete="off">
@@ -378,9 +386,12 @@
         <section class="panel">
           <div class="panel-cabecera">
             <h2 class="panel-titulo">Enviar el aviso de la simulación actual <span class="etiqueta-dato simulado">Simulación</span></h2>
-            <button class="boton-mini" id="boton-preparar-envios">Preparar mensajes</button>
+            <div class="grupo-acciones">
+              <button class="boton-mini" id="boton-preparar-envios">Preparar mensajes</button>
+              <button class="boton-mini whatsapp" id="boton-enviar-bot" disabled title="Encienda y vincule el chatbot Tamya para enviar de forma automática">Enviar con Tamya</button>
+            </div>
           </div>
-          <p class="subtitulo">Tamya junta en un mensaje todos los sectores en alerta de la ciudad del escenario y lo prepara para cada persona registrada en esa ciudad. Usted abre cada enlace y pulsa Enviar en WhatsApp, y Tamya deja constancia del aviso en la conversación de abajo. El envío automático necesita la API de WhatsApp Business y queda para la siguiente fase.</p>
+          <p class="subtitulo">Tamya junta en un mensaje todos los sectores en alerta de la ciudad del escenario. Con el chatbot conectado, «Enviar con Tamya» lo escribe por WhatsApp a cada persona registrada en esa ciudad. Si el chatbot está apagado, «Preparar mensajes» arma un enlace por persona para enviarlo a mano. En los dos casos queda constancia en la conversación de abajo.</p>
           <p class="ciudad-envio" id="ciudad-envio"></p>
           <details class="vista-previa" id="vista-previa-aviso" hidden>
             <summary>Ver el mensaje que recibirán</summary>

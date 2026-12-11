@@ -76,4 +76,6 @@ export const api = {
   enlacesWhatsApp: (datos) => solicitar("/api/suscripciones/enlaces", enviar("POST", datos)),
   enviosWhatsApp: () => solicitar("/api/suscripciones/envios"),
   registrarEnvioWhatsApp: (datos) => solicitar("/api/suscripciones/envios", enviar("POST", datos)),
+  estadoBotWhatsApp: () => solicitar("/api/whatsapp/estado"),
+  avisarConTamya: (datos) => solicitar("/api/whatsapp/avisar", enviar("POST", datos)),
 };

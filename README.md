@@ -66,6 +66,7 @@ powershell -ExecutionPolicy Bypass -File scripts/iniciar.ps1
 | Días lluviosos pasados | Reanálisis ERA5 de Copernicus vía Open-Meteo | Celdas de unos 25 km que suavizan los aguaceros cortos |
 | Alertas oficiales | Enlaces al INAMHI, la SGR y el ECU 911 | INAMHI y SGR no publican una API abierta de alertas: integrarla es la siguiente fase |
 | WhatsApp | Enlaces wa.me con el aviso escrito | El envío automático necesita la API de WhatsApp Business |
+| Chatbot Tamya | Contacto de WhatsApp con Baileys (carpeta `whatsapp-bot`) | Registra a quien le escribe y le envía las alertas; ver `whatsapp-bot/README.md` |
 | Ciudades | GeoNames (CC BY 4.0) y antecedentes de la SGR, Primicias y Teleamazonas | Antecedentes copiados a mano de esas fuentes; solo tres ciudades tienen sectores para simular |
 | Sectores | Escenarios demostrativos con ubicación referencial | Nombres, poblaciones y parámetros ficticios |
 

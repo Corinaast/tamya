@@ -25,6 +25,9 @@ DB_PATH = Path(os.getenv("TAMYA_DB_PATH", str(BACKEND_DIR / "tamya.db")))
 DATA_DIR = Path(__file__).resolve().parent / "data"
 FRONTEND_DIR = RAIZ_PROYECTO / "frontend"
 
+# Chatbot Tamya de WhatsApp: programa aparte de la carpeta whatsapp-bot.
+BOT_WHATSAPP_URL = os.getenv("TAMYA_BOT_URL", "http://127.0.0.1:8130").rstrip("/")
+
 # Asistente: motor de reglas local, funciona sin internet ni claves.
 IA_MODO = "local"
 

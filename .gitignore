@@ -12,3 +12,6 @@ backend/*.db
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+# Chatbot de WhatsApp: dependencias y sesión vinculada (nunca se sube)
+whatsapp-bot/node_modules/
+whatsapp-bot/sesion/

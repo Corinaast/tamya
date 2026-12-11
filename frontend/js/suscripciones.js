@@ -75,6 +75,7 @@ async function recargar() {
   try {
     const [lista, conteo] = await Promise.all([api.suscripciones(), api.suscripcionesPorCiudad()]);
     personasPorCiudad = conteo;
+    totalConocido = Object.values(conteo).reduce((a, b) => a + b, 0);
     emitir("suscripciones:conteo", conteo);
     describirElegida();
     cuerpo.innerHTML = lista.length
@@ -87,6 +88,18 @@ async function recargar() {
   } catch (error) {
     cuerpo.innerHTML = `<tr><td colspan="6" class="vacio">${escaparHTML(error.message)}</td></tr>`;
   }
+}
+
+// Las personas también se registran solas escribiéndole a Tamya: la tabla se refresca cuando cambia el total
+let totalConocido = null;
+async function recargarSiCambio() {
+  if ($("#vista-whatsapp").hidden) return;
+  try {
+    const conteo = await api.suscripcionesPorCiudad();
+    const total = Object.values(conteo).reduce((a, b) => a + b, 0);
+    if (totalConocido !== null && total !== totalConocido) recargar();
+    totalConocido = total;
+  } catch { /* la API avisará en la siguiente acción */ }
 }
 
 async function registrar(evento) {
@@ -213,7 +226,124 @@ async function registrarEnvio(fila) {
   }
 }
 
+// ---------------------------------------------------------------- chatbot Tamya dentro de WhatsApp
+let firmaBot = "";
+
+async function cargarBot() {
+  let bot;
+  try {
+    bot = await api.estadoBotWhatsApp();
+  } catch {
+    bot = { activo: false, conectado: false };
+  }
+  $("#boton-enviar-bot").disabled = !bot.conectado;
+  const firma = `${bot.activo}|${bot.conectado}|${bot.numero}|${bot.qr}`;
+  if (firma === firmaBot) return; // nada cambió: no se redibuja
+  const pasoAConectado = bot.conectado && firmaBot && !firmaBot.startsWith("true|true");
+  firmaBot = firma;
+
+  const panel = $("#panel-bot");
+  const cuerpo = $("#bot-cuerpo");
+  if (bot.conectado) {
+    panel.dataset.estado = "conectado";
+    $("#etiqueta-bot").textContent = "En línea";
+    cuerpo.innerHTML = `
+      <div class="bot-texto">
+        <p><strong>Tamya está en WhatsApp como +${escaparHTML(bot.numero)}.</strong> Cualquier persona puede escribirle:
+        abre el enlace o escanea el código, envía «Hola Tamya» y luego el nombre de su ciudad. Desde ese momento recibe
+        las alertas en ese chat, como un contacto más.</p>
+        <p class="bot-enlace"><a href="${escaparHTML(bot.enlace)}" target="_blank" rel="noopener noreferrer">${escaparHTML(bot.enlace)}</a>
+        <button class="boton-mini" id="boton-copiar-enlace-bot">Copiar enlace</button></p>
+        <p class="ayuda">Guarde el número en sus contactos con el nombre «Tamya». Puede escribirle ESTADO, MIS CIUDADES, BAJA o una pregunta.</p>
+      </div>
+      <figure class="bot-qr"><img src="${bot.qr_enlace}" alt="Código QR para escribirle a Tamya por WhatsApp" width="150" height="150"><figcaption>Escanee para escribirle</figcaption></figure>`;
+    if (pasoAConectado) {
+      aviso("Tamya ya está conectada a WhatsApp.");
+      emitir("tamya:dice", `Ya estoy conectada a WhatsApp como +${bot.numero}. Quien me escriba «Hola Tamya» y su ciudad recibirá las alertas en su teléfono.`);
+    }
+  } else if (bot.activo && bot.qr) {
+    panel.dataset.estado = "vincular";
+    $("#etiqueta-bot").textContent = "Falta vincular";
+    cuerpo.innerHTML = `
+      <div class="bot-texto">
+        <p><strong>Vincule el número que será Tamya.</strong> Use un chip o número aparte, no su WhatsApp personal.</p>
+        <ol>
+          <li>En ese teléfono abra WhatsApp y entre en <em>Dispositivos vinculados</em>.</li>
+          <li>Pulse <em>Vincular un dispositivo</em> y escanee este código.</li>
+          <li>En el perfil de ese WhatsApp ponga el nombre «Tamya».</li>
+        </ol>
+        <p class="ayuda">El código se renueva solo cada pocos segundos.</p>
+      </div>
+      <figure class="bot-qr"><img src="${bot.qr}" alt="Código QR para vincular el WhatsApp de Tamya" width="200" height="200"><figcaption>Código de vinculación</figcaption></figure>`;
+  } else if (bot.activo) {
+    panel.dataset.estado = "vincular";
+    $("#etiqueta-bot").textContent = "Conectando";
+    cuerpo.innerHTML = `<p class="subtitulo">El chatbot está encendido y se está conectando a WhatsApp…</p>`;
+  } else {
+    panel.dataset.estado = "apagado";
+    $("#etiqueta-bot").textContent = "Apagado";
+    cuerpo.innerHTML = `
+      <div class="bot-texto">
+        <p><strong>El chatbot de WhatsApp está apagado.</strong> Para encenderlo abra el archivo
+        <code>INICIAR_TAMYA_WHATSAPP.bat</code> (o ejecute <code>scripts\\iniciar_whatsapp.ps1</code>) y deje esa ventana abierta.
+        La primera vez aparecerá aquí un código QR para vincular el número que será Tamya.</p>
+        <p class="ayuda">Mientras esté apagado puede seguir enviando los avisos a mano con «Preparar mensajes».</p>
+      </div>`;
+  }
+}
+
+async function enviarConTamya() {
+  const resultado = estado.resultado;
+  const avisoCiudad = resultado?.aviso_ciudad;
+  if (!resultado) return aviso("Ejecute una simulación primero.", "error");
+  if (!resultado.ciudad || !avisoCiudad) {
+    return aviso("La simulación actual no tiene sectores en alerta. No hace falta avisar.", "error");
+  }
+  const acepta = await confirmar(
+    `Tamya escribirá por WhatsApp a todas las personas registradas en ${resultado.ciudad.nombre} (${sectores(avisoCiudad.sectores.length)}).`,
+    { titulo: "¿Enviar el aviso por WhatsApp?", accion: "Enviar con Tamya" });
+  if (!acepta) return;
+  const boton = $("#boton-enviar-bot");
+  boton.classList.add("cargando");
+  try {
+    const { enviados, fallidos } = await api.avisarConTamya({
+      ciudad_id: resultado.ciudad.id, mensaje: avisoCiudad.whatsapp, sectores: avisoCiudad.sectores.length,
+    });
+    if (!enviados.length && !fallidos.length) {
+      aviso(`Nadie está registrado en ${resultado.ciudad.nombre}. Comparta el enlace de Tamya para que se registren.`, "error");
+      return;
+    }
+    const personas = enviados.length === 1 ? "1 persona" : `${enviados.length} personas`;
+    if (enviados.length) {
+      aviso(`Tamya envió el aviso por WhatsApp a ${personas}.`);
+      emitir("tamya:dice", `Envié por WhatsApp el aviso de ${resultado.ciudad.nombre} a ${personas}: `
+        + `${enviados.map((e) => e.nombre).join(", ")}. Incluye ${sectores(avisoCiudad.sectores.length)}.`);
+    }
+    if (fallidos.length) {
+      aviso(`No se pudo enviar a ${fallidos.map((f) => `${f.nombre} (${f.motivo})`).join("; ")}.`, "error");
+    }
+    cargarEnvios();
+  } catch (error) {
+    aviso(`Tamya no pudo enviar el aviso: ${error.message}`, "error");
+  } finally {
+    boton.classList.remove("cargando");
+  }
+}
+
 export function iniciarSuscripciones() {
+  $("#boton-enviar-bot").addEventListener("click", enviarConTamya);
+  $("#bot-cuerpo").addEventListener("click", async (e) => {
+    if (e.target.id !== "boton-copiar-enlace-bot") return;
+    const enlace = $("#bot-cuerpo .bot-enlace a").href;
+    try {
+      await navigator.clipboard.writeText(enlace);
+      aviso("Enlace de Tamya copiado. Péguelo en el grupo del barrio.");
+    } catch {
+      aviso(enlace);
+    }
+  });
+  cargarBot();
+  setInterval(() => { cargarBot(); recargarSiCambio(); }, 5000);
   $("#form-suscripcion").addEventListener("submit", registrar);
   $("#buscar-ciudad-suscripcion").addEventListener("input", () => { ciudadElegidaPorUsuario = true; llenarCiudades(); });
   $("#suscripcion-solo-antecedentes").addEventListener("change", llenarCiudades);

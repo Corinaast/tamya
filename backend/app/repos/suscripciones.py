@@ -98,3 +98,23 @@ def listar_envios(limite: int = 30) -> list[dict]:
     with obtener_conexion() as con:
         filas = con.execute("SELECT * FROM envios_whatsapp ORDER BY id DESC LIMIT ?", (limite,)).fetchall()
     return [_envio(f) for f in filas]
+
+
+def de_telefono(telefono: str) -> list[dict]:
+    """Suscripciones de un celular, con el número completo (lo usa el chatbot de WhatsApp)."""
+    with obtener_conexion() as con:
+        filas = con.execute("SELECT * FROM suscripciones WHERE telefono = ? ORDER BY id", (telefono,)).fetchall()
+    return [dict(f) for f in filas]
+
+
+def eliminar_de_telefono(telefono: str) -> int:
+    with obtener_conexion() as con:
+        return con.execute("DELETE FROM suscripciones WHERE telefono = ?", (telefono,)).rowcount
+
+
+def ultimo_envio(ciudad_id: str) -> dict | None:
+    """El aviso más reciente que salió para una ciudad."""
+    with obtener_conexion() as con:
+        fila = con.execute("SELECT * FROM envios_whatsapp WHERE ciudad_id = ? ORDER BY id DESC LIMIT 1",
+                           (ciudad_id,)).fetchone()
+    return _envio(fila) if fila else None
