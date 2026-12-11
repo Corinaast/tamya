@@ -1,45 +1,155 @@
-/* Distribución de la página · Responsable: Frontend y UX
-   Fase 0: barra superior, pestañas, área principal y pie. */
+/* Distribución de la página: barra superior, menú lateral y contenido · Responsable: Frontend y UX
+   Escritorio: el mapa ocupa cerca del 70 % del ancho y las alertas el 30 % a la derecha;
+   los gráficos van debajo. Portátil y tableta apilan las columnas; en el celular el menú
+   se abre como panel y nada se sale del ancho de la pantalla. */
 .barra-superior {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: rgba(6, 17, 31, 0.85);
-  backdrop-filter: blur(8px);
+  gap: var(--e-3);
+  height: var(--alto-barra);
+  padding: 0 var(--e-4) 0 var(--e-2);
+  background: var(--superficie-vidrio);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--borde-suave);
   position: sticky;
   top: 0;
   z-index: 1000;
 }
-.marca { display: flex; align-items: center; gap: 12px; }
-.marca-logo { width: 40px; height: 40px; }
-.marca-nombre {
-  font-size: 22px;
-  letter-spacing: 0.18em;
-  background: var(--degradado-marca);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.boton-menu {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid transparent; flex: none;
+  background: transparent; display: grid; place-items: center; color: var(--texto-2);
+  transition: background var(--rapido), color var(--rapido);
 }
-.marca-lema { margin: 0; font-size: 12px; color: var(--texto-2); }
-.barra-estado { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.boton-menu:hover { background: var(--superficie-2); color: var(--texto); }
+.marca { display: flex; align-items: center; gap: 10px; flex: none; }
+.marca-logo { width: 36px; height: 36px; }
+.marca-nombre { font-size: 19px; font-weight: 700; letter-spacing: 0.16em; color: var(--texto); }
+.marca-lema { margin: 0; font-size: 11.5px; color: var(--texto-2); }
+.barra-escenario { display: flex; align-items: center; gap: var(--e-1); margin-left: var(--e-2); min-width: 0; }
+.barra-escenario label { color: var(--texto-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.barra-escenario select {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-chico);
+  padding: 8px 10px; width: clamp(200px, 24vw, 360px); min-width: 0;
+}
+.barra-estado { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
 
-.pestanas { display: flex; gap: 4px; padding: 12px 24px 0; }
+/* ---------- Contenedor con menú lateral ---------- */
+.contenedor-app {
+  display: grid;
+  grid-template-columns: var(--ancho-menu) minmax(0, 1fr);
+  min-height: calc(100vh - var(--alto-barra));
+  transition: grid-template-columns var(--normal) ease;
+}
+.menu-colapsado .contenedor-app { grid-template-columns: var(--ancho-menu-colapsado) minmax(0, 1fr); }
 
-main { padding: 16px 24px 24px; min-height: 60vh; }
-.vista { display: flex; flex-direction: column; gap: var(--espacio); }
+.menu-lateral {
+  position: sticky; top: var(--alto-barra);
+  height: calc(100vh - var(--alto-barra));
+  display: flex; flex-direction: column; gap: 4px;
+  padding: var(--e-3) var(--e-2);
+  background: var(--marino);
+  color: #c9d6e6;
+  border-right: 1px solid var(--borde-suave);
+  overflow-y: auto; overflow-x: hidden;
+  z-index: 900;
+}
+.menu-titulo {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #8da3be;
+  padding: var(--e-2) var(--e-2) 4px; margin: 0; white-space: nowrap;
+}
+.menu-pie { margin: auto 0 0; padding: var(--e-2); font-size: 11.5px; color: #8da3be; white-space: nowrap; }
+.menu-colapsado .menu-titulo, .menu-colapsado .menu-pie, .menu-colapsado .nav-texto { display: none; }
+.menu-colapsado .nav-item { justify-content: center; padding: 10px 0; }
 
-.grid-esqueleto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio); }
+.contenido { min-width: 0; display: flex; flex-direction: column; }
+main { padding: var(--e-4); flex: 1; min-width: 0; }
+.vista { display: flex; flex-direction: column; gap: var(--espacio); min-width: 0; }
+.vista-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; }
+.vista-cabecera h2 { font-size: 24px; font-weight: 700; }
+.vista-cabecera p { margin: 4px 0 0; color: var(--texto-2); max-width: 820px; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--espacio); }
+
+.grid-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+  gap: var(--espacio);
+  height: 640px;
+}
+.grid-principal > * { min-height: 0; }
+.columna-derecha { display: flex; flex-direction: column; gap: var(--espacio); min-height: 0; }
+
+.grid-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio); }
+.grid-inferior { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--espacio); }
+.grid-historial { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--espacio); }
+.grid-acerca { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--espacio); }
+.grid-clima { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--espacio); }
+.grid-whatsapp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--espacio); }
+.grid-ciudades { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 3fr); gap: var(--espacio); height: 640px; }
+.grid-ciudades > * { min-height: 0; }
+.ancho-completo { grid-column: 1 / -1; }
 
 .pie {
-  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 14px 24px; border-top: 1px solid var(--borde-suave);
+  display: flex; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap;
+  padding: var(--e-3) 100px var(--e-4) var(--e-4); border-top: 1px solid var(--borde-suave);
   color: var(--texto-3); font-size: 12px;
 }
 
+.fondo-menu { display: none; }
+
+/* Portátil: 1280 a 1440 px */
+@media (max-width: 1440px) {
+  .kpis { gap: var(--e-2); }
+}
+@media (max-width: 1366px) {
+  .marca-lema, .sello-demo { display: none; }
+}
+/* Portátil chico y tableta horizontal */
+@media (max-width: 1180px) {
+  .grid-principal, .grid-ciudades { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .panel-mapa, .panel-mapa-ciudades { height: 560px; }
+  .columna-derecha > *, .panel-lista-ciudades { height: 420px; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-inferior { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .grid-inferior > :first-child { grid-column: 1 / -1; }
+  .grid-clima { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .grid-clima > :first-child { grid-column: 1 / -1; }
+}
+/* Tableta vertical y celular */
 @media (max-width: 860px) {
-  .barra-superior { flex-wrap: wrap; }
-  .grid-esqueleto { grid-template-columns: 1fr; }
-  main { padding: 12px; }
+  :root { --alto-barra: 60px; }
+  .barra-superior { gap: var(--e-1); padding: 0 var(--e-1) 0 6px; }
+  .barra-escenario { margin-left: 0; flex: 1; min-width: 0; }
+  .barra-escenario label { display: none; }
+  .barra-escenario select { min-width: 0; width: 100%; }
+  .marca div, .chip-clima .chip-texto, .estado-api { display: none; }
+  .contenedor-app, .menu-colapsado .contenedor-app { grid-template-columns: minmax(0, 1fr); }
+  .menu-lateral {
+    position: fixed; left: 0; top: var(--alto-barra); width: 272px; max-width: 86vw;
+    transform: translateX(-100%); transition: transform var(--normal) ease, visibility var(--normal);
+    box-shadow: var(--sombra-flotante);
+    z-index: 1200; /* por encima de los controles de Leaflet (z-index 1000) */
+    visibility: hidden;
+  }
+  .menu-abierto .menu-lateral { transform: none; visibility: visible; }
+  .menu-colapsado .menu-titulo, .menu-colapsado .menu-pie, .menu-colapsado .nav-texto { display: revert; }
+  .menu-colapsado .nav-item { justify-content: flex-start; padding: 10px 12px; }
+  .menu-abierto .fondo-menu {
+    display: block; position: fixed; inset: var(--alto-barra) 0 0 0; background: rgba(11, 23, 40, 0.45); z-index: 1150;
+  }
+  .grid-graficos, .grid-inferior, .grid-historial, .grid-acerca, .grid-clima, .grid-whatsapp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-clima > *, .grid-inferior > * { grid-column: auto !important; }
+  .panel-mapa, .panel-mapa-ciudades { height: 480px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-1); }
+  .kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  main { padding: var(--e-2); }
+  .vista-cabecera h2 { font-size: 20px; }
+  .pie { padding: var(--e-2) 84px var(--e-4) var(--e-2); }
+}
+@media (max-width: 480px) {
+  .marca-logo { width: 30px; height: 30px; }
+  .panel-mapa, .panel-mapa-ciudades { height: 420px; }
+  .columna-derecha > *, .panel-lista-ciudades { height: auto; max-height: 520px; }
 }

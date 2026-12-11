@@ -2,23 +2,26 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: var(--fuente);
   font-size: 14px;
   line-height: 1.5;
   color: var(--texto);
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgba(37, 196, 216, 0.10), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(61, 139, 253, 0.10), transparent 60%),
-    var(--fondo);
+  background: var(--fondo-degradado), var(--fondo);
+  background-attachment: fixed;
   min-height: 100vh;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--normal), color var(--normal);
+  overflow-x: hidden;
 }
 
-h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: 0.01em; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 p { margin: 0 0 8px; }
-a { color: var(--acento); }
+a { color: var(--acento-fuerte); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -27,6 +30,15 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 [hidden] { display: none !important; }
+
+.icono { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.saltar {
+  position: absolute; left: 12px; top: -48px; z-index: 3000; padding: 8px 14px; border-radius: var(--radio-chico);
+  background: var(--acento); color: var(--texto-sobre-acento); font-weight: 600; text-decoration: none;
+  transition: top var(--rapido);
+}
+.saltar:focus { top: 12px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--borde); border-radius: 8px; }

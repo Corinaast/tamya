@@ -2,7 +2,7 @@
 import { api } from "./api.js";
 import { TIPOS_INCIDENTE } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
-import { $, aviso, escaparHTML } from "./ui.js";
+import { $, aviso, confirmar, escaparHTML } from "./ui.js";
 
 let ubicacion = null;
 
@@ -77,7 +77,7 @@ export function iniciarIncidentes() {
 
   $("#tabla-incidentes tbody").addEventListener("click", async (evento) => {
     const boton = evento.target.closest("[data-eliminar]");
-    if (!boton || !confirm("¿Eliminar este incidente?")) return;
+    if (!boton || !(await confirmar("El incidente dejará de sumar vulnerabilidad a su sector.", { titulo: "¿Eliminar este incidente?" }))) return;
     try {
       await api.eliminarIncidente(boton.dataset.eliminar);
       await recargarIncidentes();
