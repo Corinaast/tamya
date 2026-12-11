@@ -1,30 +1,38 @@
 """Persistencia de alertas.
 Responsable: Alertas, IA y Pruebas.
 """
-from app.database import conexion
+from ..database import obtener_conexion
 
 
-def guardar(con, simulacion_id, alertas):
-    """Usa la conexión de quien llama para guardar todo en la misma transacción."""
-    con.executemany(
-        "INSERT INTO alertas (simulacion_id, sector_id, tipo, indice, mensaje) VALUES (?, ?, ?, ?, ?)",
-        [(simulacion_id, a["sector_id"], a["tipo"], a["indice"], a["mensaje"]) for a in alertas],
-    )
+def guardar(simulacion_id, escenario_id, alertas):
+    with obtener_conexion() as con:
+        con.executemany(
+            """INSERT INTO alertas (simulacion_id, escenario_id, sector_id, sector_nombre,
+                                    tipo, indice, mensaje)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            [(simulacion_id, escenario_id, a["sector_id"], a["sector_nombre"],
+              a["tipo"], a["indice"], a["mensaje"]) for a in alertas],
+        )
     return len(alertas)
 
 
-def listar(solo_activas=False):
-    consulta = "SELECT * FROM alertas"
+def listar(escenario_id=None, solo_activas=True):
+    """Primero las críticas."""
+    consulta = "SELECT * FROM alertas WHERE 1 = 1"
+    argumentos = []
+    if escenario_id:
+        consulta += " AND escenario_id = ?"
+        argumentos.append(escenario_id)
     if solo_activas:
-        consulta += " WHERE atendida = 0"
+        consulta += " AND atendida = 0"
     consulta += " ORDER BY CASE tipo WHEN 'critica' THEN 0 ELSE 1 END, indice DESC, id DESC"
-    with conexion() as con:
-        return [{**dict(f), "atendida": bool(f["atendida"])} for f in con.execute(consulta)]
+    with obtener_conexion() as con:
+        return [{**dict(f), "atendida": bool(f["atendida"])} for f in con.execute(consulta, argumentos)]
 
 
 def resumen():
     totales = {"preventiva": 0, "critica": 0}
-    with conexion() as con:
+    with obtener_conexion() as con:
         for fila in con.execute(
             "SELECT tipo, COUNT(*) AS total FROM alertas WHERE atendida = 0 GROUP BY tipo"
         ):
@@ -34,6 +42,6 @@ def resumen():
 
 def atender(alerta_id):
     """Devuelve False si la alerta no existe."""
-    with conexion() as con:
+    with obtener_conexion() as con:
         cursor = con.execute("UPDATE alertas SET atendida = 1 WHERE id = ?", (alerta_id,))
         return cursor.rowcount > 0

@@ -1,5 +1,6 @@
 // Panel de alertas preventivas y críticas · Responsable: Alertas, IA y Pruebas
 import { api } from "./api.js";
+import { abrirAviso } from "./aviso.js";
 import { emitir, escuchar, estado } from "./estado.js";
 import { $, $$, aviso, escaparHTML, numero } from "./ui.js";
 
@@ -15,6 +16,7 @@ function tarjeta(alerta, conBoton) {
         <strong>${numero(alerta.indice)}/100</strong>
       </div>
       <div>${escaparHTML(alerta.mensaje)}</div>
+      ${alerta.aviso ? `<button class="boton-mini boton-aviso" data-aviso="${alerta.sector_id}">Avisar a la comunidad</button>` : ""}
       ${conBoton ? `<button class="boton-mini" data-atender="${alerta.id}">Marcar atendida · #${alerta.id}</button>` : ""}
     </li>`;
 }
@@ -55,6 +57,11 @@ export function iniciarAlertas() {
   }));
 
   $("#lista-alertas").addEventListener("click", async (evento) => {
+    const botonAviso = evento.target.closest("[data-aviso]");
+    if (botonAviso) {
+      abrirAviso(estado.resultado?.alertas.find((a) => a.sector_id === botonAviso.dataset.aviso));
+      return;
+    }
     const atender = evento.target.closest("[data-atender]");
     if (atender) {
       try {

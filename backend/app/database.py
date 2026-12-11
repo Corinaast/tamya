@@ -68,9 +68,20 @@ CREATE TABLE IF NOT EXISTS incidentes (
     creado_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
+CREATE TABLE IF NOT EXISTS suscripciones (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre          TEXT    NOT NULL,
+    telefono        TEXT    NOT NULL,
+    ciudad_id       TEXT    NOT NULL,
+    consentimiento  INTEGER NOT NULL CHECK (consentimiento = 1),
+    creada_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+    UNIQUE (telefono, ciudad_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_resultados_simulacion ON resultados_sector(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_alertas_simulacion   ON alertas(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_incidentes_escenario ON incidentes(escenario_id);
+CREATE INDEX IF NOT EXISTS idx_suscripciones_ciudad ON suscripciones(ciudad_id);
 """
 
 
@@ -95,11 +106,38 @@ def obtener_conexion():
         conexion.close()
 
 
+# Las primeras versiones registraban a cada persona por sector. Ahora se registra por ciudad
+# y recibe los avisos de todos los sectores; el sector de cada escenario pasa a su ciudad.
+CIUDAD_DE_ESCENARIO = {
+    "sd-urbano": "santo-domingo-santo-domingo-de-los-tsachilas",
+    "costa-llanura": "babahoyo-los-rios",
+    "andino-quebrada": "quito-pichincha",
+}
+
+
+def _migrar_suscripciones(conexion: sqlite3.Connection) -> None:
+    columnas = {fila[1] for fila in conexion.execute("PRAGMA table_info(suscripciones)")}
+    if "sector_id" not in columnas:
+        return
+    conexion.execute("ALTER TABLE suscripciones RENAME TO suscripciones_por_sector")
+    conexion.execute("DROP INDEX IF EXISTS idx_suscripciones_sector")
+    conexion.executescript(ESQUEMA)
+    caso = " ".join(f"WHEN '{e}' THEN '{c}'" for e, c in CIUDAD_DE_ESCENARIO.items())
+    conexion.execute(
+        f"""INSERT OR IGNORE INTO suscripciones (nombre, telefono, ciudad_id, consentimiento, creada_en)
+            SELECT nombre, telefono, CASE escenario_id {caso} ELSE escenario_id END, consentimiento, creada_en
+            FROM suscripciones_por_sector ORDER BY id"""
+    )
+    conexion.execute("DROP TABLE suscripciones_por_sector")
+
+
 def inicializar_bd() -> None:
     """Crea las tablas y carga los incidentes demostrativos la primera vez."""
     from .repos import incidentes as repo_incidentes  # import local para evitar ciclos
 
     config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with obtener_conexion() as conexion:
+        conexion.executescript(ESQUEMA.split("CREATE INDEX")[0])
+        _migrar_suscripciones(conexion)
         conexion.executescript(ESQUEMA)
         repo_incidentes.sembrar_demostrativos(conexion)
