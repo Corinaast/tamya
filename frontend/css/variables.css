@@ -1,0 +1,46 @@
+/* Identidad visual de TAMYA · Responsable: Frontend y UX
+   Azul profundo (agua y confianza), cian (monitoreo) y colores de estado
+   reservados solo para niveles de riesgo. */
+:root {
+  /* Superficies */
+  --fondo: #06111f;
+  --superficie: #0f233b;
+  --superficie-2: #15304f;
+  --superficie-3: #1c3b60;
+  --borde: #22436b;
+  --borde-suave: #1a3554;
+
+  /* Texto */
+  --texto: #e9f2fc;
+  --texto-2: #9cb3cf;
+  --texto-3: #6f88a8;
+
+  /* Marca */
+  --acento: #25c4d8;
+  --acento-fuerte: #0ea5c0;
+  --azul: #3d8bfd;
+  --degradado-marca: linear-gradient(135deg, #25c4d8 0%, #3d8bfd 100%);
+
+  /* Estados de riesgo (no se usan para nada más) */
+  --nivel-bajo: #0aac23;
+  --nivel-moderado: #fbb315;
+  --nivel-alto: #f18a59;
+  --nivel-critico: #dc3c3d;
+
+  /* Series de gráficos (validadas para fondo oscuro) */
+  --serie-1: #338ced;
+  --serie-2: #00a888;
+  --serie-3: #9887ef;
+  --serie-4: #e24d8b;
+
+  /* Rejilla de gráficos */
+  --rejilla: #22405f;
+  --eje: #3b5c82;
+
+  /* Tipografía y forma */
+  --fuente: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --radio: 12px;
+  --radio-chico: 8px;
+  --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --espacio: 16px;
+}
