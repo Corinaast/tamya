@@ -52,7 +52,8 @@ function contenidoPopup(propiedades) {
       Población: ${numero(propiedades.poblacion)} hab. · Incidentes: ${r.incidentes}<br>
       Drenaje de diseño: ${propiedades.capacidad_drenaje_mm_h} mm/h · Distancia al cauce: ${propiedades.distancia_cauce_m} m<br>
       Factor dominante: ${escaparHTML(r.factores_amenaza[0].nombre)}
-    </div>`;
+    </div>
+    <button class="boton-mini" data-preguntar="${propiedades.id}">Preguntar al asistente</button>`;
 }
 
 function dibujarEscenario(detalle) {
@@ -165,6 +166,15 @@ export function iniciarMapa() {
   actualizarLeyenda();
 
   mapa.on("click", (evento) => { if (modoRegistro) ubicarIncidente(evento.latlng); });
+  mapa.on("popupopen", (evento) => {
+    evento.popup.getElement().querySelector("[data-preguntar]")?.addEventListener("click", (e) => {
+      const id = e.target.dataset.preguntar;
+      const nombre = resultadosPorSector[id]?.nombre ?? "este sector";
+      estado.sectorSeleccionado = id;
+      emitir("sector", id);
+      emitir("preguntar", `¿Por qué ${nombre} tiene este nivel de riesgo?`);
+    });
+  });
 
   $$("[data-capa]").forEach((b) => b.addEventListener("click", () => cambiarCapa(b.dataset.capa)));
   $("#boton-registrar-incidente").addEventListener("click", () => alternarRegistro());
