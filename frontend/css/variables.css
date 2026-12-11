@@ -1,31 +1,132 @@
 /* Identidad visual de TAMYA · Responsable: Frontend y UX
-   Azul profundo (agua y confianza), cian (monitoreo) y colores de estado
-   reservados solo para niveles de riesgo. */
+   Estilo institucional: azul marino profundo, tarjetas sobrias y cian solo para acciones.
+   Tres temas: claro, oscuro y automático (sigue al sistema operativo), con el botón de sol y luna.
+   Los colores de estado se reservan para los niveles de riesgo y siempre van con ícono y texto.
+   Contrastes revisados con WCAG 2.1: texto normal 4,5:1 o más en ambos temas. */
+@font-face {
+  font-family: "Inter";
+  src: url("../vendor/inter/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  color-scheme: light;
+
   /* Superficies */
-  --fondo: #06111f;
-  --superficie: #0f233b;
-  --superficie-2: #15304f;
-  --superficie-3: #1c3b60;
-  --borde: #22436b;
-  --borde-suave: #1a3554;
+  --fondo: #f3f6fa;
+  --fondo-degradado: linear-gradient(180deg, rgba(32, 188, 229, 0.05), transparent 320px);
+  --superficie: #ffffff;
+  --superficie-2: #f5f7fa;
+  --superficie-3: #e8eef5;
+  --superficie-vidrio: rgba(255, 255, 255, 0.9);
+  --borde: #d5dee8;
+  --borde-suave: #e4eaf1;
 
   /* Texto */
-  --texto: #e9f2fc;
-  --texto-2: #9cb3cf;
-  --texto-3: #6f88a8;
+  --texto: #0b1728;
+  --texto-2: #44556b;
+  --texto-3: #5b6c80;
+  --texto-sobre-acento: #04202b;
 
-  /* Marca */
-  --acento: #25c4d8;
-  --acento-fuerte: #0ea5c0;
-  --azul: #3d8bfd;
-  --degradado-marca: linear-gradient(135deg, #25c4d8 0%, #3d8bfd 100%);
+  /* Marca: cian para acciones, azul marino para la identidad */
+  --marino: #0b1728;
+  --acento: #20bce5;
+  --acento-fuerte: #0a6f8c;          /* cian legible sobre fondo claro (5,7:1) */
+  --acento-suave: rgba(32, 188, 229, 0.12);
+  --azul: #2f6fdf;
+  --degradado-marca: linear-gradient(135deg, #20bce5 0%, #2f6fdf 100%);
+  --whatsapp: #17803f;
+  --whatsapp-oscuro: #126633;
 
   /* Estados de riesgo (no se usan para nada más) */
-  --nivel-bajo: #0aac23;
+  --nivel-bajo: #16a36a;
   --nivel-moderado: #fbb315;
   --nivel-alto: #f18a59;
-  --nivel-critico: #dc3c3d;
+  --nivel-critico: #e84c4c;
+  --texto-bajo: #0b6b45;
+  --texto-moderado: #7d5300;
+  --texto-alto: #9c4219;
+  --texto-critico: #b42323;
+
+  /* Origen de los datos: simulación, referencia o dato real */
+  --dato-simulado: #0a6f8c;
+  --dato-referencia: #5b6c80;
+  --dato-real: #0b6b45;
+
+  /* Avisos de prototipo */
+  --advertencia-fondo: #fff6dc;
+  --advertencia-borde: #f1c75b;
+  --advertencia-texto: #6e4a00;
+
+  /* Series de gráficos (validadas para fondo blanco) */
+  --serie-1: #2a78d6;
+  --serie-2: #008f74;
+  --serie-3: #7a66e0;
+  --serie-4: #d43d7d;
+
+  /* Rejilla y ejes de gráficos */
+  --rejilla: #e4eaf1;
+  --eje: #b9c7d5;
+  --marcador-tiempo: rgba(11, 23, 40, 0.45);
+
+  /* Mapa y vista 3D */
+  --mapa-fondo: #e7eef5;
+  --etiqueta-3d: rgba(255, 255, 255, 0.92);
+
+  /* Tipografía, espacios (8, 12, 16 y 24), radios y movimiento */
+  --fuente: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --e-1: 8px;
+  --e-2: 12px;
+  --e-3: 16px;
+  --e-4: 24px;
+  --espacio: var(--e-3);
+  --radio: 12px;
+  --radio-chico: 8px;
+  --rapido: 150ms;
+  --normal: 220ms;
+  --sombra: 0 1px 2px rgba(11, 23, 40, 0.05), 0 4px 14px rgba(11, 23, 40, 0.06);
+  --sombra-flotante: 0 10px 30px rgba(11, 23, 40, 0.22);
+  --alto-barra: 64px;
+  --ancho-menu: 240px;
+  --ancho-menu-colapsado: 72px;
+}
+
+[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --fondo: #0b1728;
+  --fondo-degradado: linear-gradient(180deg, rgba(32, 188, 229, 0.06), transparent 360px);
+  --superficie: #142943;
+  --superficie-2: #1a3352;
+  --superficie-3: #21406a;
+  --superficie-vidrio: rgba(11, 23, 40, 0.9);
+  --borde: #2a4a72;
+  --borde-suave: #1f3a5c;
+
+  --texto: #eaf2fb;
+  --texto-2: #a9bcd3;
+  --texto-3: #8da3be;
+
+  --acento: #20bce5;
+  --acento-fuerte: #5fd3f0;
+  --acento-suave: rgba(32, 188, 229, 0.16);
+  --azul: #5b9cff;
+  --degradado-marca: linear-gradient(135deg, #20bce5 0%, #3d8bfd 100%);
+
+  --texto-bajo: #5fd39a;
+  --texto-moderado: #ffd36b;
+  --texto-alto: #ffb08a;
+  --texto-critico: #ff9090;
+
+  --dato-simulado: #5fd3f0;
+  --dato-referencia: #a9bcd3;
+  --dato-real: #5fd39a;
+
+  --advertencia-fondo: rgba(251, 179, 21, 0.08);
+  --advertencia-borde: rgba(251, 179, 21, 0.5);
+  --advertencia-texto: #ffd36b;
 
   /* Series de gráficos (validadas para fondo oscuro) */
   --serie-1: #338ced;
@@ -33,14 +134,13 @@
   --serie-3: #9887ef;
   --serie-4: #e24d8b;
 
-  /* Rejilla de gráficos */
   --rejilla: #22405f;
   --eje: #3b5c82;
+  --marcador-tiempo: rgba(234, 242, 251, 0.55);
 
-  /* Tipografía y forma */
-  --fuente: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --radio: 12px;
-  --radio-chico: 8px;
-  --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --espacio: 16px;
+  --mapa-fondo: #0a1a2c;
+  --etiqueta-3d: rgba(11, 23, 40, 0.86);
+
+  --sombra: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

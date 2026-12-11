@@ -1,9 +1,8 @@
 // Historial de simulaciones y comparación de escenarios · Responsable: Backend y Simulación
 /* global Chart */
 import { api } from "./api.js";
-import { SERIES } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
-import { $, aviso, escaparHTML, insigniaNivel, numero } from "./ui.js";
+import { $, aviso, colorTema, confirmar, escaparHTML, insigniaNivel, numero } from "./ui.js";
 
 let lista = [];
 let graficoComparacion;
@@ -52,8 +51,8 @@ function dibujarHistorial() {
   graficoHistorial.data.datasets = [{
     label: "Índice máximo",
     data: cronologico.map((s) => s.indice_max),
-    borderColor: SERIES[0],
-    backgroundColor: SERIES[0],
+    borderColor: colorTema("--serie-1"),
+    backgroundColor: colorTema("--serie-1"),
     borderWidth: 2,
     pointRadius: 4,
     tension: 0.2,
@@ -90,8 +89,8 @@ async function comparar() {
       `sectores en alerta ${signo(d.sectores_en_alerta, 0)} y población expuesta ${signo(d.poblacion_expuesta, 0)}.`;
     graficoComparacion.data.labels = c.sectores.map((s) => s.nombre);
     graficoComparacion.data.datasets = [
-      { label: `A · #${c.a.id}`, data: c.sectores.map((s) => s.indice_a), backgroundColor: SERIES[0], borderRadius: 4 },
-      { label: `B · #${c.b.id}`, data: c.sectores.map((s) => s.indice_b), backgroundColor: SERIES[2], borderRadius: 4 },
+      { label: `A · #${c.a.id}`, data: c.sectores.map((s) => s.indice_a), backgroundColor: colorTema("--serie-1"), borderRadius: 4 },
+      { label: `B · #${c.b.id}`, data: c.sectores.map((s) => s.indice_b), backgroundColor: colorTema("--serie-3"), borderRadius: 4 },
     ];
     graficoComparacion.update();
   } catch (error) {
@@ -122,7 +121,7 @@ export function iniciarHistorial() {
     const ver = evento.target.closest("[data-ver]");
     const borrar = evento.target.closest("[data-borrar]");
     if (ver) verSimulacion(ver.dataset.ver);
-    if (borrar && confirm(`¿Eliminar la simulación #${borrar.dataset.borrar} y sus alertas?`)) {
+    if (borrar && await confirmar(`Se borrará la simulación #${borrar.dataset.borrar} y sus alertas. No se puede deshacer.`, { titulo: "¿Eliminar la simulación?" })) {
       try {
         await api.eliminarSimulacion(borrar.dataset.borrar);
         emitir("historial");
@@ -136,4 +135,11 @@ export function iniciarHistorial() {
 
   escuchar("escenario", recargarHistorial);
   escuchar("historial", recargarHistorial);
+  escuchar("tema", () => {
+    dibujarHistorial();
+    graficoComparacion.data.datasets.forEach((d, i) => {
+      d.backgroundColor = colorTema(i === 0 ? "--serie-1" : "--serie-3");
+    });
+    graficoComparacion.update("none");
+  });
 }
