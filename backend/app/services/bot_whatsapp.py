@@ -38,7 +38,7 @@ def estado() -> dict:
     try:
         return {"activo": True, **_llamar("/estado")}
     except BotNoDisponible:
-        return {"activo": False, "conectado": False, "numero": None, "qr": None, "enlace": None,
+        return {"activo": False, "conectado": False, "numero": None, "qr": None, "codigo": None, "enlace": None,
                 "qr_enlace": None}
 
 

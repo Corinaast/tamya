@@ -533,3 +533,4 @@ textarea.campo { resize: vertical; margin-top: 0; }
 .grupo-acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
 .boton-mini.whatsapp:not(:disabled) { background: #25d366; border-color: #25d366; color: #06301a; font-weight: 600; }
 .boton-mini:disabled { opacity: .5; cursor: not-allowed; }
+.codigo-bot { font-size: 1.25rem; letter-spacing: .12em; padding: .1rem .5rem; border-radius: 6px; background: rgba(34, 211, 238, .16); }

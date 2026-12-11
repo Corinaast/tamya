@@ -6,7 +6,7 @@
 //   2. Cuando el panel pide avisar de una alerta, envía el mensaje a cada persona.
 // La conversación se decide en el backend (app/services/chat_whatsapp.py); aquí solo se transporta.
 import http from "node:http";
-import { rm } from "node:fs/promises";
+import { appendFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
@@ -19,7 +19,24 @@ const CARPETA_SESION = path.join(path.dirname(fileURLToPath(import.meta.url)), "
 const PAUSA_ENTRE_ENVIOS_MS = 1500; // para no escribir a muchas personas de golpe
 const SALUDO = "Hola Tamya";
 
-const estado = { conectado: false, numero: null, qr: null };
+const CARPETA = path.dirname(CARPETA_SESION);
+const estado = { conectado: false, numero: null, qr: null, codigo: null };
+
+// Deja en registro.log lo que pasa con la conexión, para poder revisar si algo falla
+function anotar(texto) {
+  console.log(`[Tamya] ${texto}`);
+  appendFile(path.join(CARPETA, "registro.log"), `${new Date().toISOString()} ${texto}\n`).catch(() => {});
+}
+
+// Si existe numero.txt con el celular de Tamya, además del QR se ofrece un código de 8 caracteres
+async function numeroParaCodigo() {
+  try {
+    const digitos = (await readFile(path.join(CARPETA, "numero.txt"), "utf8")).replace(/\D/g, "");
+    return /^\d{10,15}$/.test(digitos) ? digitos : null;
+  } catch {
+    return null;
+  }
+}
 const vistos = new Set();
 const arranque = Date.now() / 1000;
 let socket = null;
@@ -97,7 +114,7 @@ async function conectar() {
     auth: state,
     version,
     logger: pino({ level: "silent" }),
-    browser: Browsers.appropriate("TAMYA"),
+    browser: Browsers.windows("Chrome"), // WhatsApp solo acepta vincular navegadores conocidos
     markOnlineOnConnect: false,
     syncFullHistory: false,
   });
@@ -109,18 +126,30 @@ async function conectar() {
   socket.ev.on("connection.update", async ({ connection, lastDisconnect, qr }) => {
     if (qr) {
       estado.qr = qr;
+      const numero = await numeroParaCodigo();
+      if (numero && !estado.codigo) {
+        try {
+          const codigo = await socket.requestPairingCode(numero);
+          estado.codigo = `${codigo.slice(0, 4)}-${codigo.slice(4)}`;
+          anotar(`Código para vincular con el número: ${estado.codigo}`);
+        } catch (error) {
+          anotar(`No se pudo pedir el código de vinculación: ${error.message}`);
+        }
+      }
       console.log("\n[Tamya] Escanee este código con el teléfono que será Tamya");
       console.log("        (WhatsApp > Dispositivos vinculados > Vincular un dispositivo).");
       console.log("        También aparece en el panel, en «Alertas por WhatsApp».\n");
       console.log(await QRCode.toString(qr, { type: "terminal", small: true }));
     }
     if (connection === "open") {
-      Object.assign(estado, { conectado: true, numero: soloNumero(socket.user.id), qr: null });
-      console.log(`[Tamya] Conectada a WhatsApp como +${estado.numero}. Enlace para escribirle: ${enlace()}`);
+      Object.assign(estado, { conectado: true, numero: soloNumero(socket.user.id), qr: null, codigo: null });
+      anotar(`Conectada a WhatsApp como +${estado.numero.slice(0, 5)}*****${estado.numero.slice(-2)}`);
+      console.log(`[Tamya] Enlace para escribirle: ${enlace()}`);
     }
     if (connection === "close") {
-      Object.assign(estado, { conectado: false, qr: null });
+      Object.assign(estado, { conectado: false, qr: null, codigo: null });
       const codigo = lastDisconnect?.error?.output?.statusCode;
+      anotar(`Conexión cerrada (código ${codigo ?? "sin código"}: ${lastDisconnect?.error?.message ?? ""})`);
       if (codigo === DisconnectReason.loggedOut) {
         console.log("[Tamya] La sesión se cerró desde el teléfono. Hay que vincular de nuevo.");
         estado.numero = null;
@@ -161,6 +190,7 @@ http.createServer(async (req, res) => {
         conectado: estado.conectado,
         numero: estado.numero,
         qr: estado.qr ? await QRCode.toDataURL(estado.qr, { margin: 1, width: 280 }) : null,
+        codigo: estado.codigo,
         enlace: url,
         qr_enlace: url ? await QRCode.toDataURL(url, { margin: 1, width: 220 }) : null,
       });

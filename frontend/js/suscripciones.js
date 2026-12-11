@@ -237,7 +237,7 @@ async function cargarBot() {
     bot = { activo: false, conectado: false };
   }
   $("#boton-enviar-bot").disabled = !bot.conectado;
-  const firma = `${bot.activo}|${bot.conectado}|${bot.numero}|${bot.qr}`;
+  const firma = `${bot.activo}|${bot.conectado}|${bot.numero}|${bot.qr}|${bot.codigo}`;
   if (firma === firmaBot) return; // nada cambió: no se redibuja
   const pasoAConectado = bot.conectado && firmaBot && !firmaBot.startsWith("true|true");
   firmaBot = firma;
@@ -272,6 +272,7 @@ async function cargarBot() {
           <li>Pulse <em>Vincular un dispositivo</em> y escanee este código.</li>
           <li>En el perfil de ese WhatsApp ponga el nombre «Tamya».</li>
         </ol>
+        ${bot.codigo ? `<p>Si no puede escanear: en <em>Vincular un dispositivo</em> elija <em>Vincular con el número de teléfono</em> y escriba este código: <strong class="codigo-bot">${escaparHTML(bot.codigo)}</strong></p>` : ""}
         <p class="ayuda">El código se renueva solo cada pocos segundos.</p>
       </div>
       <figure class="bot-qr"><img src="${bot.qr}" alt="Código QR para vincular el WhatsApp de Tamya" width="200" height="200"><figcaption>Código de vinculación</figcaption></figure>`;
