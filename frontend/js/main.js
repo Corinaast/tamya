@@ -1,13 +1,78 @@
-// Punto de entrada del panel · Responsable: Frontend y UX
-// Fase 0: navegación entre pestañas. Las demás funciones se agregan en las fases siguientes.
-const pestanas = document.querySelectorAll('.pestana');
-const vistas = document.querySelectorAll('.vista');
+// Punto de entrada del frontend · Responsable: Frontend y UX (integración con Coordinación)
+import { api } from "./api.js";
+import { iniciarAlertas } from "./alertas.js";
+import { iniciarAsistente } from "./asistente.js";
+import { iniciarCiudades } from "./ciudades.js";
+import { iniciarClima } from "./clima.js";
+import { emitir, estado } from "./estado.js";
+import { iniciarGraficos } from "./graficos.js";
+import { iniciarHistorial } from "./historial.js";
+import { iniciarIncidentes } from "./incidentes.js";
+import { iniciarMapa } from "./mapa.js";
+import { iniciarNavegacion } from "./navegacion.js";
+import { iniciarSimulador, simular } from "./simulador.js";
+import { iniciarSuscripciones } from "./suscripciones.js";
+import { iniciarTema } from "./tema.js";
+import { $, aviso, escaparHTML, iniciarUI } from "./ui.js";
+import { iniciarVista3D } from "./vista3d.js";
 
-pestanas.forEach((pestana) => {
-  pestana.addEventListener('click', () => {
-    pestanas.forEach((p) => p.classList.toggle('activa', p === pestana));
-    vistas.forEach((vista) => { vista.hidden = vista.id !== pestana.dataset.vista; });
-  });
-});
+async function comprobarApi() {
+  const indicador = $("#estado-api");
+  try {
+    await api.salud();
+    indicador.className = "estado-api ok";
+    indicador.textContent = "● API conectada";
+    return true;
+  } catch {
+    indicador.className = "estado-api error";
+    indicador.textContent = "● API sin conexión";
+    aviso("No hay conexión con la API. Ejecute scripts/iniciar.ps1 y recargue la página.", "error");
+    return false;
+  }
+}
 
-console.log('TAMYA · esqueleto del panel listo');
+async function cargarInformacion() {
+  const info = await api.info();
+  $("#texto-aviso").textContent = info.aviso;
+  $("#lista-equipo").innerHTML = info.equipo
+    .map((m) => `<li>${escaparHTML(m.nombre)}<span>${escaparHTML(m.cargo)}</span></li>`).join("");
+}
+
+async function cargarEscenario(id) {
+  try {
+    estado.escenario = await api.escenario(id);
+    estado.parametros.escenario_id = id;
+    estado.resultado = null;
+    estado.sectorSeleccionado = null;
+    emitir("escenario", estado.escenario);
+    await simular();
+  } catch (error) {
+    aviso(`No se pudo cargar el escenario: ${error.message}`, "error");
+  }
+}
+
+async function iniciar() {
+  iniciarTema();
+  iniciarNavegacion();
+  iniciarUI();
+  iniciarGraficos();
+  iniciarMapa();
+  iniciarVista3D();
+  iniciarAlertas();
+  iniciarIncidentes();
+  iniciarHistorial();
+  iniciarClima();
+  iniciarSuscripciones();
+  if (!(await comprobarApi())) return;
+
+  await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);
+
+  const escenarios = await api.escenarios();
+  const selector = $("#selector-escenario");
+  selector.innerHTML = escenarios
+    .map((e) => `<option value="${e.id}">${escaparHTML(e.nombre)} · ${escaparHTML(e.region)}</option>`).join("");
+  selector.addEventListener("change", () => cargarEscenario(selector.value));
+  await cargarEscenario(escenarios[0].id);
+}
+
+iniciar();
