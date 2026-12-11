@@ -68,7 +68,8 @@ export async function iniciarAsistente() {
   }
   agregarMensaje(
     "Hola, soy el asistente de TAMYA. Explico las alertas y el riesgo de cada sector usando solo los datos " +
-    "de la simulación. Los datos son demostrativos: no pronostico lluvias reales.", "asistente");
+    "de la simulación, sea con lluvia simulada o con lluvia real de Open-Meteo. Los sectores son demostrativos " +
+    "y no reemplazo los avisos oficiales del INAMHI ni de la SGR.", "asistente");
 
   $("#form-asistente").addEventListener("submit", (evento) => {
     evento.preventDefault();

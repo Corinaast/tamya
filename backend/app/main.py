@@ -5,8 +5,6 @@ Ejecutar desde la carpeta backend:
     uvicorn app.main:app --reload
 """
 from contextlib import asynccontextmanager
-from importlib import import_module
-from importlib.util import find_spec
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +12,8 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config
 from .database import inicializar_bd
-from .routers import alertas, asistente, escenarios, incidentes, simulaciones, sistema
+from .routers import (alertas, asistente, ciudades, clima, escenarios, incidentes, simulaciones, sistema,
+                      suscripciones)
 
 
 @asynccontextmanager
@@ -38,14 +37,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for modulo in (sistema, escenarios, simulaciones, alertas, incidentes, asistente):
-    app.include_router(modulo.router)
 
-# Módulos adicionales de GIS (ciudades y clima): se incluyen si ya están en el repositorio
-for nombre in ("ciudades", "clima"):
-    ruta = f"{__package__}.routers.{nombre}"
-    if find_spec(ruta):
-        app.include_router(import_module(ruta).router)
+@app.middleware("http")
+async def revalidar_frontend(request, call_next):
+    """Pide al navegador que revise si el frontend cambió; así nadie queda con un archivo viejo."""
+    respuesta = await call_next(request)
+    if not request.url.path.startswith("/api"):
+        respuesta.headers["Cache-Control"] = "no-cache"
+    return respuesta
+
+
+for modulo in (sistema, escenarios, ciudades, simulaciones, alertas, incidentes, asistente, clima, suscripciones):
+    app.include_router(modulo.router)
 
 # El frontend se sirve desde la misma dirección: http://127.0.0.1:8000
 if config.FRONTEND_DIR.exists():

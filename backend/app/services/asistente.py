@@ -103,13 +103,22 @@ def _describir_factor(clave: str, s: dict, base: dict, r: dict) -> str:
     return descripciones[clave]
 
 
+def _describir_lluvia(p: dict) -> str:
+    origen = p.get("origen_lluvia", "simulada")
+    if origen == "simulada":
+        return f"lluvia {p['tipo_lluvia']} de {n(p['intensidad_mm_h'])} mm/h durante {ng(p['duracion_h'])} h"
+    fuente = "pronosticada para las próximas horas" if origen == "pronostico" else "real de un día pasado"
+    return (f"lluvia {fuente} según Open-Meteo, {ng(p['duracion_h'])} h con un máximo de "
+            f"{n(p['intensidad_mm_h'], 1)} mm/h")
+
+
 # ---------------------------------------------------------------- respuestas
 def _resp_resumen(r: dict, s: dict, base: dict, h: dict) -> str:
     p, res = r["parametros"], r["resumen"]
     cauce = ("el cauce SE DESBORDA" if res["desborde"] else "el cauce no llega a desbordarse")
     return (
-        f"Escenario {r['escenario_nombre']} con lluvia {p['tipo_lluvia']} de {n(p['intensidad_mm_h'])} mm/h "
-        f"durante {ng(p['duracion_h'])} h, drenaje al {n(p['factor_drenaje'] * 100)} % y suelo {p['humedad_suelo']}.\n"
+        f"Escenario {r['escenario_nombre']} con {_describir_lluvia(p)}, "
+        f"drenaje al {n(p['factor_drenaje'] * 100)} % y suelo {p['humedad_suelo']}.\n"
         f"• Índice máximo: {n(res['indice_max'])}/100 en {res['sector_mas_critico']} "
         f"(nivel {ETIQUETAS_NIVEL[res['nivel_max']]}).\n"
         f"• Sectores en alerta: {res['sectores_en_alerta']} de {res['total_sectores']}, con "
@@ -223,8 +232,9 @@ def _resp_umbral(r: dict, s: dict, base: dict, h: dict) -> str:
 
 def _resp_fuera_de_alcance(r: dict, s: dict, base: dict, h: dict) -> str:
     return (
-        "TAMYA trabaja con escenarios y datos demostrativos, así que no pronostica lluvias reales "
-        "ni conoce el estado actual de ningún río. Para pronósticos oficiales consulte al INAMHI y, "
+        "El asistente no pronostica el clima ni conoce el estado actual de ningún río. Para ver la "
+        "lluvia esperada abra «Clima y pronóstico»: muestra el pronóstico de Open-Meteo para la zona y "
+        "permite proyectarlo sobre el escenario. Para pronósticos oficiales consulte al INAMHI y, "
         "ante una emergencia, llame al ECU 911.\n"
         "Sí puedo explicar los resultados de la simulación cargada, sus factores y sus medidas."
     )

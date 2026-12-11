@@ -6,6 +6,10 @@ import pytest
 
 from app.services import alertas, orquestador
 
+SANTO_DOMINGO = "santo-domingo-santo-domingo-de-los-tsachilas"
+LLUVIA_EXTREMA = {"escenario_id": "sd-urbano", "tipo_lluvia": "extrema", "intensidad_mm_h": 60,
+                  "duracion_h": 4, "factor_drenaje": 1.0, "humedad_suelo": "normal", "patron": "uniforme"}
+
 
 @pytest.fixture
 def alertas_extremas(parametros_intensa):
@@ -59,3 +63,21 @@ def test_la_medida_de_la_alerta_es_la_primera_del_aviso(alertas_extremas):
 ])
 def test_tiempo_hablado(minutos, esperado):
     assert alertas.tiempo_hablado(minutos) == esperado
+
+
+def test_aviso_de_ciudad_junta_todos_los_sectores_en_alerta():
+    resultado = orquestador.ejecutar(LLUVIA_EXTREMA)
+    aviso = resultado["aviso_ciudad"]
+    assert resultado["ciudad"]["id"] == SANTO_DOMINGO
+    assert aviso["sectores"] == [a["sector_nombre"] for a in resultado["alertas"]]
+    assert len(aviso["sectores"]) >= 2
+    assert "Avisos para Santo Domingo" in aviso["whatsapp"]
+    for nombre in aviso["sectores"]:
+        assert f"*{nombre}*" in aviso["whatsapp"]
+    assert "No es un aviso oficial" in aviso["whatsapp"]
+
+
+def test_sin_sectores_en_alerta_no_hay_aviso_de_ciudad():
+    resultado = orquestador.ejecutar({**LLUVIA_EXTREMA, "tipo_lluvia": "ligera", "intensidad_mm_h": 2, "duracion_h": 1})
+    assert resultado["alertas"] == []
+    assert resultado["aviso_ciudad"] is None

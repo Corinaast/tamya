@@ -10,6 +10,9 @@ Reglas:
 Cada alerta trae además un aviso para la comunidad: un texto para leer en voz alta,
 un mensaje listo para WhatsApp y los datos de una tarjeta imprimible. Todos dicen que
 es una simulación con datos demostrativos, para que nadie lo confunda con un aviso oficial.
+
+Además, aviso_ciudad junta en un solo mensaje todos los sectores en alerta de la ciudad,
+que es lo que reciben las personas registradas en ella.
 """
 import json
 from functools import lru_cache
@@ -108,6 +111,40 @@ def aviso_comunidad(sector: dict, tipo: str, medidas: list[str], escenario_nombr
             "emergencias": EMERGENCIAS,
             "pie": PIE_AVISO,
         },
+    }
+
+
+def aviso_ciudad(ciudad: dict, alertas: list[dict], escenario_nombre: str) -> dict | None:
+    """Un solo mensaje para toda la ciudad con cada sector en alerta, del más grave al más leve."""
+    if not alertas:
+        return None
+    criticas = sum(1 for a in alertas if a["tipo"] == "critica")
+    peor = alertas[0]
+    lineas = [
+        "*TAMYA · SIMULACIÓN*",
+        f"*Avisos para {ciudad['nombre']} ({ciudad['provincia']})*",
+        f"Escenario: {escenario_nombre}, con sectores demostrativos",
+        f"Sectores en alerta: {len(alertas)}" + (f", {criticas} en alerta crítica" if criticas else ""),
+        "",
+    ]
+    for alerta in alertas:
+        tarjeta = alerta["aviso"]["tarjeta"]
+        estado = "ALERTA CRÍTICA" if alerta["tipo"] == "critica" else "alerta preventiva"
+        lineas.append(f"• *{alerta['sector_nombre']}*: {estado}, índice {tarjeta['indice']}/100, "
+                      f"agua hasta {tarjeta['agua_cm']} cm cerca de {tarjeta['hora_pico']}.")
+    lineas += [
+        "",
+        "*Qué hacer*",
+        *[f"• {m}" for m in peor["aviso"]["tarjeta"]["medidas"]],
+        "",
+        f"Emergencias: *{EMERGENCIAS}*",
+        f"_{PIE_AVISO}_",
+    ]
+    return {
+        "ciudad_id": ciudad["id"],
+        "ciudad_nombre": ciudad["nombre"],
+        "sectores": [a["sector_nombre"] for a in alertas],
+        "whatsapp": "\n".join(lineas),
     }
 
 

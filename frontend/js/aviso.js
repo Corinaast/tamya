@@ -4,6 +4,7 @@
 // digan lo mismo. Aquí solo se muestra, se lee en voz alta con las voces del sistema
 // (funciona sin internet), se copia o se imprime. Todo indica que es una simulación.
 import { NIVELES } from "./config.js";
+import { emitir } from "./estado.js";
 import { $, aviso as avisoFlotante, escaparHTML } from "./ui.js";
 
 let dialogo = null;
@@ -110,13 +111,14 @@ function crearDialogo() {
   dialogo.innerHTML = `
     <form method="dialog">
       <h2 class="panel-titulo" id="aviso-titulo">Avisar a la comunidad</h2>
-      <p class="ayuda">Así le llegaría el aviso al barrio. Puede escucharlo, copiarlo para WhatsApp o imprimir la tarjeta.</p>
+      <p class="ayuda">Así le llegaría el aviso al barrio. Puede escucharlo, enviarlo por WhatsApp a las personas registradas del sector, copiarlo o imprimir la tarjeta.</p>
       <div class="vista-tarjeta"></div>
       <label class="control-select">Mensaje para WhatsApp
         <textarea class="mensaje-whatsapp" rows="7" readonly></textarea>
       </label>
       <div class="acciones acciones-aviso">
         <button type="button" class="boton primario" data-accion-aviso="voz" aria-pressed="false">▶ Escuchar aviso</button>
+        <button type="button" class="boton whatsapp" data-accion-aviso="whatsapp">Enviar por WhatsApp</button>
         <button type="button" class="boton" data-accion-aviso="copiar">Copiar mensaje</button>
         <button type="button" class="boton" data-accion-aviso="imprimir">Imprimir tarjeta</button>
         <button class="boton" value="cerrar">Cerrar</button>
@@ -129,6 +131,10 @@ function crearDialogo() {
     if (accion === "voz") hablar();
     if (accion === "copiar") copiar();
     if (accion === "imprimir") imprimir();
+    if (accion === "whatsapp") {
+      dialogo.close();
+      emitir("whatsapp:enviar", actual);
+    }
   });
   dialogo.addEventListener("close", () => {
     if ("speechSynthesis" in window) speechSynthesis.cancel();
