@@ -3,7 +3,9 @@
 Responsable: Backend y Simulación.
 
 Es un modelo conceptual con fines educativos (no es un modelo hidráulico 2D):
-1. Hietograma: lluvia en mm/h para cada paso de 10 minutos.
+1. Hietograma: lluvia en mm/h para cada paso de 10 minutos. Puede ser
+   inventada (intensidad, duración y patrón) o venir de datos reales por hora
+   (pronóstico o histórico de Open-Meteo, ver clima.py).
 2. Cauce: reservorio lineal. El nivel sube con la lluvia de la cuenca y baja
    con una constante de recesión K.
 3. Sectores: balance de agua superficial. Escorrentía (lluvia x C x humedad)
@@ -47,6 +49,13 @@ def hietograma(intensidad: float, duracion_h: float, patron: str, pasos: int, dt
         else:
             serie.append(float(intensidad))
     return serie
+
+
+def serie_horaria(lluvia_por_hora: list[float], pasos: int, dt_h: float) -> list[float]:
+    """Reparte cada hora de lluvia real en pasos de 10 minutos con la misma intensidad."""
+    pasos_hora = round(1 / dt_h)
+    serie = [float(valor) for valor in lluvia_por_hora for _ in range(pasos_hora)]
+    return (serie + [0.0] * pasos)[:pasos]
 
 
 def factor_concentracion(sector: dict) -> float:
@@ -114,8 +123,12 @@ def simular(escenario: dict, parametros: dict, incidentes_por_sector: dict | Non
     humedad = MULTIPLICADOR_HUMEDAD[parametros["humedad_suelo"]]
     cauce = escenario["cauce"]
 
-    lluvia = hietograma(parametros["intensidad_mm_h"], parametros["duracion_h"],
-                        parametros["patron"], pasos, dt_h)
+    serie_real = parametros.get("lluvia_horaria_mm_h")
+    if serie_real:
+        lluvia = serie_horaria(serie_real, pasos, dt_h)
+    else:
+        lluvia = hietograma(parametros["intensidad_mm_h"], parametros["duracion_h"],
+                            parametros["patron"], pasos, dt_h)
     niveles_cauce = _simular_cauce(cauce, lluvia, humedad, dt_h)
     densidad_max = max(s["poblacion"] / max(s["area_km2"], 0.01) for s in escenario["sectores"])
 
@@ -161,9 +174,12 @@ def simular(escenario: dict, parametros: dict, incidentes_por_sector: dict | Non
         "id": None,
         "escenario_id": escenario["id"],
         "escenario_nombre": escenario["nombre"],
-        "parametros": {k: parametros[k] for k in (
-            "tipo_lluvia", "intensidad_mm_h", "duracion_h", "factor_drenaje",
-            "humedad_suelo", "patron")},
+        "parametros": {
+            **{k: parametros[k] for k in ("tipo_lluvia", "intensidad_mm_h", "duracion_h",
+                                          "factor_drenaje", "humedad_suelo", "patron")},
+            "origen_lluvia": parametros.get("origen_lluvia", "simulada"),
+            "lluvia_horaria_mm_h": serie_real or None,
+        },
         "resumen": resumen,
         "sectores": sectores,
         "series": {
@@ -186,7 +202,8 @@ def calcular_umbrales(escenario: dict, parametros: dict, incidentes_por_sector: 
                           "umbral_alto_mm_h": None, "umbral_critico_mm_h": None}
                 for s in escenario["sectores"]}
     for intensidad in range(paso, maximo + 1, paso):
-        prueba = {**parametros, "intensidad_mm_h": intensidad, "tipo_lluvia": "personalizada"}
+        prueba = {**parametros, "intensidad_mm_h": intensidad, "tipo_lluvia": "personalizada",
+                  "lluvia_horaria_mm_h": None}
         for s in simular(escenario, prueba, incidentes_por_sector)["sectores"]:
             fila = umbrales[s["sector_id"]]
             if fila["umbral_alto_mm_h"] is None and s["indice"] >= 50:

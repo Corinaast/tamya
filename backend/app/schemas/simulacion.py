@@ -2,9 +2,11 @@
 
 Responsable: Backend y Simulación.
 """
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+LluviaHora = Annotated[float, Field(ge=0, le=150)]
 
 
 class ParametrosSimulacion(BaseModel):
@@ -17,6 +19,24 @@ class ParametrosSimulacion(BaseModel):
     humedad_suelo: Literal["seca", "normal", "saturada"] = "normal"
     patron: Literal["uniforme", "pico"] = "uniforme"
     etiqueta: str | None = Field(None, max_length=80)
+    origen_lluvia: Literal["simulada", "pronostico", "historico"] = "simulada"
+    lluvia_horaria_mm_h: list[LluviaHora] | None = Field(
+        None, min_length=1, max_length=24,
+        description="Lluvia real o pronosticada, un valor por hora (mm/h). Reemplaza a intensidad y duración.")
+
+    @model_validator(mode="after")
+    def usar_serie_real(self):
+        """Con una serie real, intensidad y duración salen de los datos."""
+        if self.lluvia_horaria_mm_h:
+            self.tipo_lluvia = "personalizada"
+            self.patron = "uniforme"
+            self.intensidad_mm_h = max(self.lluvia_horaria_mm_h)
+            self.duracion_h = float(len(self.lluvia_horaria_mm_h))
+            if self.origen_lluvia == "simulada":
+                self.origen_lluvia = "historico"
+        else:
+            self.origen_lluvia = "simulada"
+        return self
 
 
 class SimulacionResumen(BaseModel):

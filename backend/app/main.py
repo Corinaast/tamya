@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config
 from .database import inicializar_bd
-from .routers import alertas, escenarios, incidentes, simulaciones, sistema
+from .routers import alertas, asistente, ciudades, clima, escenarios, incidentes, simulaciones, sistema
 
 
 @asynccontextmanager
@@ -24,8 +24,8 @@ async def ciclo_de_vida(_app: FastAPI):
 app = FastAPI(
     title="TAMYA API",
     version=config.APP_VERSION,
-    description=(f"{config.APP_NOMBRE_COMPLETO}. Simulación de inundaciones, índice de riesgo "
-                 f"y alertas. {config.AVISO_DEMO}"),
+    description=(f"{config.APP_NOMBRE_COMPLETO}. Simulación de inundaciones, índice de riesgo, "
+                 f"alertas y asistente explicativo. {config.AVISO_DEMO}"),
     lifespan=ciclo_de_vida,
 )
 
@@ -36,7 +36,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for modulo in (sistema, escenarios, simulaciones, alertas, incidentes):
+
+@app.middleware("http")
+async def revalidar_frontend(request, call_next):
+    """Pide al navegador que revise si el frontend cambió; así nadie queda con un archivo viejo."""
+    respuesta = await call_next(request)
+    if not request.url.path.startswith("/api"):
+        respuesta.headers["Cache-Control"] = "no-cache"
+    return respuesta
+
+
+for modulo in (sistema, escenarios, ciudades, simulaciones, alertas, incidentes, asistente, clima):
     app.include_router(modulo.router)
 
 # El frontend se sirve desde la misma dirección: http://127.0.0.1:8000
