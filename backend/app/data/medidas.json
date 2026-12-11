@@ -1,0 +1,110 @@
+{
+  "version": "2.0",
+  "consultado": "2026-12-09",
+  "aviso": "Medidas orientativas de un prototipo académico. Ante una emergencia real siga a las autoridades y llame al ECU 911.",
+  "por_nivel": {
+    "bajo": [
+      "Infórmese si su casa está en una zona de riesgo.",
+      "No bote basura a ríos ni quebradas.",
+      "Prepare su Plan Familiar de Emergencia."
+    ],
+    "moderado": [
+      "Tenga lista su mochila de emergencia.",
+      "Identifique una ruta de evacuación y rutas alternativas.",
+      "Guarde los documentos importantes en una bolsa plástica."
+    ],
+    "alto": [
+      "Suba los objetos de valor a un lugar alto.",
+      "Manténgase atento a la radio para recibir información.",
+      "No camine ni conduzca por áreas inundadas."
+    ],
+    "critico": [
+      "Vaya a un terreno más alto.",
+      "Evacúe cuanto antes si la situación lo amerita o las autoridades lo indican.",
+      "No intente cruzar corrientes de agua, ni a pie ni en vehículo.",
+      "Avise a los servicios de emergencia (911)."
+    ]
+  },
+  "por_factor": {
+    "profundidad": [
+      "No camine ni conduzca por áreas inundadas.",
+      "Si el agua sube dentro de casa antes de evacuar, vaya a la planta alta o al techo."
+    ],
+    "sobrecarga": [
+      "Organice mingas de limpieza con sus vecinos.",
+      "Revisar y limpiar sumideros del sector antes de la lluvia."
+    ],
+    "cauce": [
+      "No cruce puentes si el río ha subido.",
+      "No camine cerca del agua: el nivel puede subir rápido."
+    ],
+    "poblacion_vulnerable": [
+      "Dar prioridad a niños, adultos mayores y personas con discapacidad al evacuar.",
+      "Identificar con anticipación quién necesitará ayuda para evacuar."
+    ],
+    "suelo": [
+      "Compruebe daños estructurales antes de volver a entrar a su casa.",
+      "Reportar grietas o hundimientos en el terreno."
+    ],
+    "socavones": [
+      "Señalizar y no acercarse a los socavones registrados.",
+      "Reportar el socavón a la autoridad local."
+    ],
+    "densidad": [
+      "Acordar puntos de encuentro y realizar ejercicios de evacuación.",
+      "Definir más de un punto de encuentro en sectores muy poblados."
+    ],
+    "infraestructura": [
+      "Aléjese de las líneas de suministro eléctrico.",
+      "Definir accesos alternos a centros de salud y escuelas."
+    ]
+  },
+  "fuentes": {
+    "SGR1": {
+      "titulo": "SGR: recomendaciones ante pronóstico de incremento de lluvias (2023)",
+      "url": "https://www.gestionderiesgos.gob.ec/de-acuerdo-a-la-informacion-de-la-direccion-de-monitoreo-de-eventos-adversos-de-la-sgr-existen-192-cantones-con-pronostico-de-afectacion-por-inundacion-alta-mientras-que-153-cantones-tendrian-prono/"
+    },
+    "SGR2": {
+      "titulo": "SGR: campaña de prevención ante inundaciones en Los Ríos",
+      "url": "https://www.gestionderiesgos.gob.ec/campana-de-prevencion-ante-inundaciones-inicio-en-los-rios/"
+    },
+    "SGR3": {
+      "titulo": "SGR: acciones de prevención en Puerto Francisco de Orellana",
+      "url": "https://www.gestionderiesgos.gob.ec/acciones-de-prevencion-ante-inundaciones-en-puerto-francisco-de-orellana/"
+    },
+    "EQUIPO": {
+      "titulo": "Propuesta del equipo TAMYA (no es recomendación oficial)",
+      "url": null
+    }
+  },
+  "fuente_de_cada_medida": {
+    "Infórmese si su casa está en una zona de riesgo.": "SGR1",
+    "No bote basura a ríos ni quebradas.": "SGR1",
+    "Prepare su Plan Familiar de Emergencia.": "SGR1",
+    "Tenga lista su mochila de emergencia.": "SGR1",
+    "Identifique una ruta de evacuación y rutas alternativas.": "SGR3",
+    "Guarde los documentos importantes en una bolsa plástica.": "SGR3",
+    "Suba los objetos de valor a un lugar alto.": "SGR3",
+    "Manténgase atento a la radio para recibir información.": "SGR2",
+    "No camine ni conduzca por áreas inundadas.": "SGR1",
+    "Vaya a un terreno más alto.": "SGR2",
+    "Evacúe cuanto antes si la situación lo amerita o las autoridades lo indican.": "SGR3",
+    "No intente cruzar corrientes de agua, ni a pie ni en vehículo.": "SGR2",
+    "Avise a los servicios de emergencia (911).": "SGR1",
+    "Si el agua sube dentro de casa antes de evacuar, vaya a la planta alta o al techo.": "SGR2",
+    "Organice mingas de limpieza con sus vecinos.": "SGR1",
+    "Revisar y limpiar sumideros del sector antes de la lluvia.": "EQUIPO",
+    "No cruce puentes si el río ha subido.": "SGR1",
+    "No camine cerca del agua: el nivel puede subir rápido.": "SGR3",
+    "Dar prioridad a niños, adultos mayores y personas con discapacidad al evacuar.": "EQUIPO",
+    "Identificar con anticipación quién necesitará ayuda para evacuar.": "EQUIPO",
+    "Compruebe daños estructurales antes de volver a entrar a su casa.": "SGR2",
+    "Reportar grietas o hundimientos en el terreno.": "EQUIPO",
+    "Señalizar y no acercarse a los socavones registrados.": "EQUIPO",
+    "Reportar el socavón a la autoridad local.": "EQUIPO",
+    "Acordar puntos de encuentro y realizar ejercicios de evacuación.": "SGR1",
+    "Definir más de un punto de encuentro en sectores muy poblados.": "EQUIPO",
+    "Aléjese de las líneas de suministro eléctrico.": "SGR1",
+    "Definir accesos alternos a centros de salud y escuelas.": "EQUIPO"
+  }
+}

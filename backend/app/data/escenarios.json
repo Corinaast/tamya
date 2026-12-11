@@ -1,0 +1,1444 @@
+{
+ "aviso": "Datos FICTICIOS con fines académicos. No representan mediciones reales.",
+ "version": 1,
+ "escenarios": [
+  {
+   "id": "sd-urbano",
+   "nombre": "Santo Domingo · Zona urbana ribereña",
+   "region": "Santo Domingo de los Tsáchilas (ubicación referencial)",
+   "descripcion": "Ciudad intermedia de clima húmedo tropical atravesada por un cauce. Barrios bajos junto a la ribera, centro comercial impermeabilizado y lomas al norte con antecedentes de hundimientos.",
+   "centro": [
+    -0.254,
+    -79.17
+   ],
+   "zoom": 14,
+   "demostrativo": true,
+   "cauce": {
+    "nombre": "Cauce principal (trazado demostrativo)",
+    "nivel_base_m": 1.2,
+    "nivel_desborde_m": 3.0,
+    "coef_escorrentia_cuenca": 0.55,
+    "ganancia_m_por_mm": 0.045,
+    "constante_recesion_h": 3.0,
+    "trazado": [
+     [
+      -0.2532,
+      -79.185
+     ],
+     [
+      -0.252922,
+      -79.18375
+     ],
+     [
+      -0.252697,
+      -79.1825
+     ],
+     [
+      -0.252569,
+      -79.18125
+     ],
+     [
+      -0.252567,
+      -79.18
+     ],
+     [
+      -0.252702,
+      -79.17875
+     ],
+     [
+      -0.252964,
+      -79.1775
+     ],
+     [
+      -0.253322,
+      -79.17625
+     ],
+     [
+      -0.253733,
+      -79.175
+     ],
+     [
+      -0.254144,
+      -79.17375
+     ],
+     [
+      -0.254503,
+      -79.1725
+     ],
+     [
+      -0.254765,
+      -79.17125
+     ],
+     [
+      -0.2549,
+      -79.17
+     ],
+     [
+      -0.254898,
+      -79.16875
+     ],
+     [
+      -0.25477,
+      -79.1675
+     ],
+     [
+      -0.254544,
+      -79.16625
+     ],
+     [
+      -0.254267,
+      -79.165
+     ],
+     [
+      -0.253989,
+      -79.16375
+     ],
+     [
+      -0.253764,
+      -79.1625
+     ],
+     [
+      -0.253635,
+      -79.16125
+     ],
+     [
+      -0.253633,
+      -79.16
+     ],
+     [
+      -0.253769,
+      -79.15875
+     ],
+     [
+      -0.25403,
+      -79.1575
+     ],
+     [
+      -0.254389,
+      -79.15625
+     ],
+     [
+      -0.2548,
+      -79.155
+     ]
+    ]
+   },
+   "sectores": [
+    {
+     "id": "sd-01",
+     "nombre": "Ribera Norte",
+     "elevacion_relativa": 0.1,
+     "pendiente_pct": 1.2,
+     "coef_escorrentia": 0.72,
+     "capacidad_drenaje_mm_h": 12,
+     "poblacion": 6400,
+     "poblacion_vulnerable_pct": 38,
+     "susceptibilidad_suelo": 0.75,
+     "infraestructura_critica": [
+      "Unidad educativa (demo)"
+     ],
+     "poligono": [
+      [
+       -0.249061,
+       -79.175602
+      ],
+      [
+       -0.245835,
+       -79.176476
+      ],
+      [
+       -0.245607,
+       -79.179311
+      ],
+      [
+       -0.24774,
+       -79.181909
+      ],
+      [
+       -0.250112,
+       -79.182565
+      ],
+      [
+       -0.252743,
+       -79.180521
+      ],
+      [
+       -0.251598,
+       -79.176845
+      ]
+     ],
+     "area_km2": 0.434,
+     "distancia_cauce_m": 20,
+     "centroide": [
+      -0.248957,
+      -79.179033
+     ]
+    },
+    {
+     "id": "sd-02",
+     "nombre": "La Hondonada",
+     "elevacion_relativa": 0.05,
+     "pendiente_pct": 0.8,
+     "coef_escorrentia": 0.8,
+     "capacidad_drenaje_mm_h": 10,
+     "poblacion": 5100,
+     "poblacion_vulnerable_pct": 42,
+     "susceptibilidad_suelo": 0.8,
+     "infraestructura_critica": [
+      "Mercado barrial (demo)",
+      "Subcentro de salud (demo)"
+     ],
+     "poligono": [
+      [
+       -0.249544,
+       -79.166931
+      ],
+      [
+       -0.246592,
+       -79.167728
+      ],
+      [
+       -0.245458,
+       -79.171339
+      ],
+      [
+       -0.247411,
+       -79.173651
+      ],
+      [
+       -0.250649,
+       -79.17266
+      ],
+      [
+       -0.252923,
+       -79.170988
+      ],
+      [
+       -0.252194,
+       -79.167873
+      ]
+     ],
+     "area_km2": 0.433,
+     "distancia_cauce_m": 210,
+     "centroide": [
+      -0.249253,
+      -79.170167
+     ]
+    },
+    {
+     "id": "sd-03",
+     "nombre": "Zona Comercial Centro",
+     "elevacion_relativa": 0.35,
+     "pendiente_pct": 2.0,
+     "coef_escorrentia": 0.9,
+     "capacidad_drenaje_mm_h": 22,
+     "poblacion": 8900,
+     "poblacion_vulnerable_pct": 18,
+     "susceptibilidad_suelo": 0.45,
+     "infraestructura_critica": [
+      "Terminal de buses (demo)",
+      "Hospital (demo)",
+      "Mercado central (demo)"
+     ],
+     "poligono": [
+      [
+       -0.249339,
+       -79.157655
+      ],
+      [
+       -0.24621,
+       -79.158208
+      ],
+      [
+       -0.245768,
+       -79.161361
+      ],
+      [
+       -0.247917,
+       -79.164329
+      ],
+      [
+       -0.250042,
+       -79.164076
+      ],
+      [
+       -0.252088,
+       -79.162022
+      ],
+      [
+       -0.251638,
+       -79.158324
+      ]
+     ],
+     "area_km2": 0.401,
+     "distancia_cauce_m": 180,
+     "centroide": [
+      -0.249,
+      -79.160854
+     ]
+    },
+    {
+     "id": "sd-04",
+     "nombre": "Cooperativa Nueva Esperanza",
+     "elevacion_relativa": 0.15,
+     "pendiente_pct": 1.5,
+     "coef_escorrentia": 0.68,
+     "capacidad_drenaje_mm_h": 8,
+     "poblacion": 4300,
+     "poblacion_vulnerable_pct": 47,
+     "susceptibilidad_suelo": 0.85,
+     "infraestructura_critica": [
+      "Escuela fiscal (demo)"
+     ],
+     "poligono": [
+      [
+       -0.259277,
+       -79.17547
+      ],
+      [
+       -0.255707,
+       -79.176836
+      ],
+      [
+       -0.255277,
+       -79.179462
+      ],
+      [
+       -0.257136,
+       -79.182566
+      ],
+      [
+       -0.261372,
+       -79.182282
+      ],
+      [
+       -0.262989,
+       -79.179233
+      ],
+      [
+       -0.262191,
+       -79.176692
+      ]
+     ],
+     "area_km2": 0.507,
+     "distancia_cauce_m": 270,
+     "centroide": [
+      -0.259136,
+      -79.178934
+     ]
+    },
+    {
+     "id": "sd-05",
+     "nombre": "Sector Las Palmas",
+     "elevacion_relativa": 0.3,
+     "pendiente_pct": 2.5,
+     "coef_escorrentia": 0.7,
+     "capacidad_drenaje_mm_h": 16,
+     "poblacion": 3900,
+     "poblacion_vulnerable_pct": 30,
+     "susceptibilidad_suelo": 0.55,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -0.259112,
+       -79.166164
+      ],
+      [
+       -0.256112,
+       -79.167315
+      ],
+      [
+       -0.255482,
+       -79.171363
+      ],
+      [
+       -0.257496,
+       -79.173563
+      ],
+      [
+       -0.260938,
+       -79.17314
+      ],
+      [
+       -0.26215,
+       -79.171206
+      ],
+      [
+       -0.261933,
+       -79.167571
+      ]
+     ],
+     "area_km2": 0.475,
+     "distancia_cauce_m": 80,
+     "centroide": [
+      -0.259032,
+      -79.170046
+     ]
+    },
+    {
+     "id": "sd-06",
+     "nombre": "Urbanización Los Laureles",
+     "elevacion_relativa": 0.45,
+     "pendiente_pct": 3.5,
+     "coef_escorrentia": 0.75,
+     "capacidad_drenaje_mm_h": 26,
+     "poblacion": 3100,
+     "poblacion_vulnerable_pct": 12,
+     "susceptibilidad_suelo": 0.35,
+     "infraestructura_critica": [
+      "Guardería (demo)"
+     ],
+     "poligono": [
+      [
+       -0.258932,
+       -79.157431
+      ],
+      [
+       -0.256753,
+       -79.158429
+      ],
+      [
+       -0.254922,
+       -79.161419
+      ],
+      [
+       -0.256907,
+       -79.164202
+      ],
+      [
+       -0.260206,
+       -79.163983
+      ],
+      [
+       -0.26233,
+       -79.161872
+      ],
+      [
+       -0.262338,
+       -79.158833
+      ]
+     ],
+     "area_km2": 0.45,
+     "distancia_cauce_m": 140,
+     "centroide": [
+      -0.258913,
+      -79.160881
+     ]
+    },
+    {
+     "id": "sd-07",
+     "nombre": "Barrio El Mirador",
+     "elevacion_relativa": 0.85,
+     "pendiente_pct": 9.0,
+     "coef_escorrentia": 0.62,
+     "capacidad_drenaje_mm_h": 18,
+     "poblacion": 2800,
+     "poblacion_vulnerable_pct": 25,
+     "susceptibilidad_suelo": 0.6,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -0.240141,
+       -79.170532
+      ],
+      [
+       -0.236851,
+       -79.172743
+      ],
+      [
+       -0.235939,
+       -79.174875
+      ],
+      [
+       -0.238982,
+       -79.177957
+      ],
+      [
+       -0.241448,
+       -79.17764
+      ],
+      [
+       -0.24373,
+       -79.17508
+      ],
+      [
+       -0.242817,
+       -79.171929
+      ]
+     ],
+     "area_km2": 0.47,
+     "distancia_cauce_m": 1060,
+     "centroide": [
+      -0.239987,
+      -79.174394
+     ]
+    },
+    {
+     "id": "sd-08",
+     "nombre": "Lotización Bellavista",
+     "elevacion_relativa": 0.7,
+     "pendiente_pct": 6.0,
+     "coef_escorrentia": 0.58,
+     "capacidad_drenaje_mm_h": 14,
+     "poblacion": 2200,
+     "poblacion_vulnerable_pct": 28,
+     "susceptibilidad_suelo": 0.5,
+     "infraestructura_critica": [
+      "Tanque de agua potable (demo)"
+     ],
+     "poligono": [
+      [
+       -0.240098,
+       -79.162362
+      ],
+      [
+       -0.237109,
+       -79.163778
+      ],
+      [
+       -0.237002,
+       -79.166714
+      ],
+      [
+       -0.2388,
+       -79.168647
+      ],
+      [
+       -0.241812,
+       -79.168991
+      ],
+      [
+       -0.243635,
+       -79.166476
+      ],
+      [
+       -0.242377,
+       -79.163482
+      ]
+     ],
+     "area_km2": 0.394,
+     "distancia_cauce_m": 1190,
+     "centroide": [
+      -0.240119,
+      -79.165779
+     ]
+    }
+   ],
+   "incidentes_demo": [
+    {
+     "tipo": "socavon",
+     "severidad": "moderada",
+     "descripcion": "Socavón junto a una alcantarilla en la calle principal (registro demostrativo).",
+     "lat": -0.259339,
+     "lng": -79.179061
+    },
+    {
+     "tipo": "colapso_alcantarilla",
+     "severidad": "grave",
+     "descripcion": "Colapso parcial del colector tras lluvias fuertes (registro demostrativo).",
+     "lat": -0.25034,
+     "lng": -79.169456
+    },
+    {
+     "tipo": "socavon",
+     "severidad": "leve",
+     "descripcion": "Hundimiento pequeño en la acera del mercado (registro demostrativo).",
+     "lat": -0.249204,
+     "lng": -79.170664
+    },
+    {
+     "tipo": "hundimiento",
+     "severidad": "leve",
+     "descripcion": "Asentamiento del terreno en un talud de la loma (registro demostrativo).",
+     "lat": -0.240266,
+     "lng": -79.174302
+    }
+   ]
+  },
+  {
+   "id": "costa-llanura",
+   "nombre": "Llanura aluvial costera",
+   "region": "Los Ríos (ubicación referencial)",
+   "descripcion": "Planicie muy plana junto a un río caudaloso de respuesta lenta. Suelos arcillosos que se saturan con facilidad y drenaje urbano limitado.",
+   "centro": [
+    -1.801,
+    -79.534
+   ],
+   "zoom": 14,
+   "demostrativo": true,
+   "cauce": {
+    "nombre": "Río de llanura (trazado demostrativo)",
+    "nivel_base_m": 2.0,
+    "nivel_desborde_m": 3.4,
+    "coef_escorrentia_cuenca": 0.65,
+    "ganancia_m_por_mm": 0.035,
+    "constante_recesion_h": 6.0,
+    "trazado": [
+     [
+      -1.8,
+      -79.55
+     ],
+     [
+      -1.799825,
+      -79.548667
+     ],
+     [
+      -1.799667,
+      -79.547333
+     ],
+     [
+      -1.799543,
+      -79.546
+     ],
+     [
+      -1.799467,
+      -79.544667
+     ],
+     [
+      -1.799451,
+      -79.543333
+     ],
+     [
+      -1.7995,
+      -79.542
+     ],
+     [
+      -1.799617,
+      -79.540667
+     ],
+     [
+      -1.799801,
+      -79.539333
+     ],
+     [
+      -1.800043,
+      -79.538
+     ],
+     [
+      -1.800333,
+      -79.536667
+     ],
+     [
+      -1.800658,
+      -79.535333
+     ],
+     [
+      -1.801,
+      -79.534
+     ],
+     [
+      -1.801342,
+      -79.532667
+     ],
+     [
+      -1.801667,
+      -79.531333
+     ],
+     [
+      -1.801957,
+      -79.53
+     ],
+     [
+      -1.802199,
+      -79.528667
+     ],
+     [
+      -1.802383,
+      -79.527333
+     ],
+     [
+      -1.8025,
+      -79.526
+     ],
+     [
+      -1.802549,
+      -79.524667
+     ],
+     [
+      -1.802533,
+      -79.523333
+     ],
+     [
+      -1.802457,
+      -79.522
+     ],
+     [
+      -1.802333,
+      -79.520667
+     ],
+     [
+      -1.802175,
+      -79.519333
+     ],
+     [
+      -1.802,
+      -79.518
+     ]
+    ]
+   },
+   "sectores": [
+    {
+     "id": "cl-01",
+     "nombre": "Malecón Sur",
+     "elevacion_relativa": 0.1,
+     "pendiente_pct": 0.4,
+     "coef_escorrentia": 0.7,
+     "capacidad_drenaje_mm_h": 10,
+     "poblacion": 5200,
+     "poblacion_vulnerable_pct": 36,
+     "susceptibilidad_suelo": 0.8,
+     "infraestructura_critica": [
+      "Muelle fluvial (demo)"
+     ],
+     "poligono": [
+      [
+       -1.796047,
+       -79.539118
+      ],
+      [
+       -1.793265,
+       -79.540903
+      ],
+      [
+       -1.792308,
+       -79.543722
+      ],
+      [
+       -1.794193,
+       -79.545911
+      ],
+      [
+       -1.796991,
+       -79.546564
+      ],
+      [
+       -1.799162,
+       -79.543808
+      ],
+      [
+       -1.799355,
+       -79.541119
+      ]
+     ],
+     "area_km2": 0.441,
+     "distancia_cauce_m": 20,
+     "centroide": [
+      -1.795903,
+      -79.543021
+     ]
+    },
+    {
+     "id": "cl-02",
+     "nombre": "Ciudadela Las Garzas",
+     "elevacion_relativa": 0.2,
+     "pendiente_pct": 0.5,
+     "coef_escorrentia": 0.75,
+     "capacidad_drenaje_mm_h": 12,
+     "poblacion": 4600,
+     "poblacion_vulnerable_pct": 33,
+     "susceptibilidad_suelo": 0.75,
+     "infraestructura_critica": [
+      "Colegio (demo)"
+     ],
+     "poligono": [
+      [
+       -1.795845,
+       -79.530305
+      ],
+      [
+       -1.793507,
+       -79.53139
+      ],
+      [
+       -1.7929,
+       -79.53432
+      ],
+      [
+       -1.794913,
+       -79.537213
+      ],
+      [
+       -1.797744,
+       -79.536938
+      ],
+      [
+       -1.799989,
+       -79.534807
+      ],
+      [
+       -1.798899,
+       -79.531669
+      ]
+     ],
+     "area_km2": 0.428,
+     "distancia_cauce_m": 90,
+     "centroide": [
+      -1.796257,
+      -79.533806
+     ]
+    },
+    {
+     "id": "cl-03",
+     "nombre": "Recinto El Arrozal",
+     "elevacion_relativa": 0.05,
+     "pendiente_pct": 0.3,
+     "coef_escorrentia": 0.55,
+     "capacidad_drenaje_mm_h": 6,
+     "poblacion": 1800,
+     "poblacion_vulnerable_pct": 52,
+     "susceptibilidad_suelo": 0.9,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -1.796222,
+       -79.521856
+      ],
+      [
+       -1.793593,
+       -79.522285
+      ],
+      [
+       -1.792038,
+       -79.52553
+      ],
+      [
+       -1.795005,
+       -79.528386
+      ],
+      [
+       -1.797807,
+       -79.527921
+      ],
+      [
+       -1.799003,
+       -79.526083
+      ],
+      [
+       -1.798604,
+       -79.522677
+      ]
+     ],
+     "area_km2": 0.411,
+     "distancia_cauce_m": 390,
+     "centroide": [
+      -1.796039,
+      -79.524963
+     ]
+    },
+    {
+     "id": "cl-04",
+     "nombre": "Barrio La Playita",
+     "elevacion_relativa": 0.08,
+     "pendiente_pct": 0.3,
+     "coef_escorrentia": 0.65,
+     "capacidad_drenaje_mm_h": 7,
+     "poblacion": 3300,
+     "poblacion_vulnerable_pct": 49,
+     "susceptibilidad_suelo": 0.85,
+     "infraestructura_critica": [
+      "Dispensario médico (demo)"
+     ],
+     "poligono": [
+      [
+       -1.806518,
+       -79.539756
+      ],
+      [
+       -1.803726,
+       -79.540395
+      ],
+      [
+       -1.802152,
+       -79.544012
+      ],
+      [
+       -1.804422,
+       -79.546104
+      ],
+      [
+       -1.807998,
+       -79.546211
+      ],
+      [
+       -1.80959,
+       -79.543954
+      ],
+      [
+       -1.80887,
+       -79.541384
+      ]
+     ],
+     "area_km2": 0.429,
+     "distancia_cauce_m": 300,
+     "centroide": [
+      -1.806182,
+      -79.543117
+     ]
+    },
+    {
+     "id": "cl-05",
+     "nombre": "Lotización Primavera",
+     "elevacion_relativa": 0.3,
+     "pendiente_pct": 0.8,
+     "coef_escorrentia": 0.72,
+     "capacidad_drenaje_mm_h": 14,
+     "poblacion": 2900,
+     "poblacion_vulnerable_pct": 27,
+     "susceptibilidad_suelo": 0.65,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -1.805894,
+       -79.530884
+      ],
+      [
+       -1.803583,
+       -79.531786
+      ],
+      [
+       -1.802087,
+       -79.534653
+      ],
+      [
+       -1.804429,
+       -79.536887
+      ],
+      [
+       -1.807568,
+       -79.537635
+      ],
+      [
+       -1.809393,
+       -79.534507
+      ],
+      [
+       -1.80895,
+       -79.531751
+      ]
+     ],
+     "area_km2": 0.422,
+     "distancia_cauce_m": 140,
+     "centroide": [
+      -1.805986,
+      -79.534015
+     ]
+    },
+    {
+     "id": "cl-06",
+     "nombre": "Sector Las Balsas",
+     "elevacion_relativa": 0.4,
+     "pendiente_pct": 1.0,
+     "coef_escorrentia": 0.6,
+     "capacidad_drenaje_mm_h": 12,
+     "poblacion": 1200,
+     "poblacion_vulnerable_pct": 31,
+     "susceptibilidad_suelo": 0.7,
+     "infraestructura_critica": [
+      "Centro de acopio (demo)"
+     ],
+     "poligono": [
+      [
+       -1.805422,
+       -79.521592
+      ],
+      [
+       -1.803463,
+       -79.523136
+      ],
+      [
+       -1.802306,
+       -79.525882
+      ],
+      [
+       -1.804414,
+       -79.528472
+      ],
+      [
+       -1.80752,
+       -79.527723
+      ],
+      [
+       -1.809177,
+       -79.525901
+      ],
+      [
+       -1.808916,
+       -79.523157
+      ]
+     ],
+     "area_km2": 0.399,
+     "distancia_cauce_m": 20,
+     "centroide": [
+      -1.805888,
+      -79.525123
+     ]
+    }
+   ],
+   "incidentes_demo": [
+    {
+     "tipo": "anegamiento",
+     "severidad": "moderada",
+     "descripcion": "Calle anegada por varios días tras el invierno anterior (registro demostrativo).",
+     "lat": -1.805423,
+     "lng": -79.543959
+    },
+    {
+     "tipo": "socavon",
+     "severidad": "leve",
+     "descripcion": "Erosión del muro del malecón (registro demostrativo).",
+     "lat": -1.795072,
+     "lng": -79.54394
+    }
+   ]
+  },
+  {
+   "id": "andino-quebrada",
+   "nombre": "Ladera andina con quebrada urbana",
+   "region": "Pichincha (ubicación referencial)",
+   "descripcion": "Barrios en pendiente atravesados por una quebrada rellenada en parte. Respuesta rápida del cauce, colectores antiguos y rellenos propensos a socavones.",
+   "centro": [
+    -0.295,
+    -78.55
+   ],
+   "zoom": 14,
+   "demostrativo": true,
+   "cauce": {
+    "nombre": "Quebrada urbana (trazado demostrativo)",
+    "nivel_base_m": 0.3,
+    "nivel_desborde_m": 1.5,
+    "coef_escorrentia_cuenca": 0.7,
+    "ganancia_m_por_mm": 0.06,
+    "constante_recesion_h": 1.0,
+    "trazado": [
+     [
+      -0.283,
+      -78.559
+     ],
+     [
+      -0.283541,
+      -78.55825
+     ],
+     [
+      -0.284151,
+      -78.5575
+     ],
+     [
+      -0.284891,
+      -78.55675
+     ],
+     [
+      -0.2858,
+      -78.556
+     ],
+     [
+      -0.286891,
+      -78.55525
+     ],
+     [
+      -0.288151,
+      -78.5545
+     ],
+     [
+      -0.289541,
+      -78.55375
+     ],
+     [
+      -0.291,
+      -78.553
+     ],
+     [
+      -0.292459,
+      -78.55225
+     ],
+     [
+      -0.293849,
+      -78.5515
+     ],
+     [
+      -0.295109,
+      -78.55075
+     ],
+     [
+      -0.2962,
+      -78.55
+     ],
+     [
+      -0.297109,
+      -78.54925
+     ],
+     [
+      -0.297849,
+      -78.5485
+     ],
+     [
+      -0.298459,
+      -78.54775
+     ],
+     [
+      -0.299,
+      -78.547
+     ],
+     [
+      -0.299541,
+      -78.54625
+     ],
+     [
+      -0.300151,
+      -78.5455
+     ],
+     [
+      -0.300891,
+      -78.54475
+     ],
+     [
+      -0.3018,
+      -78.544
+     ],
+     [
+      -0.302891,
+      -78.54325
+     ],
+     [
+      -0.304151,
+      -78.5425
+     ],
+     [
+      -0.305541,
+      -78.54175
+     ],
+     [
+      -0.307,
+      -78.541
+     ]
+    ]
+   },
+   "sectores": [
+    {
+     "id": "aq-01",
+     "nombre": "Barrio Quebrada Honda",
+     "elevacion_relativa": 0.2,
+     "pendiente_pct": 7.0,
+     "coef_escorrentia": 0.82,
+     "capacidad_drenaje_mm_h": 18,
+     "poblacion": 4800,
+     "poblacion_vulnerable_pct": 35,
+     "susceptibilidad_suelo": 0.8,
+     "infraestructura_critica": [
+      "Escuela (demo)"
+     ],
+     "poligono": [
+      [
+       -0.290201,
+       -78.546853
+      ],
+      [
+       -0.286964,
+       -78.548493
+      ],
+      [
+       -0.287193,
+       -78.551853
+      ],
+      [
+       -0.289491,
+       -78.553802
+      ],
+      [
+       -0.292315,
+       -78.553486
+      ],
+      [
+       -0.294488,
+       -78.551453
+      ],
+      [
+       -0.293346,
+       -78.547855
+      ]
+     ],
+     "area_km2": 0.476,
+     "distancia_cauce_m": 0,
+     "centroide": [
+      -0.290571,
+      -78.550542
+     ]
+    },
+    {
+     "id": "aq-02",
+     "nombre": "Barrio Relleno Sur",
+     "elevacion_relativa": 0.15,
+     "pendiente_pct": 6.0,
+     "coef_escorrentia": 0.85,
+     "capacidad_drenaje_mm_h": 16,
+     "poblacion": 5600,
+     "poblacion_vulnerable_pct": 40,
+     "susceptibilidad_suelo": 0.9,
+     "infraestructura_critica": [
+      "Centro de salud (demo)"
+     ],
+     "poligono": [
+      [
+       -0.29927,
+       -78.54545
+      ],
+      [
+       -0.296731,
+       -78.547493
+      ],
+      [
+       -0.295915,
+       -78.550229
+      ],
+      [
+       -0.297848,
+       -78.552992
+      ],
+      [
+       -0.300982,
+       -78.553157
+      ],
+      [
+       -0.302704,
+       -78.550347
+      ],
+      [
+       -0.302555,
+       -78.546848
+      ]
+     ],
+     "area_km2": 0.477,
+     "distancia_cauce_m": 0,
+     "centroide": [
+      -0.299429,
+      -78.549502
+     ]
+    },
+    {
+     "id": "aq-03",
+     "nombre": "Ciudadela Los Andes",
+     "elevacion_relativa": 0.55,
+     "pendiente_pct": 12.0,
+     "coef_escorrentia": 0.8,
+     "capacidad_drenaje_mm_h": 24,
+     "poblacion": 3900,
+     "poblacion_vulnerable_pct": 22,
+     "susceptibilidad_suelo": 0.55,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -0.288457,
+       -78.538212
+      ],
+      [
+       -0.286531,
+       -78.539245
+      ],
+      [
+       -0.285802,
+       -78.542502
+      ],
+      [
+       -0.288032,
+       -78.544881
+      ],
+      [
+       -0.290833,
+       -78.54496
+      ],
+      [
+       -0.292706,
+       -78.542117
+      ],
+      [
+       -0.291586,
+       -78.539491
+      ]
+     ],
+     "area_km2": 0.411,
+     "distancia_cauce_m": 800,
+     "centroide": [
+      -0.289135,
+      -78.54163
+     ]
+    },
+    {
+     "id": "aq-04",
+     "nombre": "Sector Loma Linda",
+     "elevacion_relativa": 0.8,
+     "pendiente_pct": 18.0,
+     "coef_escorrentia": 0.7,
+     "capacidad_drenaje_mm_h": 20,
+     "poblacion": 2600,
+     "poblacion_vulnerable_pct": 30,
+     "susceptibilidad_suelo": 0.7,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -0.297037,
+       -78.556341
+      ],
+      [
+       -0.294319,
+       -78.556908
+      ],
+      [
+       -0.293242,
+       -78.559902
+      ],
+      [
+       -0.295263,
+       -78.562961
+      ],
+      [
+       -0.298708,
+       -78.562967
+      ],
+      [
+       -0.300741,
+       -78.561013
+      ],
+      [
+       -0.299884,
+       -78.557588
+      ]
+     ],
+     "area_km2": 0.462,
+     "distancia_cauce_m": 560,
+     "centroide": [
+      -0.297028,
+      -78.559669
+     ]
+    },
+    {
+     "id": "aq-05",
+     "nombre": "Plaza y Mercado Central",
+     "elevacion_relativa": 0.35,
+     "pendiente_pct": 5.0,
+     "coef_escorrentia": 0.88,
+     "capacidad_drenaje_mm_h": 28,
+     "poblacion": 7200,
+     "poblacion_vulnerable_pct": 20,
+     "susceptibilidad_suelo": 0.5,
+     "infraestructura_critica": [
+      "Mercado (demo)",
+      "Estación de bomberos (demo)"
+     ],
+     "poligono": [
+      [
+       -0.304875,
+       -78.539087
+      ],
+      [
+       -0.302047,
+       -78.54091
+      ],
+      [
+       -0.301968,
+       -78.544023
+      ],
+      [
+       -0.303782,
+       -78.54672
+      ],
+      [
+       -0.30644,
+       -78.546189
+      ],
+      [
+       -0.308192,
+       -78.543344
+      ],
+      [
+       -0.307597,
+       -78.540291
+      ]
+     ],
+     "area_km2": 0.432,
+     "distancia_cauce_m": 10,
+     "centroide": [
+      -0.304986,
+      -78.542938
+     ]
+    },
+    {
+     "id": "aq-06",
+     "nombre": "Conjunto Pinar Alto",
+     "elevacion_relativa": 0.9,
+     "pendiente_pct": 15.0,
+     "coef_escorrentia": 0.65,
+     "capacidad_drenaje_mm_h": 22,
+     "poblacion": 1900,
+     "poblacion_vulnerable_pct": 15,
+     "susceptibilidad_suelo": 0.45,
+     "infraestructura_critica": [],
+     "poligono": [
+      [
+       -0.28293,
+       -78.553614
+      ],
+      [
+       -0.280228,
+       -78.555234
+      ],
+      [
+       -0.279921,
+       -78.557543
+      ],
+      [
+       -0.281923,
+       -78.55993
+      ],
+      [
+       -0.284293,
+       -78.5606
+      ],
+      [
+       -0.286822,
+       -78.558448
+      ],
+      [
+       -0.286369,
+       -78.5547
+      ]
+     ],
+     "area_km2": 0.43,
+     "distancia_cauce_m": 80,
+     "centroide": [
+      -0.283212,
+      -78.557153
+     ]
+    }
+   ],
+   "incidentes_demo": [
+    {
+     "tipo": "socavon",
+     "severidad": "grave",
+     "descripcion": "Socavón sobre el relleno de la quebrada (registro demostrativo).",
+     "lat": -0.298997,
+     "lng": -78.550494
+    },
+    {
+     "tipo": "socavon",
+     "severidad": "moderada",
+     "descripcion": "Grieta y hundimiento de calzada sobre colector antiguo (registro demostrativo).",
+     "lat": -0.3002,
+     "lng": -78.548484
+    },
+    {
+     "tipo": "hundimiento",
+     "severidad": "moderada",
+     "descripcion": "Asentamiento de veredas junto al cauce (registro demostrativo).",
+     "lat": -0.290252,
+     "lng": -78.55125
+    },
+    {
+     "tipo": "deslizamiento",
+     "severidad": "leve",
+     "descripcion": "Pequeño deslizamiento de talud (registro demostrativo).",
+     "lat": -0.297372,
+     "lng": -78.559765
+    }
+   ]
+  }
+ ]
+}
