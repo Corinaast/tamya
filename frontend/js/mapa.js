@@ -1,0 +1,189 @@
+// Mapa interactivo con Leaflet y OpenStreetMap · Responsable: Coordinación y GIS
+/* global L */
+import { NIVELES, RAMPA_AGUA, TIPOS_INCIDENTE } from "./config.js";
+import { emitir, escuchar, estado } from "./estado.js";
+import { $, $$, escaparHTML, formatoTiempo, insigniaNivel, numero } from "./ui.js";
+
+let mapa;
+let capaSectores = null;
+let capaCauce = null;
+const capaIncidentes = L.layerGroup();
+let leyenda;
+let capaActiva = "riesgo";
+let modoRegistro = false;
+const resultadosPorSector = {};
+
+const ATRIBUCION = '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+const PREFIJOS = /^(barrio|sector|urbanización|cooperativa|lotización|ciudadela|recinto|conjunto|zona)\s+/i;
+
+// Nombre corto para la etiqueta del mapa: "Cooperativa Nueva Esperanza" pasa a "Nueva Esperanza"
+function nombreCorto(nombre) {
+  return nombre.replace(PREFIJOS, "");
+}
+
+function colorAgua(cm) {
+  return RAMPA_AGUA.find((r) => cm >= r.desde).color;
+}
+
+function estiloSector(feature) {
+  const id = feature.properties.id;
+  const r = resultadosPorSector[id];
+  const seleccionado = id === estado.sectorSeleccionado;
+  const base = { weight: seleccionado ? 3 : 1.5, color: seleccionado ? "#ffffff" : "#0b1a2b", fillOpacity: 0.55 };
+  if (!r) return { ...base, fillColor: "#5b6b80", fillOpacity: 0.25 };
+  if (capaActiva === "agua") {
+    const serie = estado.resultado.series.profundidad_cm[id];
+    return { ...base, fillColor: colorAgua(serie[estado.pasoActual] ?? 0), fillOpacity: 0.75 };
+  }
+  return { ...base, fillColor: NIVELES[r.nivel].color };
+}
+
+function contenidoPopup(propiedades) {
+  const r = resultadosPorSector[propiedades.id];
+  const cabecera = `<div class="popup-titulo">${escaparHTML(propiedades.nombre)}</div>`;
+  if (!r) return `${cabecera}<div class="popup-datos">Ejecute una simulación para ver su riesgo.</div>`;
+  const actual = estado.resultado.series.profundidad_cm[propiedades.id][estado.pasoActual] ?? 0;
+  return `${cabecera}
+    ${insigniaNivel(r.nivel)} <strong>${numero(r.indice, 1)}</strong>/100 · prioridad ${r.prioridad}
+    <div class="popup-datos">
+      Lámina máxima: ${numero(r.profundidad_max_cm)} cm a las ${formatoTiempo(r.minuto_pico)}<br>
+      Lámina en el momento elegido: ${numero(actual, 1)} cm<br>
+      Población: ${numero(propiedades.poblacion)} hab. · Incidentes: ${r.incidentes}<br>
+      Drenaje de diseño: ${propiedades.capacidad_drenaje_mm_h} mm/h · Distancia al cauce: ${propiedades.distancia_cauce_m} m<br>
+      Factor dominante: ${escaparHTML(r.factores_amenaza[0].nombre)}
+    </div>`;
+}
+
+function dibujarEscenario(detalle) {
+  Object.keys(resultadosPorSector).forEach((k) => delete resultadosPorSector[k]);
+  capaSectores?.remove();
+  capaCauce?.remove();
+
+  capaCauce = L.geoJSON(detalle.cauce_geojson, {
+    style: { color: "#25c4d8", weight: 5, opacity: 0.9 },
+  }).bindTooltip(escaparHTML(detalle.cauce_geojson.properties.nombre), { sticky: true }).addTo(mapa);
+
+  capaSectores = L.geoJSON(detalle.sectores_geojson, {
+    style: estiloSector,
+    onEachFeature: (feature, capa) => {
+      capa.bindTooltip(escaparHTML(nombreCorto(feature.properties.nombre)), {
+        permanent: true, direction: "center", className: "etiqueta-sector",
+      });
+      capa.bindPopup(() => contenidoPopup(feature.properties));
+      capa.on("click", (evento) => {
+        if (modoRegistro) {
+          capa.closePopup();
+          ubicarIncidente(evento.latlng);
+          return;
+        }
+        estado.sectorSeleccionado = feature.properties.id;
+        emitir("sector", feature.properties.id);
+      });
+    },
+  }).addTo(mapa);
+
+  capaCauce.bringToFront();
+  mapa.fitBounds(capaSectores.getBounds(), { padding: [20, 20] });
+}
+
+function pintar() {
+  capaSectores?.setStyle(estiloSector);
+  actualizarLeyenda();
+}
+
+function actualizarLeyenda() {
+  if (!leyenda) return;
+  const caja = leyenda.getContainer();
+  if (capaActiva === "agua") {
+    caja.innerHTML = "<strong>Lámina de agua</strong><br>" + RAMPA_AGUA.map((r) =>
+      `<i style="background:${r.color}"></i>${r.etiqueta}`).join("<br>");
+  } else {
+    caja.innerHTML = "<strong>Índice de riesgo</strong><br>" + Object.entries(NIVELES).map(([, n], i) =>
+      `<i style="background:${n.color}"></i>${n.icono} ${n.etiqueta} (${[0, 25, 50, 75][i]}+)`).join("<br>");
+  }
+  caja.innerHTML += `<br><i style="background:#25c4d8;height:4px"></i>Cauce`;
+}
+
+function cambiarCapa(capa) {
+  capaActiva = capa;
+  $$("[data-capa]").forEach((b) => b.classList.toggle("activo", b.dataset.capa === capa));
+  pintar();
+}
+
+function dibujarIncidentes(lista) {
+  capaIncidentes.clearLayers();
+  for (const inc of lista) {
+    const tipo = TIPOS_INCIDENTE[inc.tipo] ?? { etiqueta: inc.tipo, letra: "?" };
+    const icono = L.divIcon({
+      className: "",
+      html: `<div class="marcador-incidente ${inc.severidad}" title="${escaparHTML(tipo.etiqueta)}">${tipo.letra}</div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+    });
+    L.marker([inc.lat, inc.lng], { icon: icono })
+      .bindPopup(`<div class="popup-titulo">${escaparHTML(tipo.etiqueta)} · ${escaparHTML(inc.severidad)}</div>
+        <div class="popup-datos">${escaparHTML(inc.descripcion)}<br>${escaparHTML(inc.reportado_por)} · ${escaparHTML(inc.creado_en)}
+        ${inc.es_demo ? "<br><em>Registro demostrativo</em>" : ""}</div>`)
+      .addTo(capaIncidentes);
+  }
+}
+
+function alternarRegistro(activar = !modoRegistro) {
+  modoRegistro = activar;
+  $("#mapa").classList.toggle("modo-registro", modoRegistro);
+  $("#boton-registrar-incidente").classList.toggle("activo", modoRegistro);
+  $("#boton-registrar-incidente").textContent = modoRegistro ? "Haga clic en el mapa · Cancelar" : "+ Registrar incidente";
+}
+
+function ubicarIncidente(latlng) {
+  alternarRegistro(false);
+  emitir("incidente:ubicar", { lat: Number(latlng.lat.toFixed(6)), lng: Number(latlng.lng.toFixed(6)) });
+}
+
+export function iniciarMapa() {
+  mapa = L.map("mapa", { zoomControl: true, preferCanvas: false }).setView([-0.254, -79.17], 13);
+
+  const nocturno = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: ATRIBUCION, className: "tiles-nocturno",
+  });
+  const estandar = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: ATRIBUCION,
+  });
+  nocturno.addTo(mapa);
+  capaIncidentes.addTo(mapa);
+  L.control.layers(
+    { "OpenStreetMap nocturno": nocturno, "OpenStreetMap estándar": estandar },
+    { "Incidentes y socavones": capaIncidentes },
+    { position: "topright" },
+  ).addTo(mapa);
+  L.control.scale({ imperial: false }).addTo(mapa);
+
+  leyenda = L.control({ position: "bottomright" });
+  leyenda.onAdd = () => L.DomUtil.create("div", "leyenda-mapa");
+  leyenda.addTo(mapa);
+  actualizarLeyenda();
+
+  mapa.on("click", (evento) => { if (modoRegistro) ubicarIncidente(evento.latlng); });
+
+  $$("[data-capa]").forEach((b) => b.addEventListener("click", () => cambiarCapa(b.dataset.capa)));
+  $("#boton-registrar-incidente").addEventListener("click", () => alternarRegistro());
+
+  escuchar("escenario", dibujarEscenario);
+  escuchar("resultado", (resultado) => {
+    resultado.sectores.forEach((s) => { resultadosPorSector[s.sector_id] = s; });
+    pintar();
+  });
+  escuchar("paso", () => { if (capaActiva === "agua") pintar(); });
+  escuchar("capa", cambiarCapa);
+  escuchar("sector", pintar);
+  escuchar("incidentes", dibujarIncidentes);
+
+  // Leaflet necesita recalcular su tamaño si el contenedor cambia
+  window.addEventListener("resize", () => mapa.invalidateSize());
+  return mapa;
+}
+
+export function refrescarTamano() {
+  setTimeout(() => mapa?.invalidateSize(), 50);
+}
