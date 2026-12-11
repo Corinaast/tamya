@@ -5,6 +5,8 @@ Ejecutar desde la carpeta backend:
     uvicorn app.main:app --reload
 """
 from contextlib import asynccontextmanager
+from importlib import import_module
+from importlib.util import find_spec
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,6 +40,12 @@ app.add_middleware(
 
 for modulo in (sistema, escenarios, simulaciones, alertas, incidentes, asistente):
     app.include_router(modulo.router)
+
+# Módulos adicionales de GIS (ciudades y clima): se incluyen si ya están en el repositorio
+for nombre in ("ciudades", "clima"):
+    ruta = f"{__package__}.routers.{nombre}"
+    if find_spec(ruta):
+        app.include_router(import_module(ruta).router)
 
 # El frontend se sirve desde la misma dirección: http://127.0.0.1:8000
 if config.FRONTEND_DIR.exists():

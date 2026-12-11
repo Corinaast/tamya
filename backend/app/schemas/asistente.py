@@ -3,7 +3,7 @@ Responsable: Alertas, IA y Pruebas.
 """
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.simulacion import ParametrosSimulacion
 
@@ -24,13 +24,6 @@ class ConsultaAsistente(BaseModel):
     parametros: ParametrosSimulacion | None = None
     sector_id: str | None = Field(default=None, max_length=40)
 
-    @model_validator(mode="after")
-    def exigir_un_origen(self):
-        """Se necesita una simulación guardada o sus parámetros, no ambos."""
-        if (self.simulacion_id is None) == (self.parametros is None):
-            raise ValueError("Envíe simulacion_id o parametros (solo uno).")
-        return self
-
 
 class RespuestaAsistente(BaseModel):
     """Respuesta del asistente. Siempre indica de dónde salieron los datos."""
@@ -40,6 +33,7 @@ class RespuestaAsistente(BaseModel):
     fuentes: list[str] = Field(min_length=1)
     sugerencias: list[str] = Field(default_factory=list)
     modo: ModoAsistente = "local"
+    sector_id: str | None = None
 
 
 class InfoAsistente(BaseModel):

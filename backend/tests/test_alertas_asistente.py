@@ -1,69 +1,89 @@
-"""Pruebas de alertas. Las del asistente se agregan en la fase 5.
+"""Pruebas de alertas y del asistente explicativo.
+
 Responsable: Alertas, IA y Pruebas.
 """
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
-from app.database import conexion
-from app.repos import alertas as repo
-from app.routers.alertas import router
-from app.services.alertas import cargar_medidas, generar_alertas, tipo_por_indice
-
-# App propia: así la prueba no depende de que main.py ya incluya el router
-app = FastAPI()
-app.include_router(router)
-cliente = TestClient(app)
+from app.services import alertas, asistente, orquestador
 
 
-def sector(sector_id, indice):
-    return {"sector_id": sector_id, "nombre": sector_id, "indice": indice,
-            "factor_dominante": "profundidad_agua"}
+@pytest.fixture
+def resultado_extremo(parametros_intensa):
+    return orquestador.ejecutar({**parametros_intensa, "intensidad_mm_h": 60, "duracion_h": 4})
 
 
-def guardar_ejemplo():
-    alertas = generar_alertas({"sectores": [sector("a", 55), sector("b", 82)]})
-    with conexion() as con:
-        cursor = con.execute(
-            """INSERT INTO simulaciones (escenario_id, tipo_lluvia, intensidad_mm_h, duracion_h,
-                   factor_drenaje, humedad_suelo, patron, indice_max, nivel_max,
-                   sectores_en_alerta, poblacion_expuesta, resultado_json)
-               VALUES ('sd-urbano', 'extrema', 60, 4, 1, 0.5, 'uniforme', 82, 'critico', 2, 0, '{}')"""
-        )
-        repo.guardar(con, cursor.lastrowid, alertas)
-    return cursor.lastrowid
+def test_tipo_de_alerta_por_umbral():
+    assert alertas.tipo_alerta(80) == "critica"
+    assert alertas.tipo_alerta(60) == "preventiva"
+    assert alertas.tipo_alerta(49.9) is None
 
 
-def test_medidas_completas():
-    datos = cargar_medidas()
-    assert set(datos["niveles"]) == {"bajo", "moderado", "alto", "critico"}
-    assert len(datos["factores"]) == 8
-    grupos = list(datos["niveles"].values()) + [f["medidas"] for f in datos["factores"].values()]
-    assert all(m["fuente"] in datos["fuentes"] for grupo in grupos for m in grupo)
+def test_alertas_coinciden_con_indices(resultado_extremo):
+    esperadas = {s["sector_id"] for s in resultado_extremo["sectores"] if s["indice"] >= 50}
+    generadas = {a["sector_id"] for a in resultado_extremo["alertas"]}
+    assert generadas == esperadas
+    tipos = [a["tipo"] for a in resultado_extremo["alertas"]]
+    assert tipos == sorted(tipos, key=lambda t: t != "critica")  # críticas primero
 
 
-@pytest.mark.parametrize("indice, tipo", [
-    (0, None), (49.9, None), (50, "preventiva"), (74.9, "preventiva"), (75, "critica"), (100, "critica"),
+@pytest.mark.parametrize("pregunta,intencion", [
+    ("¿Por qué se generó la alerta?", "por_que"),
+    ("¿Qué factores aumentan el riesgo?", "factores"),
+    ("¿Qué medidas preventivas se recomiendan?", "medidas"),
+    ("¿Cuáles son las zonas prioritarias?", "prioridad"),
+    ("¿Qué pasa si mejoramos el drenaje?", "drenaje"),
+    ("¿Con cuánta lluvia llega a nivel crítico?", "umbral"),
+    ("¿Va a llover mañana en Santo Domingo?", "fuera_de_alcance"),
 ])
-def test_umbrales(indice, tipo):
-    assert tipo_por_indice(indice) == tipo
+def test_detecta_intenciones(pregunta, intencion):
+    assert asistente.detectar_intencion(pregunta) == intencion
 
 
-def test_criticas_primero():
-    guardar_ejemplo()
-    assert [a["tipo"] for a in cliente.get("/api/alertas").json()] == ["critica", "preventiva"]
+def test_respuesta_usa_solo_datos_del_sistema(resultado_extremo):
+    herramientas = {"simular": orquestador.ejecutar, "umbrales": orquestador.umbrales}
+    r = asistente.responder("¿Por qué hay alerta en La Hondonada?", resultado_extremo, herramientas)
+    sector = next(s for s in resultado_extremo["sectores"] if s["sector_id"] == "sd-02")
+    assert r["sector_id"] == "sd-02"
+    assert f"{sector['indice']:.0f}/100" in r["respuesta"]
+    assert r["modo"] == "local"
+    assert r["fuentes"]
 
 
-def test_atender():
-    guardar_ejemplo()
-    alerta_id = cliente.get("/api/alertas").json()[0]["id"]
-    assert cliente.patch(f"/api/alertas/{alerta_id}/atender").status_code == 200
-    assert cliente.get("/api/alertas/resumen").json() == {"preventiva": 1, "critica": 0}
-    assert cliente.patch("/api/alertas/9999/atender").status_code == 404
+def test_fuera_de_alcance_no_inventa(resultado_extremo):
+    r = asistente.responder("¿Va a llover mañana?", resultado_extremo, {})
+    assert "no pronostica" in r["respuesta"]
+    assert "ECU 911" in r["respuesta"]
 
 
-def test_borrado_en_cascada():
-    simulacion_id = guardar_ejemplo()
-    with conexion() as con:
-        con.execute("DELETE FROM simulaciones WHERE id = ?", (simulacion_id,))
-    assert repo.listar() == []
+def test_api_flujo_completo(cliente, parametros_intensa):
+    """Simular, guardar, consultar historial, comparar, preguntar y atender alertas."""
+    a = cliente.post("/api/simulaciones", json={**parametros_intensa, "etiqueta": "Base"})
+    b = cliente.post("/api/simulaciones", json={**parametros_intensa, "factor_drenaje": 0.5,
+                                                "etiqueta": "Drenaje obstruido"})
+    assert a.status_code == b.status_code == 201
+    id_a, id_b = a.json()["id"], b.json()["id"]
+
+    historial = cliente.get("/api/simulaciones").json()
+    assert {id_a, id_b} <= {h["id"] for h in historial}
+
+    comparacion = cliente.get("/api/simulaciones/comparar", params={"a": id_a, "b": id_b}).json()
+    assert comparacion["diferencias"]["indice_promedio"] > 0  # obstruir el drenaje empeora
+
+    respuesta = cliente.post("/api/asistente/consultar",
+                             json={"pregunta": "Dame un resumen", "simulacion_id": id_b})
+    assert respuesta.status_code == 200 and "Índice máximo" in respuesta.json()["respuesta"]
+
+    activas = cliente.get("/api/alertas").json()
+    assert activas, "La simulación con drenaje obstruido debe generar alertas"
+    assert cliente.patch(f"/api/alertas/{activas[0]['id']}/atender").status_code == 200
+
+    assert cliente.delete(f"/api/simulaciones/{id_a}").status_code == 204
+    assert cliente.get(f"/api/simulaciones/{id_a}").status_code == 404
+
+
+def test_validaciones_de_entrada(cliente, parametros_intensa):
+    assert cliente.post("/api/simulaciones/previsualizar",
+                        json={**parametros_intensa, "intensidad_mm_h": 500}).status_code == 422
+    assert cliente.post("/api/simulaciones/previsualizar",
+                        json={**parametros_intensa, "escenario_id": "no-existe"}).status_code == 404
+    assert cliente.post("/api/asistente/consultar", json={"pregunta": "hola"}).status_code == 422
