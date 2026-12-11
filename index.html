@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMYA</title>
+<meta name="description" content="TAMYA simula la lluvia sobre una ciudad, calcula el riesgo de inundación barrio por barrio y prepara el aviso para la comunidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Un solo mundo visual, el del panel de TAMYA: azul noche, cian para las acciones
+   y los cuatro colores del índice de riesgo. Columna de lectura con figuras anchas. */
+:root {
+  color-scheme: dark;
+  --fondo: #0b1626;
+  --panel: #12233a;
+  --borde: #23405f;
+  --texto: #e6eef7;
+  --tenue: #9db2c9;
+  --cian: #22c3e6;
+  --bajo: #16a36a; --moderado: #fbb315; --alto: #f18a59; --critico: #e84c4c;
+  --titulo: "Sora", "Segoe UI", sans-serif;
+  --cuerpo: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 17px/1.6 var(--cuerpo); }
+a { color: var(--cian); }
+a:focus-visible, .boton:focus-visible { outline: 3px solid var(--cian); outline-offset: 3px; }
+.ancho { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header.sitio { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 20px 0; }
+.marca { font: 700 20px var(--titulo); letter-spacing: .08em; }
+.marca span { color: var(--cian); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; }
+nav a { color: var(--tenue); text-decoration: none; }
+nav a:hover { color: var(--texto); }
+.portada { display: grid; gap: 32px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; padding: 36px 0 56px; }
+h1 { font: 700 clamp(34px, 5vw, 52px)/1.1 var(--titulo); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 clamp(24px, 3vw, 30px)/1.2 var(--titulo); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 17px/1.3 var(--cuerpo); margin: 0 0 6px; }
+p { margin: 0 0 14px; max-width: 65ch; }
+.entrada { color: var(--tenue); font-size: 19px; }
+.kichwa { color: var(--cian); font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.boton { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--borde); color: var(--texto); }
+.boton.principal { background: var(--cian); border-color: var(--cian); color: #06202b; }
+figure { margin: 0; }
+figure img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borde); }
+figcaption { color: var(--tenue); font-size: 14px; margin-top: 8px; }
+section { padding: 52px 0; border-top: 1px solid var(--borde); }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 24px; }
+.cifra { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; }
+.cifra b { display: block; font: 700 28px/1.1 var(--titulo); font-variant-numeric: tabular-nums; }
+.cifra span { color: var(--tenue); font-size: 14px; }
+.tabla { overflow-x: auto; margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15.5px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { color: var(--tenue); font-weight: 500; font-size: 13.5px; text-transform: uppercase; letter-spacing: .05em; }
+td:first-child { color: var(--tenue); }
+.dos { display: grid; gap: 32px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+.sectores { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; max-width: 560px; }
+.sectores li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 9px 14px; font-variant-numeric: tabular-nums; }
+.punto { width: 12px; height: 12px; border-radius: 50%; }
+.sectores small { color: var(--tenue); }
+.nivel { font-size: 13px; font-weight: 600; min-width: 70px; text-align: right; }
+.equipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 20px; }
+.persona { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; }
+.persona span { color: var(--tenue); font-size: 14.5px; }
+pre { background: #07101c; border: 1px solid var(--borde); border-radius: 8px; padding: 16px; overflow-x: auto; font: 14px/1.6 Consolas, "Courier New", monospace; margin: 16px 0; }
+.aviso { background: var(--panel); border-left: 4px solid var(--moderado); border-radius: 6px; padding: 14px 18px; color: var(--tenue); font-size: 15px; }
+footer { padding: 32px 0 48px; color: var(--tenue); font-size: 14px; border-top: 1px solid var(--borde); }
+@media (max-width: 760px) { .portada, .dos { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="ancho">
+  <header class="sitio">
+    <div class="marca">TAM<span>YA</span></div>
+    <nav aria-label="Secciones">
+      <a href="#diferente">Qué lo hace diferente</a>
+      <a href="#ejemplo">Un ejemplo</a>
+      <a href="#aviso">El aviso</a>
+      <a href="#equipo">Equipo</a>
+      <a href="#probar">Probarlo</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="portada">
+      <div>
+        <p class="kichwa">Tamya significa «lluvia» en kichwa · Territorio, Agua, Monitoreo y Alerta</p>
+        <h1>Que la lluvia avise antes de llegar</h1>
+        <p class="entrada">TAMYA simula la lluvia sobre una ciudad, calcula el riesgo de inundación barrio por barrio, explica por qué y deja listo el aviso para la comunidad.</p>
+        <div class="acciones">
+          <a class="boton principal" href="https://github.com/Corinaast/tamya">Ver el código en GitHub</a>
+          <a class="boton" href="#probar">Cómo probarlo</a>
+        </div>
+      </div>
+      <figure>
+        <img src="img/captura_vista_3d.png" width="920" height="470" alt="Vista 3D de TAMYA con ocho barrios de Santo Domingo coloreados según su riesgo y el río desbordado">
+        <figcaption>Vista 3D del escenario de Santo Domingo con lluvia extrema, a las 3 h 50 min.</figcaption>
+      </figure>
+    </div>
+
+    <section id="diferente">
+      <h2>Qué lo hace diferente</h2>
+      <p>La app del clima dice cuántos milímetros caen en la ciudad. La alerta oficial pinta una provincia de un color. Ninguna dice qué pasa en cada barrio ni a qué hora.</p>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Lo común hoy</th><th>Lo que hace TAMYA</th></tr></thead>
+          <tbody>
+            <tr><td>Cuánto llueve en la ciudad</td><td>Calcula el agua en cada sector cada 10 minutos, con el desborde del río y el drenaje que ese desborde bloquea.</td></tr>
+            <tr><td>Un color por provincia o cantón</td><td>Da un riesgo de 0 a 100 por barrio, con la hora del pico y el aporte de cada factor.</td></tr>
+            <tr><td>Lluvia inventada</td><td>Proyecta el pronóstico real de las próximas 24 horas o revive un día de lluvia que ya pasó, con datos de Open-Meteo.</td></tr>
+            <tr><td>Un mapa de riesgo fijo</td><td>Un vecino reporta un socavón, TAMYA ubica su sector y recalcula el riesgo.</td></tr>
+            <tr><td>Un chatbot que improvisa</td><td>El asistente responde con los números de la simulación, sin internet y sin inventar.</td></tr>
+            <tr><td>Avisos genéricos</td><td>Un solo mensaje por persona con todos los sectores en alerta de su ciudad, para leer en voz alta, enviar por WhatsApp o imprimir.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cifras">
+        <div class="cifra"><b>10 min</b><span>paso de la simulación</span></div>
+        <div class="cifra"><b>3</b><span>escenarios de ejemplo con sectores</span></div>
+        <div class="cifra"><b>208</b><span>ciudades del Ecuador con pronóstico real</span></div>
+        <div class="cifra"><b>86</b><span>pruebas automáticas en cada cambio</span></div>
+      </div>
+    </section>
+
+    <section id="ejemplo">
+      <h2>El riesgo no es solo cuánta agua cae</h2>
+      <p>Con una lluvia extrema de 60 mm por hora durante 4 horas, el río del escenario de Santo Domingo llega a 4,53 m y se desborda desde los 3 m. Ribera Norte recibe más agua que nadie, pero el barrio más crítico es La Hondonada: ya tiene dos socavones registrados, un mercado y un subcentro de salud.</p>
+      <ul class="sectores" aria-label="Resultado por sector">
+        <li><span class="punto" style="background:var(--critico)"></span><span>La Hondonada <small>· 113 cm</small></span><b>82</b><span class="nivel" style="color:var(--critico)">Crítico</span></li>
+        <li><span class="punto" style="background:var(--critico)"></span><span>Zona Comercial Centro <small>· 85 cm</small></span><b>80</b><span class="nivel" style="color:var(--critico)">Crítico</span></li>
+        <li><span class="punto" style="background:var(--alto)"></span><span>Ribera Norte <small>· 142 cm</small></span><b>74</b><span class="nivel" style="color:var(--alto)">Alto</span></li>
+        <li><span class="punto" style="background:var(--alto)"></span><span>Nueva Esperanza <small>· 87 cm</small></span><b>72</b><span class="nivel" style="color:var(--alto)">Alto</span></li>
+        <li><span class="punto" style="background:var(--alto)"></span><span>Las Palmas <small>· 98 cm</small></span><b>62</b><span class="nivel" style="color:var(--alto)">Alto</span></li>
+        <li><span class="punto" style="background:var(--alto)"></span><span>Los Laureles <small>· 59 cm</small></span><b>55</b><span class="nivel" style="color:var(--alto)">Alto</span></li>
+        <li><span class="punto" style="background:var(--moderado)"></span><span>Bellavista <small>· 15 cm</small></span><b>36</b><span class="nivel" style="color:var(--moderado)">Moderado</span></li>
+        <li><span class="punto" style="background:var(--moderado)"></span><span>El Mirador <small>· 10 cm</small></span><b>28</b><span class="nivel" style="color:var(--moderado)">Moderado</span></li>
+      </ul>
+      <p style="margin-top:18px">Si un vecino registra un socavón en Ribera Norte, su índice pasa de 74 a 77 y el barrio entra en nivel crítico.</p>
+    </section>
+
+    <section id="aviso">
+      <div class="dos">
+        <div>
+          <h2>Un pronóstico que nadie recibe no salva a nadie</h2>
+          <p>Cada alerta sale lista en tres formatos: un texto para leer por altoparlante, un mensaje para WhatsApp y una tarjeta para imprimir. Los consejos dependen de la causa del riesgo en ese barrio.</p>
+          <p>El envío es asistido: TAMYA arma el mensaje y quien opera el sistema lo envía. Cada aviso dice que es una simulación y da el número del ECU 911.</p>
+          <h3>Niveles del índice</h3>
+          <p><span style="color:var(--bajo)">Bajo</span>, menos de 25 · <span style="color:var(--moderado)">Moderado</span>, desde 25 · <span style="color:var(--alto)">Alto</span>, desde 50, con alerta preventiva · <span style="color:var(--critico)">Crítico</span>, desde 75, con alerta crítica.</p>
+        </div>
+        <figure>
+          <img src="img/captura_aviso_comunidad.png" width="405" height="490" alt="Tarjeta de alerta crítica para La Hondonada con índice 82 sobre 100, agua estimada hasta 113 cm y el mensaje para WhatsApp">
+          <figcaption>Aviso a la comunidad para La Hondonada.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="equipo">
+      <h2>Equipo</h2>
+      <div class="equipo">
+        <div class="persona"><h3>Corina Acosta</h3><span>Coordinación general, GIS y mapas</span></div>
+        <div class="persona"><h3>Yeiko Vélez</h3><span>Backend y motor de simulación</span></div>
+        <div class="persona"><h3>Diego Montesdeoca</h3><span>Frontend y experiencia de usuario</span></div>
+        <div class="persona"><h3>Christopher Villareal</h3><span>Alertas, asistente y pruebas</span></div>
+      </div>
+      <p style="margin-top:20px;color:var(--tenue)">Hecho con Python y FastAPI, SQLite, Leaflet y OpenStreetMap, Chart.js, Three.js y datos de Open-Meteo. Sin claves ni licencias pagadas.</p>
+    </section>
+
+    <section id="probar">
+      <h2>Cómo probarlo</h2>
+      <p>TAMYA necesita su servidor de Python para simular, así que el panel se abre en su computadora. Esta página solo lo presenta.</p>
+<pre>git clone https://github.com/Corinaast/tamya.git
+cd tamya
+git switch develop
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload</pre>
+      <p>Después abra <strong>http://127.0.0.1:8000</strong> en el navegador.</p>
+      <p class="aviso">Prototipo académico con datos demostrativos. TAMYA no es un servicio oficial de predicción meteorológica ni de gestión de emergencias. Ante una emergencia real llame al ECU 911.</p>
+    </section>
+  </main>
+
+  <footer>TAMYA · Proyecto universitario, diciembre de 2026 · <a href="https://github.com/Corinaast/tamya">github.com/Corinaast/tamya</a></footer>
+</div>
+</body>
+</html>
