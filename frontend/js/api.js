@@ -74,4 +74,6 @@ export const api = {
   crearSuscripcion: (datos) => solicitar("/api/suscripciones", enviar("POST", datos)),
   eliminarSuscripcion: (id) => solicitar(`/api/suscripciones/${id}`, { method: "DELETE" }),
   enlacesWhatsApp: (datos) => solicitar("/api/suscripciones/enlaces", enviar("POST", datos)),
+  enviosWhatsApp: () => solicitar("/api/suscripciones/envios"),
+  registrarEnvioWhatsApp: (datos) => solicitar("/api/suscripciones/envios", enviar("POST", datos)),
 };

@@ -380,13 +380,21 @@
             <h2 class="panel-titulo">Enviar el aviso de la simulación actual <span class="etiqueta-dato simulado">Simulación</span></h2>
             <button class="boton-mini" id="boton-preparar-envios">Preparar mensajes</button>
           </div>
-          <p class="subtitulo">TAMYA junta en un mensaje todos los sectores en alerta de la ciudad del escenario y lo prepara para cada persona registrada en esa ciudad. Usted abre cada enlace y pulsa Enviar en WhatsApp. El envío automático necesita la API de WhatsApp Business y queda para la siguiente fase.</p>
+          <p class="subtitulo">Tamya junta en un mensaje todos los sectores en alerta de la ciudad del escenario y lo prepara para cada persona registrada en esa ciudad. Usted abre cada enlace y pulsa Enviar en WhatsApp, y Tamya deja constancia del aviso en la conversación de abajo. El envío automático necesita la API de WhatsApp Business y queda para la siguiente fase.</p>
           <p class="ciudad-envio" id="ciudad-envio"></p>
           <details class="vista-previa" id="vista-previa-aviso" hidden>
             <summary>Ver el mensaje que recibirán</summary>
             <textarea class="mensaje-whatsapp" rows="9" readonly aria-label="Mensaje de WhatsApp"></textarea>
           </details>
           <ul id="lista-envios" class="lista-envios"><li class="vacio">Pulse «Preparar mensajes» después de simular.</li></ul>
+        </section>
+        <section class="panel ancho-completo">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Conversación de Tamya <span class="etiqueta-dato simulado">Avisos enviados</span></h2>
+            <span class="resumen-envios" id="resumen-envios"></span>
+          </div>
+          <p class="subtitulo">Cada aviso que sale hacia WhatsApp queda aquí con la persona, la hora y el mensaje completo.</p>
+          <div class="chat-whatsapp" id="chat-envios" aria-live="polite"></div>
         </section>
         <section class="panel ancho-completo">
           <h2 class="panel-titulo">Personas registradas</h2>
@@ -533,16 +541,16 @@
   </dialog>
 
   <!-- Asistente flotante -->
-  <section class="chat-flotante" id="chat-flotante" aria-label="Asistente explicativo" hidden>
+  <section class="chat-flotante" id="chat-flotante" aria-label="Tamya, asistente explicativo" hidden>
     <div class="chat-cabecera">
       <span class="avatar"><img src="assets/logo.svg" alt=""></span>
-      <div><strong>Asistente TAMYA</strong><span id="modo-asistente">modo local</span></div>
-      <button class="boton-cerrar" id="boton-cerrar-chat" aria-label="Cerrar el asistente"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+      <div><strong>Tamya</strong><span id="modo-asistente">modo local</span></div>
+      <button class="boton-cerrar" id="boton-cerrar-chat" aria-label="Cerrar la conversación con Tamya"><svg class="icono"><use href="#i-cerrar"/></svg></button>
     </div>
     <div id="chat" class="chat" aria-live="polite"></div>
     <div id="sugerencias" class="sugerencias"></div>
     <form id="form-asistente" class="form-asistente">
-      <input type="text" id="pregunta" class="campo" maxlength="500" placeholder="Pregunte por qué hay alerta, qué hacer..." autocomplete="off" aria-label="Pregunta para el asistente">
+      <input type="text" id="pregunta" class="campo" maxlength="500" placeholder="Pregúntele a Tamya por qué hay alerta, qué hacer..." autocomplete="off" aria-label="Pregunta para Tamya">
       <button class="boton primario" type="submit" aria-label="Enviar pregunta"><svg class="icono"><use href="#i-enviar"/></svg></button>
     </form>
   </section>
@@ -551,8 +559,8 @@
     <button class="boton-flotante whatsapp" id="boton-flotante-whatsapp" aria-label="Recibir alertas por WhatsApp">
       <svg class="icono"><use href="#i-whatsapp"/></svg><span class="etiqueta-flotante">Alertas por WhatsApp</span>
     </button>
-    <button class="boton-flotante asistente" id="boton-flotante-chat" aria-label="Abrir el asistente" aria-expanded="false" aria-controls="chat-flotante">
-      <svg class="icono"><use href="#i-chat"/></svg><span class="etiqueta-flotante">Pregúntele al asistente</span>
+    <button class="boton-flotante asistente" id="boton-flotante-chat" aria-label="Abrir la conversación con Tamya" aria-expanded="false" aria-controls="chat-flotante">
+      <svg class="icono"><use href="#i-chat"/></svg><span class="etiqueta-flotante">Pregúntele a Tamya</span>
       <span class="punto-aviso" id="punto-chat" hidden></span>
     </button>
   </div>

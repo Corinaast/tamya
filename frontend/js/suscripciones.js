@@ -153,14 +153,63 @@ async function prepararEnvios() {
     const envios = await api.enlacesWhatsApp({ ciudad_id: resultado.ciudad.id, mensaje: avisoCiudad.whatsapp });
     lista.innerHTML = envios.length
       ? envios.map((e) => `
-        <li class="envio">
+        <li class="envio" data-suscripcion="${e.id}">
           <div><strong>${escaparHTML(e.nombre)}</strong>
-          <span>${escaparHTML(e.telefono_mascara)} · ${escaparHTML(e.ciudad_nombre)}</span></div>
+          <span>${escaparHTML(e.telefono_mascara)} · ${escaparHTML(e.ciudad_nombre)}</span>
+          <span class="estado-envio" hidden></span></div>
           <a class="boton whatsapp" href="${escaparHTML(e.enlace)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         </li>`).join("")
       : `<li class="vacio">Nadie está registrado en ${escaparHTML(resultado.ciudad.nombre)}. Registre un celular en esa ciudad para enviarle el aviso (${sectores(avisoCiudad.sectores.length)}).</li>`;
   } catch (error) {
     lista.innerHTML = `<li class="vacio">${escaparHTML(error.message)}</li>`;
+  }
+}
+
+// ---------------------------------------------------------------- constancia de los avisos enviados
+const horaDe = (fecha) => fecha.slice(11, 16);
+
+async function cargarEnvios() {
+  const caja = $("#chat-envios");
+  try {
+    const envios = await api.enviosWhatsApp();
+    $("#resumen-envios").textContent = envios.length
+      ? (envios.length === 1 ? "1 aviso enviado" : `${envios.length} avisos enviados`) : "";
+    caja.innerHTML = envios.length
+      ? [...envios].reverse().map((e) => `
+        <article class="burbuja-whatsapp">
+          <header>Para <strong>${escaparHTML(e.nombre)}</strong> · ${escaparHTML(e.telefono_mascara)} · ${escaparHTML(e.ciudad_nombre)}</header>
+          <p>${escaparHTML(e.mensaje)}</p>
+          <footer>${escaparHTML(e.enviado_en.slice(0, 10))} ${escaparHTML(horaDe(e.enviado_en))} <span class="doble-check" aria-label="Enviado">✓✓</span></footer>
+        </article>`).join("")
+      : `<p class="vacio">Todavía no se ha enviado ningún aviso. Simule, pulse «Preparar mensajes» y abra WhatsApp para una persona.</p>`;
+    caja.scrollTop = caja.scrollHeight;
+  } catch (error) {
+    caja.innerHTML = `<p class="vacio">${escaparHTML(error.message)}</p>`;
+  }
+}
+
+// Al abrir WhatsApp para una persona, Tamya deja constancia y lo cuenta en su chat
+async function registrarEnvio(fila) {
+  const avisoCiudad = estado.resultado?.aviso_ciudad;
+  if (!avisoCiudad || fila.classList.contains("enviado")) return;
+  fila.classList.add("enviado");
+  try {
+    const envio = await api.registrarEnvioWhatsApp({
+      suscripcion_id: Number(fila.dataset.suscripcion),
+      mensaje: avisoCiudad.whatsapp,
+      sectores: avisoCiudad.sectores.length,
+    });
+    const marca = fila.querySelector(".estado-envio");
+    marca.textContent = `✓✓ Enviado a las ${horaDe(envio.enviado_en)}`;
+    marca.hidden = false;
+    fila.querySelector("a").textContent = "Abrir de nuevo";
+    aviso(`Aviso enviado a ${envio.nombre} por WhatsApp.`);
+    emitir("tamya:dice", `Envié por WhatsApp el aviso de ${envio.ciudad_nombre} a ${envio.nombre} `
+      + `(${envio.telefono_mascara}), con ${sectores(envio.sectores)}. Quedó registrado a las ${horaDe(envio.enviado_en)}.`);
+    cargarEnvios();
+  } catch (error) {
+    fila.classList.remove("enviado");
+    aviso(`No se pudo registrar el envío: ${error.message}`, "error");
   }
 }
 
@@ -185,7 +234,8 @@ export function iniciarSuscripciones() {
   });
   $("#boton-preparar-envios").addEventListener("click", prepararEnvios);
   $("#lista-envios").addEventListener("click", (e) => {
-    e.target.closest(".envio a")?.closest(".envio").classList.add("enviado");
+    const fila = e.target.closest(".envio a")?.closest(".envio");
+    if (fila) registrarEnvio(fila);
   });
 
   escuchar("ciudades", () => {
@@ -211,4 +261,5 @@ export function iniciarSuscripciones() {
     prepararEnvios();
   });
   recargar();
+  cargarEnvios();
 }

@@ -68,3 +68,33 @@ def de_ciudad(ciudad_id: str) -> list[dict]:
 def eliminar(suscripcion_id: int) -> bool:
     with obtener_conexion() as con:
         return con.execute("DELETE FROM suscripciones WHERE id = ?", (suscripcion_id,)).rowcount > 0
+
+
+def obtener(suscripcion_id: int) -> dict | None:
+    with obtener_conexion() as con:
+        fila = con.execute("SELECT * FROM suscripciones WHERE id = ?", (suscripcion_id,)).fetchone()
+    return dict(fila) if fila else None
+
+
+def _envio(fila: sqlite3.Row) -> dict:
+    ciudad = ciudades.obtener(fila["ciudad_id"]) or {"nombre": fila["ciudad_id"]}
+    return {**dict(fila), "ciudad_nombre": ciudad["nombre"]}
+
+
+def registrar_envio(persona: dict, mensaje: str, sectores: int) -> dict:
+    """Deja constancia de que el aviso salió hacia WhatsApp para esa persona. Guarda el número oculto."""
+    with obtener_conexion() as con:
+        cursor = con.execute(
+            """INSERT INTO envios_whatsapp (suscripcion_id, nombre, telefono_mascara, ciudad_id, sectores, mensaje)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (persona["id"], persona["nombre"], enmascarar(persona["telefono"]), persona["ciudad_id"],
+             sectores, mensaje),
+        )
+        fila = con.execute("SELECT * FROM envios_whatsapp WHERE id = ?", (cursor.lastrowid,)).fetchone()
+    return _envio(fila)
+
+
+def listar_envios(limite: int = 30) -> list[dict]:
+    with obtener_conexion() as con:
+        filas = con.execute("SELECT * FROM envios_whatsapp ORDER BY id DESC LIMIT ?", (limite,)).fetchall()
+    return [_envio(f) for f in filas]

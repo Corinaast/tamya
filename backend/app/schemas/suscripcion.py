@@ -70,3 +70,21 @@ class SolicitudEnlaces(BaseModel):
     ciudad_id: str
     mensaje: str = Field(..., min_length=1, max_length=3000,
                          description="Aviso de la ciudad con todos sus sectores en alerta")
+
+
+class EnvioCrear(BaseModel):
+    suscripcion_id: int
+    mensaje: str = Field(..., min_length=1, max_length=3000)
+    sectores: int = Field(0, ge=0, le=50, description="Sectores en alerta que incluye el aviso")
+
+
+class Envio(BaseModel):
+    id: int
+    suscripcion_id: int | None
+    nombre: str
+    telefono_mascara: str
+    ciudad_id: str
+    ciudad_nombre: str
+    sectores: int
+    mensaje: str
+    enviado_en: str
