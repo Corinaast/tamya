@@ -2,7 +2,7 @@
 /* global L */
 import { NIVELES, RAMPA_AGUA, TIPOS_INCIDENTE } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
-import { $, $$, escaparHTML, formatoTiempo, insigniaNivel, numero } from "./ui.js";
+import { $, $$, colorTema, escaparHTML, formatoTiempo, insigniaNivel, numero } from "./ui.js";
 
 let mapa;
 let capaSectores = null;
@@ -30,7 +30,7 @@ function estiloSector(feature) {
   const id = feature.properties.id;
   const r = resultadosPorSector[id];
   const seleccionado = id === estado.sectorSeleccionado;
-  const base = { weight: seleccionado ? 3 : 1.5, color: seleccionado ? "#ffffff" : "#0b1a2b", fillOpacity: 0.55 };
+  const base = { weight: seleccionado ? 3.5 : 1.5, color: seleccionado ? colorTema("--texto") : "#0b1a2b", fillOpacity: 0.55 };
   if (!r) return { ...base, fillColor: "#5b6b80", fillOpacity: 0.25 };
   if (capaActiva === "agua") {
     const serie = estado.resultado.series.profundidad_cm[id];
@@ -145,16 +145,14 @@ function ubicarIncidente(latlng) {
 export function iniciarMapa() {
   mapa = L.map("mapa", { zoomControl: true, preferCanvas: false }).setView([-0.254, -79.17], 13);
 
-  const nocturno = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: ATRIBUCION, className: "tiles-nocturno",
+  // Una sola capa base: con el tema oscuro, css/componentes.css le aplica un filtro nocturno
+  const base = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: ATRIBUCION, className: "tiles-base",
   });
-  const estandar = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: ATRIBUCION,
-  });
-  nocturno.addTo(mapa);
+  base.addTo(mapa);
   capaIncidentes.addTo(mapa);
   L.control.layers(
-    { "OpenStreetMap nocturno": nocturno, "OpenStreetMap estándar": estandar },
+    { OpenStreetMap: base },
     { "Incidentes y socavones": capaIncidentes },
     { position: "topright" },
   ).addTo(mapa);
@@ -187,6 +185,7 @@ export function iniciarMapa() {
   escuchar("paso", () => { if (capaActiva === "agua") pintar(); });
   escuchar("capa", cambiarCapa);
   escuchar("sector", pintar);
+  escuchar("tema", pintar);
   escuchar("incidentes", dibujarIncidentes);
 
   // Leaflet necesita recalcular su tamaño si el contenedor cambia
