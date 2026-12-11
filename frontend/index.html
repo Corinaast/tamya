@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAMYA · Territorio, Agua, Monitoreo y Alerta</title>
+  <meta name="description" content="Prototipo académico de simulación de inundaciones, índice de riesgo y alerta temprana con datos demostrativos.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+</head>
+<body>
+  <!-- ============ Barra superior ============ -->
+  <header class="barra-superior">
+    <div class="marca">
+      <img src="assets/logo.svg" alt="" class="marca-logo">
+      <div>
+        <h1 class="marca-nombre">TAMYA</h1>
+        <p class="marca-lema">Territorio, Agua, Monitoreo y Alerta</p>
+      </div>
+    </div>
+    <div class="barra-escenario">
+      <label for="selector-escenario">Escenario</label>
+      <select id="selector-escenario" aria-label="Seleccionar escenario"></select>
+    </div>
+    <div class="barra-estado">
+      <span class="sello-demo" title="Los datos no corresponden a mediciones reales">Prototipo académico · Datos demostrativos</span>
+      <span id="estado-api" class="estado-api" title="Estado de la conexión con la API">● API</span>
+    </div>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <button class="pestana activa" data-vista="vista-panel">Panel de control</button>
+    <button class="pestana" data-vista="vista-historial">Historial y comparación</button>
+    <button class="pestana" data-vista="vista-incidentes">Incidentes y socavones</button>
+    <button class="pestana" data-vista="vista-acerca">Acerca de</button>
+  </nav>
+
+  <main>
+    <!-- ============ Vista: panel de control ============ -->
+    <section id="vista-panel" class="vista activa">
+      <div class="kpis" id="kpis">
+        <article class="kpi" id="kpi-indice"><span class="kpi-titulo">Índice máximo</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Ejecute una simulación</span></article>
+        <article class="kpi" id="kpi-alerta"><span class="kpi-titulo">Sectores en alerta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Índice de 50 o más</span></article>
+        <article class="kpi" id="kpi-poblacion"><span class="kpi-titulo">Población expuesta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">En sectores con alerta</span></article>
+        <article class="kpi" id="kpi-cauce"><span class="kpi-titulo">Nivel máximo del cauce</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Frente al nivel de desborde</span></article>
+        <article class="kpi" id="kpi-lluvia"><span class="kpi-titulo">Lluvia acumulada</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Durante el evento</span></article>
+      </div>
+
+      <div class="grid-principal">
+        <!-- Simulador -->
+        <aside class="panel" id="panel-simulador">
+          <h2 class="panel-titulo">Simulador de lluvia</h2>
+          <div class="grupo-botones" role="group" aria-label="Tipo de lluvia">
+            <button class="boton-chip" data-preset="moderada">Moderada</button>
+            <button class="boton-chip activo" data-preset="intensa">Intensa</button>
+            <button class="boton-chip" data-preset="extrema">Extrema</button>
+          </div>
+          <p class="ayuda" id="descripcion-preset"></p>
+
+          <label class="control">
+            <span>Intensidad <output id="salida-intensidad">30 mm/h</output></span>
+            <input type="range" id="control-intensidad" min="0" max="150" step="1" value="30">
+          </label>
+          <label class="control">
+            <span>Duración <output id="salida-duracion">3 h</output></span>
+            <input type="range" id="control-duracion" min="0.5" max="12" step="0.5" value="3">
+          </label>
+          <label class="control">
+            <span>Capacidad de drenaje <output id="salida-drenaje">100 %</output></span>
+            <input type="range" id="control-drenaje" min="10" max="200" step="5" value="100">
+          </label>
+          <div class="fila-controles">
+            <label class="control-select">Humedad del suelo
+              <select id="control-humedad">
+                <option value="seca">Seca</option>
+                <option value="normal" selected>Normal</option>
+                <option value="saturada">Saturada</option>
+              </select>
+            </label>
+            <label class="control-select">Patrón de lluvia
+              <select id="control-patron">
+                <option value="uniforme" selected>Uniforme</option>
+                <option value="pico">Con pico</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="modo-emergencia">
+            <label class="interruptor">
+              <input type="checkbox" id="control-emergencia">
+              <span class="interruptor-pista"></span>
+              <span>Modo emergencia en vivo</span>
+            </label>
+            <p class="ayuda">Cada cambio recalcula el riesgo al instante y queda en la bitácora.</p>
+            <div class="grupo-botones compacto" id="acciones-emergencia">
+              <button class="boton-mini" data-accion="lluvia+">Lluvia +10</button>
+              <button class="boton-mini" data-accion="lluvia-">Lluvia −10</button>
+              <button class="boton-mini" data-accion="drenaje-">Obstruir drenaje</button>
+              <button class="boton-mini" data-accion="drenaje+">Limpiar drenaje</button>
+            </div>
+          </div>
+
+          <input type="text" id="control-etiqueta" class="campo" maxlength="80" placeholder="Etiqueta para el historial (opcional)">
+          <div class="acciones">
+            <button class="boton primario" id="boton-simular">Simular</button>
+            <button class="boton" id="boton-guardar">Guardar en historial</button>
+          </div>
+        </aside>
+
+        <!-- Mapa -->
+        <section class="panel panel-mapa">
+          <div class="mapa-cabecera">
+            <h2 class="panel-titulo">Mapa de riesgo</h2>
+            <div class="grupo-botones compacto" role="group" aria-label="Tipo de vista">
+              <button class="boton-chip activo" data-vista-mapa="2d">Mapa 2D</button>
+              <button class="boton-chip" data-vista-mapa="3d">Vista 3D</button>
+            </div>
+            <div class="grupo-botones compacto" role="group" aria-label="Capa del mapa">
+              <button class="boton-chip activo" data-capa="riesgo">Índice de riesgo</button>
+              <button class="boton-chip" data-capa="agua">Nivel de agua</button>
+            </div>
+            <button class="boton-mini" id="boton-registrar-incidente" title="Haga clic en el mapa para ubicar el incidente">+ Registrar incidente</button>
+          </div>
+          <div id="mapa" role="region" aria-label="Mapa interactivo"></div>
+          <div id="vista-3d" class="vista-3d" role="img" aria-label="Vista 3D de los sectores, el cauce y el agua acumulada" hidden>
+            <div class="etiquetas-3d" aria-hidden="true"></div>
+            <div class="controles-3d">
+              <button class="boton-mini activo" id="boton-girar-3d" aria-pressed="true">Girar</button>
+            </div>
+            <p class="nota-3d">Arrastre para girar · rueda para acercar · altura del agua exagerada y edificios ilustrativos</p>
+          </div>
+          <div class="linea-tiempo">
+            <button class="boton-icono" id="boton-reproducir" aria-label="Reproducir la evolución">▶</button>
+            <input type="range" id="control-tiempo" min="0" max="0" value="0" aria-label="Momento de la simulación">
+            <span id="etiqueta-tiempo" class="etiqueta-tiempo">t = 0 h 00 min</span>
+          </div>
+        </section>
+
+        <!-- Alertas y asistente -->
+        <aside class="columna-derecha">
+          <section class="panel panel-alertas">
+            <div class="panel-cabecera">
+              <h2 class="panel-titulo">Alertas</h2>
+              <div class="grupo-botones compacto" role="group">
+                <button class="boton-chip activo" data-alertas="actual">Simulación actual</button>
+                <button class="boton-chip" data-alertas="registradas">Registradas</button>
+              </div>
+            </div>
+            <ul id="lista-alertas" class="lista-alertas"></ul>
+          </section>
+
+          <section class="panel panel-asistente">
+            <div class="panel-cabecera">
+              <h2 class="panel-titulo">Asistente explicativo</h2>
+              <span id="modo-asistente" class="insignia">modo local</span>
+            </div>
+            <div id="chat" class="chat" aria-live="polite"></div>
+            <div id="sugerencias" class="sugerencias"></div>
+            <form id="form-asistente" class="form-asistente">
+              <input type="text" id="pregunta" class="campo" maxlength="500" placeholder="Pregunte por qué hay alerta, qué hacer..." autocomplete="off">
+              <button class="boton primario" type="submit">Enviar</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <div class="grid-graficos">
+        <section class="panel"><h2 class="panel-titulo">Crecimiento del nivel de agua por sector</h2><p class="subtitulo">Lámina estimada en cm · los cuatro sectores con mayor índice</p><div class="lienzo"><canvas id="grafico-agua"></canvas></div></section>
+        <section class="panel"><h2 class="panel-titulo">Nivel del cauce</h2><p class="subtitulo">Metros · la línea discontinua marca el desborde</p><div class="lienzo"><canvas id="grafico-cauce"></canvas></div></section>
+        <section class="panel"><h2 class="panel-titulo">Lluvia simulada</h2><p class="subtitulo">Intensidad en mm/h cada 10 minutos</p><div class="lienzo"><canvas id="grafico-lluvia"></canvas></div></section>
+        <section class="panel"><h2 class="panel-titulo">Índice de riesgo por sector</h2><p class="subtitulo">0 a 100 · color e ícono según el nivel</p><div class="lienzo"><canvas id="grafico-indice"></canvas></div></section>
+      </div>
+
+      <div class="grid-inferior">
+        <section class="panel">
+          <h2 class="panel-titulo">Zonas prioritarias</h2>
+          <div class="tabla-contenedor">
+            <table class="tabla" id="tabla-prioridades">
+              <thead><tr><th>#</th><th>Sector</th><th>Nivel</th><th>Índice</th><th>Lámina máx.</th><th>Población</th><th>Factor dominante</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Umbrales de quiebre</h2>
+            <button class="boton-mini" id="boton-umbrales">Calcular</button>
+          </div>
+          <p class="subtitulo">Lluvia mínima que lleva cada sector a nivel Alto y Crítico con la duración y el drenaje actuales</p>
+          <div class="tabla-contenedor">
+            <table class="tabla" id="tabla-umbrales">
+              <thead><tr><th>Sector</th><th>Alto desde</th><th>Crítico desde</th></tr></thead>
+              <tbody><tr><td colspan="3" class="vacio">Pulse «Calcular»</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Bitácora de emergencia</h2>
+            <button class="boton-mini" id="boton-limpiar-bitacora">Limpiar</button>
+          </div>
+          <ol id="bitacora" class="bitacora"><li class="vacio">Active el modo emergencia y mueva los controles.</li></ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ Vista: historial y comparación ============ -->
+    <section id="vista-historial" class="vista" hidden>
+      <div class="grid-historial">
+        <section class="panel">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Historial de simulaciones</h2>
+            <button class="boton-mini" id="boton-recargar-historial">Actualizar</button>
+          </div>
+          <div class="tabla-contenedor alto">
+            <table class="tabla" id="tabla-historial">
+              <thead><tr><th>ID</th><th>Fecha</th><th>Etiqueta</th><th>Lluvia</th><th>Drenaje</th><th>Índice máx.</th><th>Alertas</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-titulo">Comparar escenarios</h2>
+          <div class="fila-controles">
+            <label class="control-select">Simulación A <select id="comparar-a"></select></label>
+            <label class="control-select">Simulación B <select id="comparar-b"></select></label>
+            <button class="boton primario" id="boton-comparar">Comparar</button>
+          </div>
+          <p id="resumen-comparacion" class="resumen-comparacion">Guarde al menos dos simulaciones del mismo escenario.</p>
+          <div class="lienzo alto"><canvas id="grafico-comparacion"></canvas></div>
+        </section>
+        <section class="panel ancho-completo">
+          <h2 class="panel-titulo">Evolución del índice máximo en el historial</h2>
+          <div class="lienzo"><canvas id="grafico-historial"></canvas></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ Vista: incidentes ============ -->
+    <section id="vista-incidentes" class="vista" hidden>
+      <section class="panel">
+        <div class="panel-cabecera">
+          <h2 class="panel-titulo">Incidentes y socavones registrados</h2>
+          <span class="ayuda">Para registrar uno nuevo use «+ Registrar incidente» en el mapa del panel de control.</span>
+        </div>
+        <p class="subtitulo">Cada incidente aumenta la vulnerabilidad del sector donde ocurre y se refleja en el índice de riesgo.</p>
+        <div class="tabla-contenedor alto">
+          <table class="tabla" id="tabla-incidentes">
+            <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Severidad</th><th>Sector</th><th>Descripción</th><th>Reportado por</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ Vista: acerca de ============ -->
+    <section id="vista-acerca" class="vista" hidden>
+      <div class="grid-acerca">
+        <section class="panel">
+          <h2 class="panel-titulo">¿Qué es TAMYA?</h2>
+          <p><strong>Tamya</strong> significa «lluvia» en kichwa. Como sigla, TAMYA quiere decir <strong>Territorio, Agua, Monitoreo y Alerta</strong>.</p>
+          <p>Es un prototipo universitario que simula lluvias moderadas, intensas y extremas sobre escenarios urbanos demostrativos, estima el crecimiento del agua en cada sector, calcula un índice de riesgo explicable, genera alertas preventivas y críticas y ofrece un asistente que explica sus resultados.</p>
+          <p class="aviso" id="texto-aviso"></p>
+        </section>
+        <section class="panel">
+          <h2 class="panel-titulo">Equipo de desarrollo</h2>
+          <ul id="lista-equipo" class="lista-equipo"></ul>
+        </section>
+        <section class="panel ancho-completo">
+          <h2 class="panel-titulo">Créditos y licencias</h2>
+          <ul class="lista-creditos">
+            <li>Mapas: datos © colaboradores de OpenStreetMap (licencia ODbL), visualizados con Leaflet (BSD-2).</li>
+            <li>Gráficos: Chart.js (licencia MIT). Vista 3D: Three.js (MIT), incluido en frontend/vendor. API: FastAPI (MIT). Base de datos: SQLite (dominio público).</li>
+            <li>Inspiración conceptual, sin copia de código: Itzï (GPL-2.0), FloodRisk de Axum AI, Bio-SentinelX (MIT), FloodSense, FloodGuardian y EWS-001. Ver docs/creditos.md.</li>
+            <li>Los nombres de sectores, poblaciones, incidentes y parámetros son ficticios.</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>TAMYA v1.0 · Prototipo académico</span>
+    <span id="pie-aviso">No es un servicio oficial de predicción ni de emergencias. Emergencias reales: ECU 911.</span>
+  </footer>
+
+  <!-- Formulario de incidente -->
+  <dialog id="dialogo-incidente" class="dialogo">
+    <form id="form-incidente" method="dialog">
+      <h2 class="panel-titulo">Registrar incidente</h2>
+      <p class="ayuda" id="incidente-ubicacion"></p>
+      <label class="control-select">Tipo
+        <select name="tipo" required>
+          <option value="socavon">Socavón</option>
+          <option value="hundimiento">Hundimiento de calzada o vereda</option>
+          <option value="colapso_alcantarilla">Colapso de alcantarilla o colector</option>
+          <option value="anegamiento">Calle anegada</option>
+          <option value="deslizamiento">Deslizamiento menor</option>
+        </select>
+      </label>
+      <label class="control-select">Severidad
+        <select name="severidad" required>
+          <option value="leve">Leve</option>
+          <option value="moderada" selected>Moderada</option>
+          <option value="grave">Grave</option>
+        </select>
+      </label>
+      <label class="control-select">Descripción
+        <textarea name="descripcion" class="campo" rows="3" minlength="5" maxlength="300" required></textarea>
+      </label>
+      <label class="control-select">Reportado por
+        <input name="reportado_por" class="campo" maxlength="60" value="Anónimo">
+      </label>
+      <div class="acciones">
+        <button class="boton" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="boton primario" value="guardar">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
