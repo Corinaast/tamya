@@ -215,3 +215,7 @@ http.createServer(async (req, res) => {
 });
 
 conectar().catch(reintentar);
+
+// Un fallo inesperado se anota y el chatbot sigue encendido
+process.on("unhandledRejection", (error) => anotar(`Fallo no controlado: ${error?.message ?? error}`));
+process.on("uncaughtException", (error) => anotar(`Fallo no controlado: ${error?.message ?? error}`));
