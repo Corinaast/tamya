@@ -2,8 +2,9 @@
 
 Responsable: Alertas, IA y Pruebas.
 La respuesta sale de los datos de Open-Meteo de la ciudad nombrada. Si en el archivo .env hay una
-clave XAI_API_KEY, la frase final la redacta Grok con esos mismos datos; si Grok no responde, se usa
-la respuesta local. El texto está pensado para leerse en voz alta: frases cortas y sin símbolos.
+o varias claves en GROQ_API_KEYS (o una XAI_API_KEY), la frase final la redacta un modelo de IA con esos
+mismos datos. Las claves se usan por turnos y, si una se agota, se pasa a la siguiente; si ninguna
+responde, se usa la respuesta local. El texto está pensado para leerse en voz alta: frases cortas y sin símbolos.
 """
 import json
 import re
@@ -99,38 +100,68 @@ def frase_clima(ciudad: dict, datos: dict, pregunta: str = "") -> str:
     return " ".join(partes)
 
 
-def _preguntar_a_grok(pregunta: str, ciudad: dict, datos: dict) -> str | None:
-    """Pide a Grok que redacte la respuesta con los datos reales. None si no hay clave o falla."""
-    if not config.XAI_API_KEY:
-        return None
-    contexto = {
-        "ciudad": ciudad["nombre"], "provincia": ciudad["provincia"],
-        "antecedentes_de_inundacion": bool(ciudad.get("antecedentes")),
-        "ahora": datos["actual"], "proximas_horas": datos["resumen"],
-    }
-    cuerpo = json.dumps({
-        "model": config.GROK_MODELO,
-        "max_tokens": 220,
-        "temperature": 0.4,
-        "messages": [
-            {"role": "system", "content": INSTRUCCIONES_GROK},
-            {"role": "user", "content": f"Datos de Open-Meteo: {json.dumps(contexto, ensure_ascii=False)}\n"
-                                        f"Pregunta de la persona: {pregunta}"},
-        ],
-    }).encode("utf-8")
-    solicitud = urllib.request.Request(config.GROK_URL, data=cuerpo, method="POST", headers={
-        "Content-Type": "application/json", "Authorization": f"Bearer {config.XAI_API_KEY}",
+_turno = 0  # a qué clave le toca la próxima pregunta
+
+
+def _proveedores() -> list[dict]:
+    """Claves disponibles, en orden: las de Groq (por turnos) y, al final, la de xAI si existe."""
+    lista = [{"nombre": "groq", "clave": c, "url": config.GROQ_URL, "modelo": config.GROQ_MODELO,
+              "extra": {"reasoning_effort": "low"}} for c in config.GROQ_API_KEYS]
+    if config.XAI_API_KEY:
+        lista.append({"nombre": "grok", "clave": config.XAI_API_KEY, "url": config.GROK_URL,
+                      "modelo": config.GROK_MODELO, "extra": {}})
+    return lista
+
+
+def _llamar(proveedor: dict, mensajes: list[dict]) -> str | None:
+    """Una consulta a un proveedor. None si la clave está agotada, es inválida o el servicio falla."""
+    cuerpo = json.dumps({"model": proveedor["modelo"], "max_tokens": 700, "temperature": 0.4,
+                         "messages": mensajes, **proveedor["extra"]}).encode("utf-8")
+    solicitud = urllib.request.Request(proveedor["url"], data=cuerpo, method="POST", headers={
+        "Content-Type": "application/json", "Authorization": f"Bearer {proveedor['clave']}",
+        "User-Agent": "TAMYA-prototipo-academico",
     })
     try:
         with urllib.request.urlopen(solicitud, timeout=12) as respuesta:
             texto = json.load(respuesta)["choices"][0]["message"]["content"]
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError):
         return None
-    return texto.strip() or None
+    return (texto or "").strip() or None
+
+
+def _preguntar_a_ia(pregunta: str, ciudad: dict, datos: dict) -> tuple[str, str] | None:
+    """Pide a la IA que redacte la respuesta con los datos reales.
+
+    Reparte las preguntas entre las claves por turnos; si a una se le acabó el cupo, prueba la siguiente.
+    Devuelve (texto, proveedor) o None si no hay claves o todas fallan.
+    """
+    global _turno
+    proveedores = _proveedores()
+    if not proveedores:
+        return None
+    contexto = {
+        "ciudad": ciudad["nombre"], "provincia": ciudad["provincia"],
+        "antecedentes_de_inundacion": bool(ciudad.get("antecedentes")),
+        "ahora": datos["actual"], "proximas_horas": datos["resumen"],
+    }
+    mensajes = [
+        {"role": "system", "content": INSTRUCCIONES_GROK},
+        {"role": "user", "content": f"Datos de Open-Meteo: {json.dumps(contexto, ensure_ascii=False)}\n"
+                                    f"Pregunta de la persona: {pregunta}"},
+    ]
+    inicio = _turno % len(proveedores)
+    _turno += 1
+    for paso in range(len(proveedores)):
+        proveedor = proveedores[(inicio + paso) % len(proveedores)]
+        texto = _llamar(proveedor, mensajes)
+        if texto:
+            return texto, proveedor["nombre"]
+    return None
 
 
 def modo() -> str:
-    return "grok" if config.XAI_API_KEY else "local"
+    proveedores = _proveedores()
+    return proveedores[0]["nombre"] if proveedores else "local"
 
 
 def responder(pregunta: str, ciudad_id: str | None = None) -> dict:
@@ -152,10 +183,10 @@ def responder(pregunta: str, ciudad_id: str | None = None) -> dict:
     except clima.ClimaNoDisponible:
         return {"respuesta": SIN_CLIMA, "modo": "local", "ciudad": ciudad["nombre"], "colgar": False}
 
-    de_grok = _preguntar_a_grok(pregunta, ciudad, datos)
+    de_ia = _preguntar_a_ia(pregunta, ciudad, datos)
     return {
-        "respuesta": de_grok or frase_clima(ciudad, datos, pregunta),
-        "modo": "grok" if de_grok else "local",
+        "respuesta": de_ia[0] if de_ia else frase_clima(ciudad, datos, pregunta),
+        "modo": de_ia[1] if de_ia else "local",
         "ciudad": ciudad["nombre"],
         "colgar": False,
     }

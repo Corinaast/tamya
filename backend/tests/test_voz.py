@@ -29,6 +29,7 @@ def con_lluvia(monkeypatch):
         return PRONOSTICO
     monkeypatch.setattr(clima, "pronostico", pronostico)
     monkeypatch.setattr(config, "XAI_API_KEY", "")
+    monkeypatch.setattr(config, "GROQ_API_KEYS", [])
     return pedidos
 
 
@@ -55,6 +56,7 @@ def test_sin_ciudad_usa_la_del_panel(con_lluvia):
 def test_dia_seco(monkeypatch):
     monkeypatch.setattr(clima, "pronostico", lambda lat, lng, horas=24: SECO)
     monkeypatch.setattr(config, "XAI_API_KEY", "")
+    monkeypatch.setattr(config, "GROQ_API_KEYS", [])
     r = voz.responder("clima en Guayaquil y el tráfico")
     assert "No se espera lluvia importante" in r["respuesta"]
     assert "no debería haber problemas de tránsito" in r["respuesta"]
@@ -74,16 +76,33 @@ def test_si_no_hay_internet_lo_dice(monkeypatch):
     def falla(lat, lng, horas=24):
         raise clima.ClimaNoDisponible("sin red")
     monkeypatch.setattr(clima, "pronostico", falla)
+    monkeypatch.setattr(config, "GROQ_API_KEYS", [])
     assert voz.responder("clima en Quito")["respuesta"] == voz.SIN_CLIMA
 
 
-def test_con_clave_redacta_grok_y_si_falla_responde_local(con_lluvia, monkeypatch):
-    monkeypatch.setattr(config, "XAI_API_KEY", "clave-de-prueba")
-    monkeypatch.setattr(voz, "_preguntar_a_grok", lambda p, c, d: "En Quito llueve fuerte esta tarde.")
+def test_las_claves_se_usan_por_turnos_y_si_una_falla_sigue_la_otra(con_lluvia, monkeypatch):
+    monkeypatch.setattr(config, "GROQ_API_KEYS", ["clave-a", "clave-b", "clave-c"])
+    monkeypatch.setattr(voz, "_turno", 0)
+    usadas = []
+    agotadas = set()
+
+    def llamar(proveedor, mensajes):
+        usadas.append(proveedor["clave"])
+        return None if proveedor["clave"] in agotadas else f"Respuesta de {proveedor['clave']}"
+    monkeypatch.setattr(voz, "_llamar", llamar)
+
+    primeras = [voz.responder("clima en Quito")["respuesta"] for _ in range(4)]
+    assert primeras == ["Respuesta de clave-a", "Respuesta de clave-b", "Respuesta de clave-c", "Respuesta de clave-a"]
+
+    usadas.clear()
+    agotadas.add("clave-b")           # le toca a clave-b, pero se quedó sin cupo
     r = voz.responder("clima en Quito")
-    assert r["modo"] == "grok" and r["respuesta"] == "En Quito llueve fuerte esta tarde."
-    monkeypatch.setattr(voz, "_preguntar_a_grok", lambda p, c, d: None)
-    assert voz.responder("clima en Quito")["modo"] == "local"
+    assert usadas == ["clave-b", "clave-c"]
+    assert r["respuesta"] == "Respuesta de clave-c" and r["modo"] == "groq"
+
+    agotadas.update({"clave-a", "clave-c"})   # todas agotadas: responde con las reglas locales
+    r = voz.responder("clima en Quito")
+    assert r["modo"] == "local" and "En Quito ahora hay 14 grados" in r["respuesta"]
 
 
 def test_endpoint_de_voz(cliente, con_lluvia):

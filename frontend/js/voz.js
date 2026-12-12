@@ -118,7 +118,7 @@ async function preguntar(texto) {
   ponerEstado("pensando", "Consultando el clima…");
   try {
     const r = await api.consultarVoz({ pregunta: texto, ciudad_id: ciudadPanel });
-    $("#llamada-modo").textContent = r.modo === "grok" ? "Respuestas con Grok" : "Respuestas con datos de Open-Meteo";
+    $("#llamada-modo").textContent = r.modo === "local" ? "Respuestas con datos de Open-Meteo" : "Respuestas con inteligencia artificial y datos de Open-Meteo";
     decir(r.respuesta, r.colgar ? colgar : escuchar);
   } catch (error) {
     decir("No pude conectarme con el servidor de TAMYA. Inténtelo de nuevo.", escuchar);
