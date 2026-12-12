@@ -23,6 +23,23 @@ async function solicitar(ruta, opciones = {}) {
   return respuesta.status === 204 ? null : respuesta.json();
 }
 
+// Descarga un archivo generado por la API (PDF o Excel) y lo guarda con el nombre que indica el servidor
+async function descargar(ruta, datos) {
+  const respuesta = await fetch(API_BASE + ruta, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos),
+  });
+  if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+  const nombre = /filename="([^"]+)"/.exec(respuesta.headers.get("Content-Disposition") ?? "")?.[1] ?? "tamya-reporte";
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(await respuesta.blob());
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
+  return nombre;
+}
+
 const enviar = (metodo, datos) => ({ method: metodo, body: JSON.stringify(datos) });
 const consulta = (parametros) => {
   const limpios = Object.entries(parametros).filter(([, v]) => v !== undefined && v !== null);
@@ -81,4 +98,9 @@ export const api = {
 
   // Asistente de voz: solo clima en Ecuador
   consultarVoz: (datos) => solicitar("/api/voz/consultar", enviar("POST", datos)),
+  vozInfo: () => solicitar("/api/voz/info"),
+
+  // Informes descargables de la simulación actual
+  reportePdf: (parametros) => descargar("/api/reportes/pdf", parametros),
+  reporteExcel: (parametros) => descargar("/api/reportes/excel", parametros),
 };

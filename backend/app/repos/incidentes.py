@@ -31,6 +31,8 @@ def sembrar_demostrativos(con: sqlite3.Connection) -> None:
 def _a_dict(fila: sqlite3.Row) -> dict:
     datos = dict(fila)
     datos["es_demo"] = bool(datos["es_demo"])
+    foto = datos.pop("foto", None)
+    datos["foto_url"] = f"/api/incidentes/{datos['id']}/foto" if foto else None
     return datos
 
 
@@ -44,17 +46,34 @@ def listar(escenario_id: str | None = None) -> list[dict]:
         return [_a_dict(f) for f in con.execute(consulta, argumentos).fetchall()]
 
 
-def crear(datos: dict, sector_id: str | None) -> dict:
+def crear(datos: dict, sector_id: str | None, foto: str | None = None) -> dict:
+    """`foto` es el nombre del archivo ya guardado, no la imagen."""
     with obtener_conexion() as con:
         cursor = con.execute(
             """INSERT INTO incidentes (escenario_id, sector_id, tipo, severidad, descripcion,
-                   lat, lng, reportado_por)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                   lat, lng, reportado_por, foto)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (datos["escenario_id"], sector_id, datos["tipo"], datos["severidad"],
-             datos["descripcion"], datos["lat"], datos["lng"], datos["reportado_por"]),
+             datos["descripcion"], datos["lat"], datos["lng"], datos["reportado_por"], foto),
         )
         fila = con.execute("SELECT * FROM incidentes WHERE id = ?", (cursor.lastrowid,)).fetchone()
     return _a_dict(fila)
+
+
+def archivo_foto(incidente_id: int) -> str | None:
+    """Nombre del archivo de la fotografía, o None si el incidente no existe o no tiene."""
+    with obtener_conexion() as con:
+        fila = con.execute("SELECT foto FROM incidentes WHERE id = ?", (incidente_id,)).fetchone()
+    return fila["foto"] if fila else None
+
+
+def fotos(escenario_id: str) -> dict[int, str]:
+    """Archivo de fotografía de cada incidente del escenario que tiene una."""
+    with obtener_conexion() as con:
+        filas = con.execute(
+            "SELECT id, foto FROM incidentes WHERE escenario_id = ? AND foto IS NOT NULL", (escenario_id,)
+        ).fetchall()
+    return {f["id"]: f["foto"] for f in filas}
 
 
 def eliminar(incidente_id: int) -> bool:

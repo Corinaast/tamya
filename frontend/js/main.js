@@ -8,13 +8,16 @@ import { iniciarCapacitaciones } from "./capacitaciones.js";
 import { iniciarCiudad3D } from "./ciudad3d.js";
 import { iniciarCiudades } from "./ciudades.js";
 import { iniciarClima } from "./clima.js";
+import { aplicarPreferencias, escenarioInicial, iniciarConfiguracion, lluviaInicial } from "./configuracion.js";
 import { emitir, estado } from "./estado.js";
+import { iniciarEstadisticas } from "./estadisticas.js";
 import { iniciarGraficos } from "./graficos.js";
 import { iniciarHistorial } from "./historial.js";
 import { iniciarIncidentes } from "./incidentes.js";
 import { iniciarInicio } from "./inicio.js";
 import { iniciarMapa } from "./mapa.js";
 import { iniciarNavegacion } from "./navegacion.js";
+import { iniciarReportes } from "./reportes.js";
 import { iniciarRuta } from "./ruta.js";
 import { iniciarSimulador, simular } from "./simulador.js";
 import { iniciarSuscripciones } from "./suscripciones.js";
@@ -81,6 +84,8 @@ async function iniciar() {
   iniciarVoz();
   iniciarTerreno3D();
   iniciarCiudad3D();
+  iniciarEstadisticas();
+  iniciarReportes();
   if (!(await comprobarApi())) return;
 
   await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);
@@ -90,7 +95,13 @@ async function iniciar() {
   selector.innerHTML = escenarios
     .map((e) => `<option value="${e.id}">${escaparHTML(e.nombre)} · ${escaparHTML(e.region)}</option>`).join("");
   selector.addEventListener("change", () => cargarEscenario(selector.value));
-  await cargarEscenario(escenarios[0].id);
+  iniciarConfiguracion(escenarios);
+  const inicial = escenarioInicial(escenarios);
+  selector.value = inicial;
+  aplicarPreferencias();
+  await cargarEscenario(inicial);
+  const lluvia = lluviaInicial();
+  if (lluvia && lluvia !== "intensa") document.querySelector(`[data-preset="${lluvia}"]`)?.click();
 }
 
 iniciar();

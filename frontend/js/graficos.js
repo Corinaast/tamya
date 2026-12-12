@@ -185,6 +185,11 @@ export function iniciarGraficos() {
   crearGraficos();
   escuchar("resultado", actualizar);
   escuchar("paso", () => ["agua", "cauce", "lluvia"].forEach((k) => graficos[k].draw()));
+  // Los gráficos viven en Estadísticas: mientras la sección está oculta miden cero y hay que reajustarlos al abrirla
+  escuchar("vista:mostrada", (id) => {
+    if (id !== "vista-estadisticas") return;
+    requestAnimationFrame(() => Object.values(graficos).forEach((g) => { g.resize(); g.update("none"); }));
+  });
   escuchar("tema", () => {
     aplicarTema();
     if (estado.resultado) actualizar(estado.resultado);
