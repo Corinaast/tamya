@@ -11,7 +11,8 @@ html { overflow-x: clip; }
 @media (max-width: 1180px) {
   /* ---------- Inicio: el mapa sin controles encimados ---------- */
   .mapa-cabecera { flex-wrap: wrap; gap: 6px; }
-  .capas-mapa { top: 60px; left: 10px; right: 10px; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+  #chip-nubes { margin-top: 0; }
+  .capas-mapa { top: 60px; left: 10px; right: 10px; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
   .capas-mapa::-webkit-scrollbar { display: none; }
   .chip-vidrio { flex: none; }
   .botones-mapa { top: 106px; right: 10px; gap: 8px; }
@@ -95,4 +96,16 @@ html { overflow-x: clip; }
 @media (max-height: 720px) and (min-width: 861px) {
   #vista-panel .panel-mapa { min-height: 420px; }
   .terreno-escena { min-height: 340px; height: calc(100vh - var(--alto-barra) - 200px); }
+}
+
+/* Portátil mediano: la alerta sube para no tapar el selector de lluvia */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  .tarjeta-alerta { bottom: 68px; }
+}
+/* Portátil de poca altura: las capas pasan a una fila bajo el buscador y dejan libre la leyenda */
+@media (min-width: 1181px) and (max-height: 720px) {
+  .capas-mapa { flex-direction: row; top: 68px; }
+  #chip-nubes { margin-top: 0; }
+  .chip-vidrio { min-width: 0; padding: 7px 14px; }
+  .botones-mapa { top: 118px; }
 }
