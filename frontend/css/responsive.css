@@ -1,0 +1,98 @@
+/* Adaptación a celular y tableta · Responsable: Frontend y UX
+   Se carga al final para ajustar lo que las demás hojas dejan fijo. */
+
+/* Pestañas y selectores: sin el aspecto de botón del navegador */
+.pestanas button, .selector-3d button, .ciudad-modos button { border: none; background: none; }
+.pestanas button.activo, .selector-3d button.activo, .ciudad-modos button.activo { background: #1a73e8; color: #fff; }
+
+html { overflow-x: clip; }
+
+/* Portátil chico, tableta y celular: controles del mapa en filas, sin encimarse */
+@media (max-width: 1180px) {
+  /* ---------- Inicio: el mapa sin controles encimados ---------- */
+  .mapa-cabecera { flex-wrap: wrap; gap: 6px; }
+  .capas-mapa { top: 60px; left: 10px; right: 10px; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+  .capas-mapa::-webkit-scrollbar { display: none; }
+  .chip-vidrio { flex: none; }
+  .botones-mapa { top: 106px; right: 10px; gap: 8px; }
+  .botones-mapa button { width: 40px; height: 40px; }
+  .tarjeta-alerta { top: 106px; bottom: auto; left: 10px; right: 60px; width: auto; padding: 10px 12px; border-radius: 16px; gap: 4px; }
+  .tarjeta-alerta header strong { font-size: 13.5px; }
+  .tarjeta-alerta header .etiqueta-dato { display: none; }
+  .tarjeta-alerta header button { margin-left: auto; }
+  .tarjeta-alerta p, .tarjeta-alerta .enlace { font-size: 12.5px; }
+  .lluvia-rapida { left: 10px; right: 64px; bottom: 10px; transform: none; justify-content: space-between; padding: 4px; }
+  .lluvia-rapida button { flex: 1; padding: 7px 6px; }
+  #mapa .leaflet-bottom.leaflet-left { margin-bottom: 54px; }
+  #mapa .leyenda-mapa { font-size: 11px; padding: 6px 8px !important; }
+  .buscador-mapa { left: 10px; right: 64px; top: 10px; width: auto; transform: none; height: 42px; }
+  .capas-mapa { right: 64px; }
+}
+
+@media (max-width: 860px) {
+  /* ---------- Barra superior: todo cabe en una fila ---------- */
+  .barra-superior { gap: 6px; }
+  .barra-estado { gap: 6px; flex: none; }
+  .barra-escenario select { padding: 8px 10px; font-size: 13px; text-overflow: ellipsis; }
+  .estado-api { font-size: 0; padding: 7px; gap: 0; }
+  .chip-clima { padding: 6px 8px; }
+  .boton-tema { width: 36px; height: 36px; flex: none; }
+
+  /* ---------- Avisos: a lo ancho y compactos ---------- */
+  .avisos { left: 10px; right: 10px; top: calc(var(--alto-barra) + 8px); }
+  .aviso-flotante { max-width: none; font-size: 12.5px; padding: 8px 12px; }
+
+  /* ---------- Botones flotantes más pequeños ---------- */
+  .botones-flotantes { right: 10px; bottom: 10px; gap: 8px; }
+  .boton-flotante, .boton-flotante.whatsapp, .boton-flotante.voz { width: 44px; height: 44px; }
+  .boton-flotante .icono, .boton-flotante.whatsapp .icono, .boton-flotante.voz .icono { width: 21px; height: 21px; }
+  .boton-flotante .etiqueta-flotante { display: none; }
+  main { padding-bottom: 72px; }
+
+  /* ---------- Inicio en celular ---------- */
+  #vista-panel .panel-mapa { height: calc(100vh - var(--alto-barra) - 16px); height: calc(100dvh - var(--alto-barra) - 16px); min-height: 460px; padding: 6px; }
+  #mapa .leaflet-control-zoom { display: none; }
+  .buscador-mapa { left: 10px; right: 10px; top: 10px; height: 42px; }
+  #mapa .leaflet-bottom.leaflet-right { display: none; }
+  .capas-mapa { right: 10px; }
+
+  /* ---------- Incidentes ---------- */
+  .filtros-incidentes { gap: var(--e-2); }
+  .filtros-incidentes .control-select { flex: 1 1 130px; min-width: 0; max-width: none; }
+  .filtros-incidentes .control-select.buscar { flex: 1 1 100%; max-width: none; }
+  .filtros-incidentes select { width: 100%; }
+
+  /* ---------- Configuración y selector 3D ---------- */
+  .pestanas { display: flex; flex-wrap: nowrap; overflow-x: auto; align-self: stretch; scrollbar-width: none; }
+  .pestanas::-webkit-scrollbar { display: none; }
+  .pestanas button { flex: none; padding: 9px 14px; }
+  .pestana { max-width: none; }
+
+  /* ---------- Terreno 3D ---------- */
+  .terreno-escena { height: 64vh; min-height: 380px; }
+  .terreno-botones { top: 10px; right: auto; left: 10px; gap: 6px; flex-direction: row; }
+  .terreno-leyenda, .ciudad-modos { top: 60px; left: 10px; }
+  .terreno-estado { top: 60px; bottom: auto; }
+  .terreno-botones button { width: 40px; height: 40px; }
+  .terreno-ficha { right: 60px; left: 76px; }
+  .ciudad-ficha { right: 60px; left: auto; }
+  .terreno-brujula { width: 48px; height: 48px; left: 10px; bottom: 10px; }
+  .terreno-brujula b { top: 16px; }
+
+  /* ---------- Tablas anchas: se deslizan dentro de su tarjeta ---------- */
+  .tabla-contenedor, .panel:has(> table), .reporte-previa { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .reporte-previa .tabla { min-width: 460px; }
+}
+
+@media (max-width: 400px) {
+  .boton-alarma { display: none; }
+  .vista-cabecera h2 { font-size: 19px; }
+  .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tema-opciones, .opciones-tema { gap: 6px; }
+}
+
+/* Celular en horizontal y portátiles bajos: el mapa no exige más alto del que hay */
+@media (max-height: 720px) and (min-width: 861px) {
+  #vista-panel .panel-mapa { min-height: 420px; }
+  .terreno-escena { min-height: 340px; height: calc(100vh - var(--alto-barra) - 200px); }
+}
