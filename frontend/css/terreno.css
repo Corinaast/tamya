@@ -1,0 +1,84 @@
+/* Terreno 3D con relieve real · Responsable: Frontend y UX */
+.terreno-barra { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+.terreno-buscar {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 380px;
+  padding: 5px 6px 5px 14px; border-radius: 999px;
+  background: var(--superficie); border: 1px solid var(--borde);
+}
+.terreno-buscar .icono { width: 18px; height: 18px; color: var(--texto-3); flex: none; }
+.terreno-buscar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; padding: 6px 0; }
+.terreno-buscar:focus-within { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); }
+
+.terreno-escena {
+  position: relative; height: calc(100vh - var(--alto-barra) - 230px); min-height: 420px;
+  border-radius: 20px; overflow: hidden; border: 1px solid var(--borde); background: #cfe3f5;
+}
+.terreno-lienzo { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.terreno-lienzo:active { cursor: grabbing; }
+.terreno-lienzo canvas { display: block; width: 100%; height: 100%; }
+
+.terreno-escena > .vidrio, .terreno-botones { position: absolute; z-index: 2; }
+.terreno-estado { top: 14px; left: 50%; transform: translateX(-50%); margin: 0; padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600; max-width: calc(100% - 140px); text-align: center; }
+.terreno-estado.error { background: #b42323; border-color: #b42323; color: #fff; }
+
+.terreno-botones { top: 14px; right: 14px; display: flex; flex-direction: column; gap: 8px; }
+.terreno-botones button { position: static; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; line-height: 1; }
+.terreno-botones .icono { width: 21px; height: 21px; }
+.terreno-botones button:hover { filter: brightness(1.08); }
+
+.terreno-brujula { left: 14px; bottom: 14px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; }
+.terreno-brujula i { display: block; width: 100%; height: 100%; position: relative; transition: transform 80ms linear; }
+.terreno-brujula i::before { content: ""; position: absolute; left: 50%; top: 7px; margin-left: -5px; border: 5px solid transparent; border-bottom: 11px solid #e84c4c; border-top: 0; }
+.terreno-brujula b { position: absolute; left: 0; right: 0; top: 21px; text-align: center; font-style: normal; font-size: 15px; }
+
+.terreno-leyenda { left: 14px; top: 14px; padding: 12px 14px; border-radius: 16px; display: grid; gap: 4px; font-size: 12.5px; }
+.terreno-leyenda strong { font-size: 13px; margin-bottom: 2px; }
+.terreno-leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+
+.terreno-ficha { right: 70px; bottom: 14px; width: 250px; padding: 14px 16px; border-radius: 18px; display: grid; gap: 2px; }
+.terreno-ficha strong { font-size: 15px; }
+.terreno-ficha small { opacity: 0.75; font-size: 12px; }
+.terreno-ficha dl { margin: 8px 0 6px; display: grid; gap: 5px; }
+.terreno-ficha dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+.terreno-ficha dt { opacity: 0.75; }
+.terreno-ficha dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.terreno-exageracion { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; border-top: 1px solid var(--vidrio-borde); padding-top: 8px; }
+.terreno-exageracion input { grid-column: 1 / -1; width: 100%; }
+.terreno-exageracion output { font-weight: 700; }
+
+.terreno-fuentes { margin: 0; font-size: 12px; color: var(--texto-3); }
+
+@media (max-width: 860px) {
+  .terreno-escena { height: 70vh; }
+  .terreno-ficha { right: 14px; left: 84px; width: auto; padding: 10px 12px; }
+  .terreno-ficha dl div:nth-child(n+4) { display: none; }
+  .terreno-leyenda { font-size: 11.5px; padding: 8px 10px; }
+  .terreno-estado { top: auto; bottom: 190px; max-width: calc(100% - 28px); }
+}
+
+/* Selector de sección 3D: relieve o ciudad a pie */
+.selector-3d { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--borde); }
+.selector-3d button { display: flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: var(--texto-2); }
+.selector-3d button .icono { width: 17px; height: 17px; }
+.selector-3d button.activo { background: #1a73e8; color: #fff; }
+[hidden].solo-terreno, [hidden].solo-ciudad, .terreno-escena[hidden] { display: none !important; }
+
+.terreno-nubes-fecha { left: 84px; bottom: 22px; margin: 0; padding: 7px 14px; border-radius: 999px; font-size: 12px; }
+
+/* Ciudad a pie */
+.ciudad-escena { background: #bfdcf2; }
+.ciudad-modos { top: 14px; left: 14px; display: inline-flex; padding: 4px; border-radius: 999px; }
+.ciudad-modos button { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: inherit; }
+.ciudad-modos button.activo { background: #1a73e8; color: #fff; }
+.ciudad-ficha { width: 270px; }
+.ciudad-ficha small { display: block; }
+.ciudad-ayuda { left: 14px; bottom: 14px; margin: 0; padding: 8px 14px; border-radius: 14px; font-size: 12.5px; max-width: min(430px, calc(100% - 300px)); }
+.ciudad-mando { position: absolute; z-index: 2; left: 14px; bottom: 64px; display: flex; align-items: center; gap: 6px; }
+.ciudad-mando[hidden] { display: none; }
+.ciudad-mando div { display: grid; gap: 6px; }
+.ciudad-mando button { position: static; width: 46px; height: 46px; border-radius: 14px; font-size: 17px; touch-action: none; user-select: none; }
+@media (max-width: 860px) {
+  .ciudad-ficha { left: auto; right: 10px; width: 190px; }
+  .ciudad-ayuda { display: none; }
+  .ciudad-mando { bottom: 14px; }
+}

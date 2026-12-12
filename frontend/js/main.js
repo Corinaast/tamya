@@ -5,6 +5,7 @@ import { iniciarAlertas } from "./alertas.js";
 import { iniciarAsistente } from "./asistente.js";
 import { iniciarCalle360 } from "./calle360.js";
 import { iniciarCapacitaciones } from "./capacitaciones.js";
+import { iniciarCiudad3D } from "./ciudad3d.js";
 import { iniciarCiudades } from "./ciudades.js";
 import { iniciarClima } from "./clima.js";
 import { emitir, estado } from "./estado.js";
@@ -18,6 +19,7 @@ import { iniciarRuta } from "./ruta.js";
 import { iniciarSimulador, simular } from "./simulador.js";
 import { iniciarSuscripciones } from "./suscripciones.js";
 import { iniciarTema } from "./tema.js";
+import { iniciarTerreno3D } from "./terreno3d.js";
 import { iniciarTransito } from "./transito.js";
 import { $, aviso, escaparHTML, iniciarUI } from "./ui.js";
 import { iniciarVista3D } from "./vista3d.js";
@@ -77,6 +79,8 @@ async function iniciar() {
   iniciarCalle360();
   iniciarCapacitaciones();
   iniciarVoz();
+  iniciarTerreno3D();
+  iniciarCiudad3D();
   if (!(await comprobarApi())) return;
 
   await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);
