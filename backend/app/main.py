@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config
 from .database import inicializar_bd
 from .routers import (alertas, asistente, ciudades, clima, escenarios, incidentes, simulaciones, sistema,
-                      suscripciones, whatsapp)
+                      suscripciones, voz, whatsapp)
 
 
 @asynccontextmanager
@@ -47,7 +47,7 @@ async def revalidar_frontend(request, call_next):
     return respuesta
 
 
-for modulo in (sistema, escenarios, ciudades, simulaciones, alertas, incidentes, asistente, clima, suscripciones, whatsapp):
+for modulo in (sistema, escenarios, ciudades, simulaciones, alertas, incidentes, asistente, clima, suscripciones, voz, whatsapp):
     app.include_router(modulo.router)
 
 # El frontend se sirve desde la misma dirección: http://127.0.0.1:8000

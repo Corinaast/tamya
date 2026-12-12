@@ -28,6 +28,11 @@ FRONTEND_DIR = RAIZ_PROYECTO / "frontend"
 # Chatbot Tamya de WhatsApp: programa aparte de la carpeta whatsapp-bot.
 BOT_WHATSAPP_URL = os.getenv("TAMYA_BOT_URL", "http://127.0.0.1:8130").rstrip("/")
 
+# Asistente de voz: sin clave responde con reglas locales; con clave de xAI redacta Grok.
+XAI_API_KEY = os.getenv("XAI_API_KEY", "").strip()
+GROK_MODELO = os.getenv("TAMYA_GROK_MODELO", "grok-4").strip()
+GROK_URL = os.getenv("TAMYA_GROK_URL", "https://api.x.ai/v1/chat/completions").strip()
+
 # Asistente: motor de reglas local, funciona sin internet ni claves.
 IA_MODO = "local"
 

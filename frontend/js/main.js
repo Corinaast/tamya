@@ -1,7 +1,10 @@
 // Punto de entrada del frontend · Responsable: Frontend y UX (integración con Coordinación)
 import { api } from "./api.js";
+import { iniciarAlarma } from "./alarma.js";
 import { iniciarAlertas } from "./alertas.js";
 import { iniciarAsistente } from "./asistente.js";
+import { iniciarCalle360 } from "./calle360.js";
+import { iniciarCapacitaciones } from "./capacitaciones.js";
 import { iniciarCiudades } from "./ciudades.js";
 import { iniciarClima } from "./clima.js";
 import { emitir, estado } from "./estado.js";
@@ -10,11 +13,14 @@ import { iniciarHistorial } from "./historial.js";
 import { iniciarIncidentes } from "./incidentes.js";
 import { iniciarMapa } from "./mapa.js";
 import { iniciarNavegacion } from "./navegacion.js";
+import { iniciarRuta } from "./ruta.js";
 import { iniciarSimulador, simular } from "./simulador.js";
 import { iniciarSuscripciones } from "./suscripciones.js";
 import { iniciarTema } from "./tema.js";
+import { iniciarTransito } from "./transito.js";
 import { $, aviso, escaparHTML, iniciarUI } from "./ui.js";
 import { iniciarVista3D } from "./vista3d.js";
+import { iniciarVoz } from "./voz.js";
 
 async function comprobarApi() {
   const indicador = $("#estado-api");
@@ -63,6 +69,12 @@ async function iniciar() {
   iniciarHistorial();
   iniciarClima();
   iniciarSuscripciones();
+  iniciarRuta();
+  iniciarTransito();
+  iniciarAlarma();
+  iniciarCalle360();
+  iniciarCapacitaciones();
+  iniciarVoz();
   if (!(await comprobarApi())) return;
 
   await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);

@@ -78,4 +78,7 @@ export const api = {
   registrarEnvioWhatsApp: (datos) => solicitar("/api/suscripciones/envios", enviar("POST", datos)),
   estadoBotWhatsApp: () => solicitar("/api/whatsapp/estado"),
   avisarConTamya: (datos) => solicitar("/api/whatsapp/avisar", enviar("POST", datos)),
+
+  // Asistente de voz: solo clima en Ecuador
+  consultarVoz: (datos) => solicitar("/api/voz/consultar", enviar("POST", datos)),
 };

@@ -67,6 +67,11 @@ powershell -ExecutionPolicy Bypass -File scripts/iniciar.ps1
 | Alertas oficiales | Enlaces al INAMHI, la SGR y el ECU 911 | INAMHI y SGR no publican una API abierta de alertas: integrarla es la siguiente fase |
 | WhatsApp | Enlaces wa.me con el aviso escrito | El envío automático necesita la API de WhatsApp Business |
 | Chatbot Tamya | Contacto de WhatsApp con Baileys (carpeta `whatsapp-bot`) | Registra a quien le escribe y le envía las alertas; ver `whatsapp-bot/README.md` |
+| Llamada de voz | Voz del navegador + Open-Meteo; Grok opcional con `XAI_API_KEY` | Tamya habla solo del clima en ciudades del Ecuador, para personas con baja visión |
+| Alarma en la aplicación | Web Audio y notificaciones del navegador | Suena y avisa cuando un sector entra en alerta crítica |
+| Ruta a lugar seguro | OSRM sobre OpenStreetMap | Trazado a pie hacia el sector con menos agua (punto de encuentro demostrativo) |
+| Calle 360° y tránsito | Three.js | Recorrido a pie por una calle ilustrativa inundada, autos que frenan con el agua y socavones en 3D |
+| Capacitaciones | Lecciones con lectura en voz alta | Qué hacer antes, durante y después de la lluvia, con una prueba corta |
 | Ciudades | GeoNames (CC BY 4.0) y antecedentes de la SGR, Primicias y Teleamazonas | Antecedentes copiados a mano de esas fuentes; solo tres ciudades tienen sectores para simular |
 | Sectores | Escenarios demostrativos con ubicación referencial | Nombres, poblaciones y parámetros ficticios |
 
