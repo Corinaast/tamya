@@ -11,6 +11,7 @@ import { emitir, estado } from "./estado.js";
 import { iniciarGraficos } from "./graficos.js";
 import { iniciarHistorial } from "./historial.js";
 import { iniciarIncidentes } from "./incidentes.js";
+import { iniciarInicio } from "./inicio.js";
 import { iniciarMapa } from "./mapa.js";
 import { iniciarNavegacion } from "./navegacion.js";
 import { iniciarRuta } from "./ruta.js";
@@ -27,11 +28,11 @@ async function comprobarApi() {
   try {
     await api.salud();
     indicador.className = "estado-api ok";
-    indicador.textContent = "● API conectada";
+    indicador.textContent = "Conectado";
     return true;
   } catch {
     indicador.className = "estado-api error";
-    indicador.textContent = "● API sin conexión";
+    indicador.textContent = "Sin conexión";
     aviso("No hay conexión con la API. Ejecute scripts/iniciar.ps1 y recargue la página.", "error");
     return false;
   }
@@ -69,6 +70,7 @@ async function iniciar() {
   iniciarHistorial();
   iniciarClima();
   iniciarSuscripciones();
+  iniciarInicio();
   iniciarRuta();
   iniciarTransito();
   iniciarAlarma();
