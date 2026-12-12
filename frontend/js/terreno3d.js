@@ -4,7 +4,7 @@
 // Sobre el terreno se pintan los sectores del escenario con su nivel de riesgo simulado.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { NIVELES } from "./config.js";
-import { escuchar, estado } from "./estado.js";
+import { emitir, escuchar, estado } from "./estado.js";
 import { $, $$, escaparHTML, numero } from "./ui.js";
 
 const URL_ELEVACION = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
@@ -37,6 +37,8 @@ const PX_ELEV = 256 * LADO;
 const PROFUNDIDAD = 4;    // grosor del bloque bajo el punto más bajo
 
 let contenedor, renderer, escena, camara, malla, marcador, luzSol, pared, bordes;
+let capaNubes, lienzoNubes, texturaNubes;
+let nubesVisibles = false;
 let lienzoBase, lienzoFinal, textura;
 let alturas = null;        // Float32Array (REJILLA+1)^2 en metros
 let actual = null;         // { nombre, lat, lng, alcance, z, x0, y0, metrosLado, hMin, hMax }
@@ -133,6 +135,20 @@ function crearEscena() {
   pared = new THREE.Mesh(geoPared, new THREE.MeshLambertMaterial({ color: 0x4a3f35, side: THREE.DoubleSide }));
   pared.visible = false;
   escena.add(pared);
+
+  // Capa de nubes: flota sobre el relieve con la imagen satelital del día anterior
+  lienzoNubes = document.createElement("canvas");
+  lienzoNubes.width = lienzoNubes.height = 512;
+  texturaNubes = new THREE.CanvasTexture(lienzoNubes);
+  texturaNubes.colorSpace = THREE.SRGBColorSpace;
+  const geoNubes = new THREE.PlaneGeometry(TAMANO, TAMANO);
+  geoNubes.rotateX(-Math.PI / 2);
+  capaNubes = new THREE.Mesh(geoNubes, new THREE.MeshBasicMaterial({
+    map: texturaNubes, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  }));
+  capaNubes.visible = false;
+  capaNubes.renderOrder = 2;
+  escena.add(capaNubes);
 
   marcador = new THREE.Mesh(
     new THREE.ConeGeometry(1.1, 3.4, 20),
@@ -376,6 +392,67 @@ async function cargarTextura(numero_pedido) {
   componerTextura();
 }
 
+// ---------------------------------------------------------------- nubes
+// NASA GIBS publica la imagen diaria del satélite NOAA-20 hasta el nivel 9 de teselas.
+// De la foto se conserva solo lo blanco (las nubes); el resto queda transparente.
+async function cargarNubes(numero_pedido) {
+  const zc = Math.min(actual.z, 9);
+  const escala = 2 ** (actual.z - zc);
+  const xIni = actual.x0 / escala, yIni = actual.y0 / escala, lado = LADO / escala;
+  const temporal = document.createElement("canvas");
+  temporal.width = temporal.height = lienzoNubes.width;
+  const ctx = temporal.getContext("2d", { willReadFrequently: true });
+  const px = temporal.width / lado;
+  let fecha = null;
+  for (const dias of [1, 2, 3]) {
+    const dia = new Date(Date.now() - dias * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const base = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${dia}/GoogleMapsCompatible_Level9`;
+    try {
+      const tareas = [];
+      for (let y = Math.floor(yIni); y < yIni + lado; y++) {
+        for (let x = Math.floor(xIni); x < xIni + lado; x++) {
+          tareas.push(cargarImagen(`${base}/${zc}/${y}/${x}.jpg`)
+            .then((img) => ctx.drawImage(img, (x - xIni) * px, (y - yIni) * px, px, px)));
+        }
+      }
+      await Promise.all(tareas);
+      fecha = dia;
+      break;
+    } catch { /* ese día aún no está publicado: se prueba el anterior */ }
+  }
+  if (numero_pedido !== pedido || !fecha) return fecha;
+  const imagen = ctx.getImageData(0, 0, temporal.width, temporal.height);
+  const d = imagen.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const claro = Math.min(d[i], d[i + 1], d[i + 2]);
+    d[i] = d[i + 1] = d[i + 2] = 255;
+    d[i + 3] = Math.max(0, Math.min(1, (claro - 135) / 80)) * 235;
+  }
+  lienzoNubes.getContext("2d").putImageData(imagen, 0, 0);
+  texturaNubes.needsUpdate = true;
+  return fecha;
+}
+
+async function actualizarNubes() {
+  const etiqueta = $("#terreno-nubes-fecha");
+  if (!nubesVisibles || !actual) {
+    if (capaNubes) capaNubes.visible = false;
+    etiqueta.hidden = true;
+    pedirRender();
+    return;
+  }
+  const numero_pedido = pedido;
+  const fecha = await cargarNubes(numero_pedido);
+  if (numero_pedido !== pedido) return;
+  capaNubes.visible = Boolean(fecha);
+  capaNubes.position.y = ((actual.hMax - actual.hMin) / metrosPorUnidad()) * exageracion + 7;
+  etiqueta.hidden = false;
+  etiqueta.textContent = fecha
+    ? `Nubes del ${fecha} · NASA GIBS, satélite NOAA-20`
+    : "No se pudo descargar la imagen de nubes.";
+  pedirRender();
+}
+
 // ---------------------------------------------------------------- carga de un lugar
 function estadoCarga(texto, error = false) {
   const caja = $("#terreno-estado");
@@ -431,8 +508,9 @@ async function mostrar({ nombre, lat, lng, alcance }) {
     componerTextura();
     pintarFicha();
     estadoCarga("Cargando las imágenes…");
+    capaNubes.visible = false;
     await cargarTextura(numero_pedido);
-    if (numero_pedido === pedido) estadoCarga(null);
+    if (numero_pedido === pedido) { estadoCarga(null); actualizarNubes(); emitir("terreno:lugar", lugarActual()); }
   } catch {
     if (numero_pedido !== pedido) return;
     estadoCarga("No se pudo descargar el relieve. Revise la conexión a internet e intente de nuevo.", true);
@@ -489,6 +567,12 @@ function buscarCiudad(texto) {
   return ciudades.find((c) => limpio(`${c.nombre}, ${c.provincia}`) === q)
     ?? ciudades.find((c) => limpio(c.nombre) === q)
     ?? ciudades.find((c) => limpio(c.nombre).startsWith(q));
+}
+
+// Lugar que se está viendo (o el del escenario si aún no se abrió el terreno)
+export function lugarActual() {
+  const l = actual ?? lugarDelEscenario();
+  return l ? { nombre: l.nombre, lat: l.lat, lng: l.lng } : null;
 }
 
 export function iniciarTerreno3D() {
@@ -548,6 +632,16 @@ export function iniciarTerreno3D() {
   $("#terreno-exageracion").addEventListener("input", (e) => {
     exageracion = Number(e.target.value);
     $("#terreno-exageracion-valor").textContent = `× ${numero(exageracion, 1)}`;
-    if (actual) { aplicarRelieve(); pedirRender(); }
+    if (actual) {
+      aplicarRelieve();
+      capaNubes.position.y = ((actual.hMax - actual.hMin) / metrosPorUnidad()) * exageracion + 7;
+      pedirRender();
+    }
+  });
+  $("#terreno-nubes").addEventListener("click", (e) => {
+    nubesVisibles = !nubesVisibles;
+    e.currentTarget.classList.toggle("activo", nubesVisibles);
+    e.currentTarget.setAttribute("aria-pressed", String(nubesVisibles));
+    if (listo) actualizarNubes();
   });
 }

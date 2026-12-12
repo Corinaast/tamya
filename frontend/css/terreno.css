@@ -55,3 +55,30 @@
   .terreno-leyenda { font-size: 11.5px; padding: 8px 10px; }
   .terreno-estado { top: auto; bottom: 190px; max-width: calc(100% - 28px); }
 }
+
+/* Selector de sección 3D: relieve o ciudad a pie */
+.selector-3d { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--borde); }
+.selector-3d button { display: flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: var(--texto-2); }
+.selector-3d button .icono { width: 17px; height: 17px; }
+.selector-3d button.activo { background: #1a73e8; color: #fff; }
+[hidden].solo-terreno, [hidden].solo-ciudad, .terreno-escena[hidden] { display: none !important; }
+
+.terreno-nubes-fecha { left: 84px; bottom: 22px; margin: 0; padding: 7px 14px; border-radius: 999px; font-size: 12px; }
+
+/* Ciudad a pie */
+.ciudad-escena { background: #bfdcf2; }
+.ciudad-modos { top: 14px; left: 14px; display: inline-flex; padding: 4px; border-radius: 999px; }
+.ciudad-modos button { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: inherit; }
+.ciudad-modos button.activo { background: #1a73e8; color: #fff; }
+.ciudad-ficha { width: 270px; }
+.ciudad-ficha small { display: block; }
+.ciudad-ayuda { left: 14px; bottom: 14px; margin: 0; padding: 8px 14px; border-radius: 14px; font-size: 12.5px; max-width: min(430px, calc(100% - 300px)); }
+.ciudad-mando { position: absolute; z-index: 2; left: 14px; bottom: 64px; display: flex; align-items: center; gap: 6px; }
+.ciudad-mando[hidden] { display: none; }
+.ciudad-mando div { display: grid; gap: 6px; }
+.ciudad-mando button { position: static; width: 46px; height: 46px; border-radius: 14px; font-size: 17px; touch-action: none; user-select: none; }
+@media (max-width: 860px) {
+  .ciudad-ficha { left: auto; right: 10px; width: 190px; }
+  .ciudad-ayuda { display: none; }
+  .ciudad-mando { bottom: 14px; }
+}

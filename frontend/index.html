@@ -535,12 +535,12 @@
       <div class="vista-cabecera">
         <div>
           <h2>Terreno 3D</h2>
-          <p>Relieve real del Ecuador con las zonas de riesgo encima. Arrastre para girar, use la rueda para acercar y toque un punto para medir su altitud y pendiente.</p>
+          <p class="solo-terreno">Relieve real del Ecuador con las zonas de riesgo encima. Arrastre para girar, use la rueda para acercar y toque un punto para medir su altitud y pendiente.</p>
+          <p class="solo-ciudad" hidden>Edificios y calles reales de OpenStreetMap sobre la imagen satelital, con el agua de la simulación. Mire la ciudad desde arriba o baje a caminar por sus calles.</p>
         </div>
-        <div class="grupo-botones" role="group" aria-label="Imagen del terreno">
-          <button class="boton-chip activo" data-textura="satelite">Satélite</button>
-          <button class="boton-chip" data-textura="relieve">Relieve</button>
-          <button class="boton-chip activo" id="terreno-riesgos" aria-pressed="true">Riesgos</button>
+        <div class="selector-3d" role="group" aria-label="Sección 3D">
+          <button class="activo" data-seccion3d="terreno"><svg class="icono"><use href="#i-montana"/></svg>Relieve</button>
+          <button data-seccion3d="ciudad"><svg class="icono"><use href="#i-persona"/></svg>Ciudad a pie</button>
         </div>
       </div>
       <div class="terreno-barra">
@@ -557,7 +557,13 @@
           <button class="boton-chip" data-lugar="quilotoa">Quilotoa</button>
           <button class="boton-chip" data-lugar="ecuador">Todo el Ecuador</button>
         </div>
-        <div class="grupo-botones" role="group" aria-label="Alcance de la vista">
+        <div class="grupo-botones solo-terreno" role="group" aria-label="Imagen del terreno">
+          <button class="boton-chip activo" data-textura="satelite">Satélite</button>
+          <button class="boton-chip" data-textura="relieve">Relieve</button>
+          <button class="boton-chip activo" id="terreno-riesgos" aria-pressed="true">Riesgos</button>
+          <button class="boton-chip" id="terreno-nubes" aria-pressed="false">Nubes</button>
+        </div>
+        <div class="grupo-botones solo-terreno" role="group" aria-label="Alcance de la vista">
           <button class="boton-chip" data-alcance="barrio">Barrio</button>
           <button class="boton-chip" data-alcance="ciudad">Ciudad</button>
           <button class="boton-chip" data-alcance="canton">Cantón</button>
@@ -565,7 +571,7 @@
           <button class="boton-chip" data-alcance="pais">País</button>
         </div>
       </div>
-      <div class="terreno-escena">
+      <div class="terreno-escena" id="terreno-escena">
         <div id="terreno-lienzo" class="terreno-lienzo" role="img" aria-label="Modelo 3D del relieve con las zonas de riesgo"></div>
         <p id="terreno-estado" class="terreno-estado vidrio" role="status" hidden></p>
         <div class="terreno-botones">
@@ -575,6 +581,7 @@
           <button id="terreno-girar-der" class="vidrio" aria-label="Girar a la derecha" title="Girar a la derecha">⟳</button>
           <button id="terreno-reiniciar" class="vidrio" aria-label="Volver a la vista inicial" title="Vista inicial"><svg class="icono"><use href="#i-ubicar"/></svg></button>
         </div>
+        <p id="terreno-nubes-fecha" class="terreno-nubes-fecha vidrio" hidden></p>
         <div class="terreno-brujula vidrio" aria-hidden="true"><i id="terreno-aguja"><b>N</b></i></div>
         <div class="terreno-leyenda vidrio" id="terreno-leyenda" hidden>
           <strong>Nivel de riesgo</strong>
@@ -599,7 +606,34 @@
           </label>
         </div>
       </div>
-      <p class="terreno-fuentes">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
+      <div class="terreno-escena ciudad-escena" id="ciudad-escena" hidden>
+        <div id="ciudad-lienzo" class="terreno-lienzo" role="img" aria-label="Modelo 3D de los edificios y las calles"></div>
+        <p id="ciudad-estado" class="terreno-estado vidrio" role="status" hidden></p>
+        <div class="ciudad-modos vidrio" role="group" aria-label="Modo de recorrido">
+          <button class="activo" data-modo-ciudad="aereo">Vista aérea</button>
+          <button data-modo-ciudad="pie">A pie</button>
+        </div>
+        <div class="ciudad-mando" id="ciudad-mando" hidden>
+          <button class="vidrio" data-andar="girar-izq" aria-label="Girar a la izquierda">◀</button>
+          <div>
+            <button class="vidrio" data-andar="adelante" aria-label="Avanzar">▲</button>
+            <button class="vidrio" data-andar="atras" aria-label="Retroceder">▼</button>
+          </div>
+          <button class="vidrio" data-andar="girar-der" aria-label="Girar a la derecha">▶</button>
+        </div>
+        <div class="terreno-ficha ciudad-ficha vidrio" aria-live="polite">
+          <strong id="ciudad-nombre">Ciudad</strong>
+          <small id="ciudad-conteo">—</small>
+          <label class="terreno-exageracion">Nivel de agua <output id="ciudad-agua-valor">0 cm</output>
+            <input type="range" id="ciudad-agua" min="0" max="200" step="5" value="0">
+          </label>
+          <small id="ciudad-agua-altura">Calle seca</small>
+          <small id="ciudad-agua-origen"></small>
+        </div>
+        <p id="ciudad-ayuda" class="ciudad-ayuda vidrio"></p>
+      </div>
+      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
+      <p class="terreno-fuentes solo-terreno">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
     </section>
 
     <!-- ============ Vista: capacitaciones ============ -->
