@@ -94,7 +94,7 @@ export async function trazarRuta(origenId) {
   ]).addTo(mapa);
   mapa.fitBounds(L.latLngBounds(puntos), { padding: [50, 50] });
 
-  cartel = L.control({ position: "topleft" });
+  cartel = L.control({ position: "bottomleft" });
   cartel.onAdd = () => {
     const caja = L.DomUtil.create("div", "cartel-ruta");
     caja.innerHTML = `
