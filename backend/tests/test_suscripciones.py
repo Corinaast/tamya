@@ -111,3 +111,25 @@ def test_dar_de_baja(cliente):
     creada = cliente.post("/api/suscripciones", json=nueva(telefono="0960000009")).json()
     assert cliente.delete(f"/api/suscripciones/{creada['id']}").status_code == 204
     assert cliente.delete(f"/api/suscripciones/{creada['id']}").status_code == 404
+
+
+def test_registrar_un_envio_deja_constancia_sin_mostrar_el_numero(cliente):
+    persona = cliente.post("/api/suscripciones", json=nueva(telefono="0981112233")).json()
+    respuesta = cliente.post("/api/suscripciones/envios",
+                             json={"suscripcion_id": persona["id"], "mensaje": "Aviso de prueba", "sectores": 6})
+    assert respuesta.status_code == 201
+    envio = respuesta.json()
+    assert envio["nombre"] == persona["nombre"]
+    assert envio["sectores"] == 6
+    assert envio["telefono_mascara"] == "+593 98 *** 2233"
+    assert "593981112233" not in respuesta.text
+
+    lista = cliente.get("/api/suscripciones/envios").json()
+    assert lista[0]["id"] == envio["id"]
+    assert lista[0]["mensaje"] == "Aviso de prueba"
+
+
+def test_no_se_registra_un_envio_para_una_suscripcion_inexistente(cliente):
+    respuesta = cliente.post("/api/suscripciones/envios",
+                             json={"suscripcion_id": 999999, "mensaje": "Aviso", "sectores": 1})
+    assert respuesta.status_code == 404

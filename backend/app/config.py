@@ -25,6 +25,18 @@ DB_PATH = Path(os.getenv("TAMYA_DB_PATH", str(BACKEND_DIR / "tamya.db")))
 DATA_DIR = Path(__file__).resolve().parent / "data"
 FRONTEND_DIR = RAIZ_PROYECTO / "frontend"
 
+# Chatbot Tamya de WhatsApp: programa aparte de la carpeta whatsapp-bot.
+BOT_WHATSAPP_URL = os.getenv("TAMYA_BOT_URL", "http://127.0.0.1:8130").rstrip("/")
+
+# Asistente de voz: sin claves responde con reglas locales; con claves redacta un modelo de IA.
+# GROQ_API_KEYS admite varias claves separadas por comas: se usan por turnos y, si una se agota, sigue la otra.
+GROQ_API_KEYS = [c.strip() for c in os.getenv("GROQ_API_KEYS", "").split(",") if c.strip()]
+GROQ_MODELO = os.getenv("TAMYA_GROQ_MODELO", "openai/gpt-oss-120b").strip()
+GROQ_URL = os.getenv("TAMYA_GROQ_URL", "https://api.groq.com/openai/v1/chat/completions").strip()
+XAI_API_KEY = os.getenv("XAI_API_KEY", "").strip()
+GROK_MODELO = os.getenv("TAMYA_GROK_MODELO", "grok-4").strip()
+GROK_URL = os.getenv("TAMYA_GROK_URL", "https://api.x.ai/v1/chat/completions").strip()
+
 # Asistente: motor de reglas local, funciona sin internet ni claves.
 IA_MODO = "local"
 

@@ -53,7 +53,12 @@ function contenidoPopup(propiedades) {
       Drenaje de diseño: ${propiedades.capacidad_drenaje_mm_h} mm/h · Distancia al cauce: ${propiedades.distancia_cauce_m} m<br>
       Factor dominante: ${escaparHTML(r.factores_amenaza[0].nombre)}
     </div>
-    <button class="boton-mini" data-preguntar="${propiedades.id}">Preguntar al asistente</button>`;
+    <div class="popup-acciones">
+      <button class="boton-mini" data-preguntar="${propiedades.id}">Preguntar a Tamya</button>
+      <button class="boton-mini" data-ruta="${propiedades.id}">Ruta a lugar seguro</button>
+      <button class="boton-mini" data-caminar-sector="${propiedades.id}">Caminar la calle 360°</button>
+      <a class="boton-mini" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${propiedades.centroide[0]},${propiedades.centroide[1]}">Street View real ↗</a>
+    </div>`;
 }
 
 function dibujarEscenario(detalle) {
@@ -145,14 +150,21 @@ function ubicarIncidente(latlng) {
 export function iniciarMapa() {
   mapa = L.map("mapa", { zoomControl: true, preferCanvas: false }).setView([-0.254, -79.17], 13);
 
-  // Una sola capa base: con el tema oscuro, css/componentes.css le aplica un filtro nocturno
-  const base = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // Capa base de calles con estilo claro; con el tema oscuro, css/componentes.css le aplica un filtro nocturno
+  const base = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, className: "tiles-base",
+    attribution: "Mapa &copy; Esri, HERE, Garmin y colaboradores de OpenStreetMap",
+  });
+  const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, attribution: "Imágenes &copy; Esri, Maxar, Earthstar Geographics",
+  });
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: ATRIBUCION, className: "tiles-base",
   });
   base.addTo(mapa);
   capaIncidentes.addTo(mapa);
   L.control.layers(
-    { OpenStreetMap: base },
+    { Mapa: base, "Satélite": satelite, OpenStreetMap: osm },
     { "Incidentes y socavones": capaIncidentes },
     { position: "topright" },
   ).addTo(mapa);
@@ -165,7 +177,15 @@ export function iniciarMapa() {
 
   mapa.on("click", (evento) => { if (modoRegistro) ubicarIncidente(evento.latlng); });
   mapa.on("popupopen", (evento) => {
-    evento.popup.getElement().querySelector("[data-preguntar]")?.addEventListener("click", (e) => {
+    const caja = evento.popup.getElement();
+    caja.querySelector("[data-ruta]")?.addEventListener("click", (e) => {
+      mapa.closePopup();
+      emitir("ruta:segura", e.target.dataset.ruta);
+    });
+    caja.querySelector("[data-caminar-sector]")?.addEventListener("click", (e) => {
+      emitir("calle:abrir", e.target.dataset.caminarSector);
+    });
+    caja.querySelector("[data-preguntar]")?.addEventListener("click", (e) => {
       const id = e.target.dataset.preguntar;
       const nombre = resultadosPorSector[id]?.nombre ?? "este sector";
       estado.sectorSeleccionado = id;
@@ -191,6 +211,15 @@ export function iniciarMapa() {
   // Leaflet necesita recalcular su tamaño si el contenedor cambia
   window.addEventListener("resize", () => mapa.invalidateSize());
   return mapa;
+}
+
+export function obtenerMapa() {
+  return mapa;
+}
+
+// Reporte ciudadano: lleva al mapa y deja listo el clic para ubicar el problema
+export function empezarReporte() {
+  alternarRegistro(true);
 }
 
 export function refrescarTamano() {

@@ -11,6 +11,7 @@ import { NIVELES, RAMPA_AGUA } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
 import { refrescarTamano } from "./mapa.js";
 import { temaActual } from "./tema.js";
+import { ESTADOS_TRANSITO, estadoTransito } from "./transito.js";
 import { $, $$, aviso, escaparHTML, numero } from "./ui.js";
 
 const METROS_POR_UNIDAD = 100;   // 1 unidad de la escena equivale a 100 m
@@ -54,6 +55,12 @@ let intensidad = 0;         // mm/h en el momento elegido de la línea de tiempo
 let destello = 0;           // brillo del relámpago, se apaga solo
 let luzSol;
 let luzCielo;
+let autos3d = null;         // { malla, lista: [{ calle, t, sentido, rapidez }] }
+let socavones3d = null;     // grupo con los socavones reportados
+let proyectarActual = null;
+const ANCHO_CALLE = 0.36;
+const COLORES_AUTO = ["#d64541", "#2f6fdf", "#f4f4f4", "#2b3038", "#f2b631", "#8e9aa6"];
+const TIPOS_HUNDIMIENTO = { socavon: 1, hundimiento: 0.8, colapso_alcantarilla: 0.65 };
 const colorTemporal = new THREE.Color();
 const orbita = { az: -0.55, el: 0.85, dist: 40, min: 10, max: 120, objetivo: new THREE.Vector3(0, 0.6, 0) };
 const raycaster = new THREE.Raycaster();
@@ -116,6 +123,125 @@ function liberar(objeto) {
   });
 }
 
+// ---------------------------------------------------------------- calles, autos y socavones
+// Dos calles en cruz por sector: salen del centro y llegan hasta el borde del polígono.
+function trazarCalles(anillo, centro) {
+  if (!dentroDe(centro, anillo)) return [];
+  const calles = [];
+  for (const [dx, dz] of [[1, 0], [0, 1]]) {
+    const extremo = (signo) => {
+      let d = 0;
+      while (d < 30 && dentroDe([centro[0] + dx * (d + 0.06) * signo, centro[1] + dz * (d + 0.06) * signo], anillo)) d += 0.06;
+      d = Math.max(d - 0.18, 0);
+      return [centro[0] + dx * d * signo, centro[1] + dz * d * signo];
+    };
+    const a = extremo(-1);
+    const b = extremo(1);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.9) calles.push({ a, b });
+  }
+  return calles;
+}
+
+function distanciaACalle(p, { a, b }) {
+  const vx = b[0] - a[0];
+  const vz = b[1] - a[1];
+  const t = Math.min(Math.max(((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / (vx * vx + vz * vz), 0), 1);
+  return Math.hypot(p[0] - (a[0] + vx * t), p[1] - (a[1] + vz * t));
+}
+
+function construirCallesYAutos(calles) {
+  autos3d = null;
+  if (!calles.length) return;
+  const asfalto = new THREE.MeshStandardMaterial({ color: temaActual() === "oscuro" ? "#0a1320" : "#3b4450", roughness: 0.95, side: THREE.DoubleSide });
+  const raya = new THREE.MeshBasicMaterial({ color: "#f2e9c4", side: THREE.DoubleSide });
+  const lista = [];
+  calles.forEach((calle, n) => {
+    const puntos = [{ x: calle.a[0], z: calle.a[1] }, { x: calle.b[0], z: calle.b[1] }];
+    const via = new THREE.Mesh(geometriaCinta(puntos, ANCHO_CALLE), asfalto);
+    via.position.y = calle.y + 0.012;
+    const eje = new THREE.Mesh(geometriaCinta(puntos, 0.02), raya);
+    eje.position.y = calle.y + 0.016;
+    raiz.add(via, eje);
+    calle.largo = Math.hypot(calle.b[0] - calle.a[0], calle.b[1] - calle.a[1]);
+    const azar = aleatorio(`autos${n}`);
+    const cantidad = Math.max(2, Math.min(5, Math.round(calle.largo / 1.1)));
+    for (let k = 0; k < cantidad; k += 1) {
+      lista.push({ calle, t: azar(), sentido: k % 2 ? 1 : -1, rapidez: 0.012 + azar() * 0.01, color: COLORES_AUTO[Math.floor(azar() * COLORES_AUTO.length)] });
+    }
+  });
+  const geometria = new THREE.BoxGeometry(0.3, 0.1, 0.13);
+  geometria.translate(0, 0.05, 0);
+  const malla = new THREE.InstancedMesh(geometria, new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2 }), lista.length);
+  lista.forEach((auto, k) => malla.setColorAt(k, colorTemporal.set(auto.color)));
+  malla.instanceColor.needsUpdate = true;
+  malla.frustumCulled = false;
+  raiz.add(malla);
+  autos3d = { malla, lista };
+  moverAutos(true);
+}
+
+const matrizAuto = new THREE.Matrix4();
+const giroAuto = new THREE.Quaternion();
+const ejeVertical = new THREE.Vector3(0, 1, 0);
+const posicionAuto = new THREE.Vector3();
+const escalaAuto = new THREE.Vector3(1, 1, 1);
+
+// Los autos frenan cuando la calle tiene agua: lento desde 10 cm y detenidos desde 30 cm.
+function moverAutos(forzar = false) {
+  if (!autos3d) return;
+  autos3d.lista.forEach((auto, k) => {
+    const { calle } = auto;
+    const sector = sectores3d[calle.sector];
+    const factor = MOVIMIENTO_REDUCIDO && !forzar ? 0 : ESTADOS_TRANSITO[estadoTransito(sector?.cm ?? 0)].velocidad;
+    auto.t += (auto.sentido * auto.rapidez * factor) / calle.largo;
+    if (auto.t > 1) { auto.t = 1; auto.sentido = -1; }
+    if (auto.t < 0) { auto.t = 0; auto.sentido = 1; }
+    const dx = (calle.b[0] - calle.a[0]) / calle.largo;
+    const dz = (calle.b[1] - calle.a[1]) / calle.largo;
+    const carril = 0.085 * auto.sentido;
+    posicionAuto.set(
+      calle.a[0] + (calle.b[0] - calle.a[0]) * auto.t - dz * carril,
+      calle.y + 0.014 + Math.min(sector?.aguaActual ?? 0, 0.05) * 0.6, // con agua el auto queda medio flotando
+      calle.a[1] + (calle.b[1] - calle.a[1]) * auto.t + dx * carril,
+    );
+    giroAuto.setFromAxisAngle(ejeVertical, Math.atan2(-dz, dx));
+    matrizAuto.compose(posicionAuto, giroAuto, escalaAuto);
+    autos3d.malla.setMatrixAt(k, matrizAuto);
+  });
+  autos3d.malla.instanceMatrix.needsUpdate = true;
+}
+
+// Socavones reportados: un hueco oscuro con borde de tierra y una señal naranja encima.
+function construirSocavones() {
+  if (!raiz || !proyectarActual) return;
+  if (socavones3d) {
+    raiz.remove(socavones3d);
+    liberar(socavones3d);
+  }
+  socavones3d = new THREE.Group();
+  raiz.add(socavones3d);
+  const tamanos = { leve: 0.16, moderada: 0.22, grave: 0.3 };
+  for (const inc of estado.incidentes) {
+    const escala = TIPOS_HUNDIMIENTO[inc.tipo];
+    if (!escala) continue;
+    const [x, z] = proyectarActual([inc.lng, inc.lat]);
+    const y = (sectores3d.find((s) => s.id === inc.sector_id)?.cima ?? 0) + 0.02;
+    const radio = (tamanos[inc.severidad] ?? 0.22) * escala;
+    const hueco = new THREE.Mesh(new THREE.CircleGeometry(radio, 24), new THREE.MeshBasicMaterial({ color: "#0a0705" }));
+    hueco.rotation.x = -Math.PI / 2;
+    hueco.position.set(x, y + 0.004, z);
+    const borde = new THREE.Mesh(new THREE.TorusGeometry(radio * 1.08, radio * 0.2, 8, 20),
+      new THREE.MeshStandardMaterial({ color: "#5a4533", roughness: 1 }));
+    borde.rotation.x = -Math.PI / 2;
+    borde.position.set(x, y, z);
+    const senal = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 4),
+      new THREE.MeshStandardMaterial({ color: "#ff6a13", emissive: "#a33c00", emissiveIntensity: 0.6 }));
+    senal.rotation.x = Math.PI; // punta hacia abajo, como un marcador
+    senal.position.set(x, y + 0.55, z);
+    socavones3d.add(hueco, borde, senal);
+  }
+}
+
 // ---------------------------------------------------------------- construcción de la escena
 function geometriaCinta(puntos, ancho) {
   const posiciones = [];
@@ -167,6 +293,9 @@ function construirEscena(detalle) {
   escena.add(raiz);
 
   const { proyectar, ancho, fondo } = crearProyector(detalle);
+  proyectarActual = proyectar;
+  socavones3d = null;
+  const calles = [];
   const lado = Math.max(ancho, fondo);
 
   // Terreno y rejilla de referencia
@@ -216,6 +345,8 @@ function construirEscena(detalle) {
 
     // Edificios ilustrativos: más y más altos donde hay más densidad de población
     const centro = anillo.reduce((s, [x, z]) => [s[0] + x / anillo.length, s[1] + z / anillo.length], [0, 0]);
+    const callesSector = trazarCalles(anillo, centro);
+    callesSector.forEach((c) => calles.push({ ...c, y: cima, sector: i }));
     const rel = densidades[i] / densidadMax;
     const cantidad = Math.round(4 + 18 * rel);
     const azar = aleatorio(p.id);
@@ -231,6 +362,7 @@ function construirEscena(detalle) {
       ];
       const r = [centro[0] + (q[0] - centro[0]) * 0.78, centro[1] + (q[1] - centro[1]) * 0.78];
       if (!dentroDe(r, anillo)) continue;
+      if (callesSector.some((c) => distanciaACalle(r, c) < 0.5)) continue; // no se construye sobre la calle
       const base = 0.3 + azar() * 0.35;
       const alto = 0.2 + azar() * (0.35 + 0.9 * rel);
       edificios.push({ x: r[0], z: r[1], y: cima, ancho: base, fondo: base * (0.7 + azar() * 0.6), alto, giro: azar() * Math.PI });
@@ -263,6 +395,8 @@ function construirEscena(detalle) {
     raiz.add(instancias);
   }
 
+  construirCallesYAutos(calles);
+  construirSocavones();
   construirCauce(detalle, proyectar);
   construirLluvia(ancho, fondo);
 
@@ -459,6 +593,7 @@ function bucle() {
   }
   if (girando) orbita.az += 0.0015;
   suavizar();
+  moverAutos();
   moverLluvia();
   actualizarCielo();
   ubicarCamara();
@@ -601,6 +736,7 @@ export function iniciarVista3D() {
     leerIntensidad();
     actualizarAgua();
   });
+  escuchar("incidentes", () => { if (renderer) construirSocavones(); });
   escuchar("tema", aplicarTema);
   escuchar("sector", actualizarColores);
   escuchar("capa", (nueva) => {
