@@ -11,6 +11,11 @@ const capaIncidentes = L.layerGroup();
 let leyenda;
 let capaActiva = "riesgo";
 let modoRegistro = false;
+let riesgosVisibles = true;
+const bases = {};
+let baseActual = "satelite";
+let capaNubes = null;
+let capaNombres = null;
 const resultadosPorSector = {};
 
 const ATRIBUCION = '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -87,9 +92,11 @@ function dibujarEscenario(detalle) {
         emitir("sector", feature.properties.id);
       });
     },
-  }).addTo(mapa);
+  });
+  if (riesgosVisibles) capaSectores.addTo(mapa);
+  else capaCauce.remove();
 
-  capaCauce.bringToFront();
+  if (riesgosVisibles) capaCauce.bringToFront();
   mapa.fitBounds(capaSectores.getBounds(), { padding: [20, 20] });
 }
 
@@ -148,29 +155,32 @@ function ubicarIncidente(latlng) {
 }
 
 export function iniciarMapa() {
-  mapa = L.map("mapa", { zoomControl: true, preferCanvas: false }).setView([-0.254, -79.17], 13);
+  mapa = L.map("mapa", { zoomControl: false, preferCanvas: false }).setView([-0.254, -79.17], 13);
+  L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
 
-  // Capa base de calles con estilo claro; con el tema oscuro, css/componentes.css le aplica un filtro nocturno
-  const base = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  // Capas base sin clave: satélite (por defecto), calles y relieve. Con el tema oscuro,
+  // css/componentes.css aplica un filtro nocturno solo a la capa de calles.
+  const esri = "https://server.arcgisonline.com/ArcGIS/rest/services";
+  bases.satelite = L.tileLayer(`${esri}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, {
+    maxZoom: 19, attribution: "Imágenes &copy; Esri, Maxar, Earthstar Geographics",
+  });
+  bases.calles = L.tileLayer(`${esri}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, {
     maxZoom: 19, className: "tiles-base",
     attribution: "Mapa &copy; Esri, HERE, Garmin y colaboradores de OpenStreetMap",
   });
-  const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19, attribution: "Imágenes &copy; Esri, Maxar, Earthstar Geographics",
+  bases.relieve = L.tileLayer(`${esri}/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`, {
+    maxZoom: 19, attribution: "Relieve &copy; Esri, USGS, NOAA y colaboradores de OpenStreetMap",
   });
-  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: ATRIBUCION, className: "tiles-base",
+  // Nombres de lugares y vías sobre la imagen satelital
+  capaNombres = L.tileLayer(`${esri}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, {
+    maxZoom: 19, pane: "overlayPane", opacity: 0.9,
   });
-  base.addTo(mapa);
+  bases.satelite.addTo(mapa);
+  capaNombres.addTo(mapa);
   capaIncidentes.addTo(mapa);
-  L.control.layers(
-    { Mapa: base, "Satélite": satelite, OpenStreetMap: osm },
-    { "Incidentes y socavones": capaIncidentes },
-    { position: "topright" },
-  ).addTo(mapa);
-  L.control.scale({ imperial: false }).addTo(mapa);
+  L.control.scale({ imperial: false, position: "bottomleft" }).addTo(mapa);
 
-  leyenda = L.control({ position: "bottomright" });
+  leyenda = L.control({ position: "bottomleft" });
   leyenda.onAdd = () => L.DomUtil.create("div", "leyenda-mapa");
   leyenda.addTo(mapa);
   actualizarLeyenda();
@@ -220,6 +230,57 @@ export function obtenerMapa() {
 // Reporte ciudadano: lleva al mapa y deja listo el clic para ubicar el problema
 export function empezarReporte() {
   alternarRegistro(true);
+}
+
+// ---------------------------------------------------------------- capas del mapa de inicio
+export function ponerBase(nombre) {
+  if (!bases[nombre] || nombre === baseActual) return;
+  bases[baseActual].remove();
+  bases[nombre].addTo(mapa).bringToBack();
+  baseActual = nombre;
+  if (nombre === "satelite") capaNombres.addTo(mapa);
+  else capaNombres.remove();
+}
+
+// Nubes reales: imagen del satélite NOAA-20 del día anterior, servida por NASA GIBS (sin clave).
+export function alternarNubes(mostrar) {
+  if (!capaNubes) {
+    const ayer = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+    capaNubes = L.tileLayer(
+      `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${ayer}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
+      { maxNativeZoom: 9, maxZoom: 19, opacity: 0.62, className: "tiles-nubes", attribution: `Nubes del ${ayer}: NASA GIBS, satélite NOAA-20` },
+    );
+    capaNubes.fecha = ayer;
+  }
+  if (mostrar) capaNubes.addTo(mapa);
+  else capaNubes.remove();
+  return capaNubes.fecha;
+}
+
+export function alternarRiesgos(mostrar) {
+  riesgosVisibles = mostrar;
+  for (const capa of [capaSectores, capaCauce, capaIncidentes]) {
+    if (!capa) continue;
+    if (mostrar) capa.addTo(mapa);
+    else capa.remove();
+  }
+  if (mostrar) capaCauce?.bringToFront();
+  leyenda.getContainer().hidden = !mostrar;
+}
+
+export function centrarEscenario() {
+  if (capaSectores) mapa.fitBounds(capaSectores.getBounds(), { padding: [20, 20] });
+}
+
+export function enfocarSector(id) {
+  if (!capaSectores) return;
+  capaSectores.eachLayer((capa) => {
+    if (capa.feature.properties.id !== id) return;
+    estado.sectorSeleccionado = id;
+    emitir("sector", id);
+    mapa.fitBounds(capa.getBounds(), { padding: [120, 120], maxZoom: 16 });
+    capa.openPopup();
+  });
 }
 
 export function refrescarTamano() {

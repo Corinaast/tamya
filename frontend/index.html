@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/novedades.css">
+  <link rel="stylesheet" href="css/inicio.css">
   <script>
     // Aplica el tema guardado antes de dibujar la página (evita un destello del otro tema)
     try {
@@ -51,6 +52,11 @@
     <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
     <symbol id="i-microfono" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></symbol>
     <symbol id="i-libro" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-ubicar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M7 22v-6l-2-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2l-2 5v6M10 22v-6M14 22v-6"/></symbol>
     <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   </svg>
 
@@ -88,7 +94,7 @@
   <div class="contenedor-app">
     <nav class="menu-lateral" id="menu-lateral" aria-label="Secciones">
       <p class="menu-titulo">Monitoreo</p>
-      <button class="nav-item activa" data-vista="vista-panel" title="Panel de control"><svg class="icono"><use href="#i-panel"/></svg><span class="nav-texto">Panel de control</span></button>
+      <button class="nav-item activa" data-vista="vista-panel" title="Inicio"><svg class="icono"><use href="#i-inicio"/></svg><span class="nav-texto">Inicio</span></button>
       <button class="nav-item" data-vista="vista-ciudades" title="Ciudades del Ecuador"><svg class="icono"><use href="#i-pin"/></svg><span class="nav-texto">Ciudades del Ecuador</span></button>
       <button class="nav-item" data-vista="vista-clima" title="Clima y pronóstico"><svg class="icono"><use href="#i-lluvia"/></svg><span class="nav-texto">Clima y pronóstico</span></button>
       <button class="nav-item" data-vista="vista-whatsapp" title="Alertas por WhatsApp"><svg class="icono"><use href="#i-whatsapp"/></svg><span class="nav-texto">Alertas por WhatsApp</span><span class="contador" id="contador-alertas" hidden></span></button>
@@ -98,7 +104,11 @@
       <p class="menu-titulo">Proyecto</p>
       <button class="nav-item" data-vista="vista-capacitaciones" title="Capacitaciones"><svg class="icono"><use href="#i-libro"/></svg><span class="nav-texto">Capacitaciones</span></button>
       <button class="nav-item" data-vista="vista-acerca" title="Acerca de"><svg class="icono"><use href="#i-info"/></svg><span class="nav-texto">Acerca de</span></button>
-      <p class="menu-pie">TAMYA v1.0 · Prototipo</p>
+      <div class="menu-pie menu-lema" aria-hidden="true">
+        <svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMax slice"><path class="monte-3" d="M0 78 L48 40 L84 66 L128 22 L176 62 L206 44 L240 70 V120 H0z"/><path class="monte-2" d="M0 92 L40 66 L92 90 L140 58 L196 88 L240 72 V120 H0z"/><path class="monte-1" d="M0 106 L60 84 L120 104 L180 86 L240 102 V120 H0z"/></svg>
+        <p>Juntos por un<br>Ecuador más seguro</p>
+        <span>TAMYA v1.1 · Prototipo</span>
+      </div>
     </nav>
     <div class="fondo-menu" id="fondo-menu"></div>
 
@@ -200,6 +210,7 @@
             </div>
             <button class="boton-mini" id="boton-registrar-incidente" title="Haga clic en el mapa para ubicar el incidente">+ Registrar incidente</button>
           </div>
+          <div class="mapa-escena" id="mapa-escena">
           <div id="mapa" role="region" aria-label="Mapa interactivo"></div>
           <div id="vista-3d" class="vista-3d" role="img" aria-label="Vista 3D de los sectores, el cauce y el agua acumulada" hidden>
             <div class="etiquetas-3d" aria-hidden="true"></div>
@@ -209,6 +220,36 @@
               <button class="boton-mini" id="boton-caminar-3d" title="Recorrer a pie la calle del sector elegido">Caminar la calle 360°</button>
             </div>
             <p class="nota-3d">Arrastre para girar · rueda para acercar · pulse ▶ para ver llover · agua exagerada; edificios, calles, autos y socavones ilustrativos</p>
+          </div>
+          <!-- Controles flotantes del mapa de inicio (solo en 2D) -->
+          <div class="flotante-mapa capas-mapa" role="group" aria-label="Capas del mapa">
+            <button class="chip-vidrio activo" data-base="satelite">Satélite</button>
+            <button class="chip-vidrio" data-base="calles">Calles</button>
+            <button class="chip-vidrio" data-base="relieve">Relieve</button>
+            <button class="chip-vidrio" id="chip-nubes" aria-pressed="false" title="Imagen satelital de nubes del día anterior (NASA GIBS)">Nubes</button>
+            <button class="chip-vidrio activo" id="chip-riesgos" aria-pressed="true">Riesgos</button>
+          </div>
+          <div class="flotante-mapa buscador-mapa" role="search">
+            <svg class="icono"><use href="#i-buscar"/></svg>
+            <input type="search" id="buscar-mapa" placeholder="Buscar un sector o una ciudad del Ecuador…" autocomplete="off" aria-label="Buscar en el mapa" aria-controls="resultados-mapa">
+            <ul id="resultados-mapa" class="resultados-mapa" hidden></ul>
+          </div>
+          <div class="flotante-mapa botones-mapa">
+            <button id="boton-centrar-mapa" aria-label="Volver a los sectores del escenario" title="Volver a los sectores"><svg class="icono"><use href="#i-ubicar"/></svg></button>
+            <button id="boton-streetview" class="persona" aria-label="Ver esta zona en Street View (se abre Google Maps)" title="Ver la calle real en 360° (Street View)"><svg class="icono"><use href="#i-persona"/></svg></button>
+          </div>
+          <div class="flotante-mapa lluvia-rapida" role="group" aria-label="Simular lluvia">
+            <span>Simular lluvia</span>
+            <button data-lluvia="moderada">Moderada</button>
+            <button data-lluvia="intensa">Intensa</button>
+            <button data-lluvia="extrema">Extrema</button>
+          </div>
+          <article class="flotante-mapa tarjeta-alerta" id="tarjeta-alerta" aria-live="polite" hidden>
+            <header><svg class="icono"><use href="#i-alerta"/></svg><strong id="tarjeta-alerta-titulo"></strong><span class="etiqueta-dato simulado">Simulación</span>
+              <button id="tarjeta-alerta-cerrar" aria-label="Cerrar el aviso"><svg class="icono"><use href="#i-cerrar"/></svg></button></header>
+            <p id="tarjeta-alerta-texto"></p>
+            <button class="enlace" id="tarjeta-alerta-ver">Ver detalles →</button>
+          </article>
           </div>
           <div class="linea-tiempo">
             <button class="boton-icono" id="boton-reproducir" aria-label="Reproducir la evolución">▶</button>

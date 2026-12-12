@@ -1,0 +1,140 @@
+/* Inicio con el mapa como protagonista · Responsable: Frontend y UX
+   Mapa satelital grande, controles flotantes de vidrio, menú lateral claro y
+   el resto del panel (indicadores, simulador y gráficos) debajo del mapa. */
+
+:root {
+  --vidrio: rgba(255, 255, 255, 0.86);
+  --vidrio-borde: rgba(255, 255, 255, 0.7);
+  --vidrio-texto: #0b1728;
+  --vidrio-sombra: 0 8px 28px rgba(6, 17, 31, 0.28);
+}
+[data-tema="oscuro"] {
+  --vidrio: rgba(13, 26, 45, 0.82);
+  --vidrio-borde: rgba(255, 255, 255, 0.14);
+  --vidrio-texto: #eaf2fb;
+}
+
+/* ---------- Orden de la vista de inicio: primero el mapa ---------- */
+#vista-panel .grid-principal { order: -1; grid-template-columns: minmax(0, 1fr); height: auto; }
+#vista-panel .panel-mapa { height: calc(100vh - var(--alto-barra) - 2 * var(--e-4)); min-height: 560px; padding: 10px; }
+#vista-panel .columna-derecha { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); height: 330px; }
+#vista-panel .panel-alertas, #vista-panel .panel-transito { flex: none; min-height: 0; }
+.mapa-cabecera { padding: 2px 6px 8px; }
+.mapa-escena { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; }
+.mapa-escena #mapa, .mapa-escena .vista-3d { border: none; border-radius: 0; }
+#mapa { background: #0d1b14; }
+.tiles-nubes { mix-blend-mode: screen; }
+
+/* ---------- Controles flotantes ---------- */
+.flotante-mapa { position: absolute; z-index: 1001; }
+#mapa[hidden] ~ .capas-mapa, #mapa[hidden] ~ .buscador-mapa, #mapa[hidden] ~ .botones-mapa { display: none; }
+.vidrio, .chip-vidrio, .buscador-mapa, .botones-mapa button, .lluvia-rapida, .tarjeta-alerta {
+  background: var(--vidrio); color: var(--vidrio-texto); border: 1px solid var(--vidrio-borde);
+  backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: var(--vidrio-sombra);
+}
+
+.capas-mapa { top: 14px; left: 14px; display: flex; flex-direction: column; gap: 8px; }
+.chip-vidrio { display: flex; align-items: center; gap: 8px; min-width: 112px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; text-align: left; transition: background var(--rapido), color var(--rapido), transform var(--rapido); }
+.chip-vidrio::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; opacity: 0.55; flex: none; }
+.chip-vidrio:hover { transform: translateX(2px); }
+.chip-vidrio.activo { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.chip-vidrio.activo::before { background: #fff; border-color: #fff; opacity: 1; }
+#chip-nubes { margin-top: 8px; }
+
+.buscador-mapa { top: 14px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 330px)); display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 46px; border-radius: 999px; }
+.buscador-mapa .icono { width: 18px; height: 18px; flex: none; opacity: 0.7; }
+.buscador-mapa input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; color: inherit; font-size: 14px; }
+.buscador-mapa input::placeholder { color: currentColor; opacity: 0.6; }
+.buscador-mapa:focus-within { outline: 2px solid #1a73e8; outline-offset: 1px; }
+.resultados-mapa { position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; border-radius: 18px; background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); box-shadow: var(--sombra-flotante); max-height: 320px; overflow: auto; }
+.resultados-mapa[hidden] { display: none; }
+.resultados-mapa button { width: 100%; display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border: none; border-radius: 12px; background: none; text-align: left; color: inherit; }
+.resultados-mapa button:hover, .resultados-mapa button:focus-visible { background: var(--superficie-2); }
+.resultados-mapa span { font-size: 12px; color: var(--texto-3); }
+.resultados-mapa .vacio { padding: 10px 12px; color: var(--texto-3); font-size: 13px; }
+
+.botones-mapa { top: 106px; right: 10px; display: flex; flex-direction: column; gap: 10px; }
+.botones-mapa button { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; }
+.botones-mapa .icono { width: 22px; height: 22px; }
+.botones-mapa .persona { color: #b06a00; background: #ffd24d; border-color: #ffd24d; }
+.botones-mapa button:hover { filter: brightness(1.06); }
+
+.lluvia-rapida { left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.lluvia-rapida span { font-weight: 600; margin-right: 6px; }
+.lluvia-rapida button { border: none; background: none; color: inherit; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.lluvia-rapida button:hover { background: rgba(26, 115, 232, 0.14); }
+.lluvia-rapida button.activo { background: #1a73e8; color: #fff; }
+
+.tarjeta-alerta { right: 14px; bottom: 16px; width: min(360px, calc(100% - 28px)); padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tarjeta-alerta[hidden] { display: none; }
+.tarjeta-alerta header { display: flex; align-items: center; gap: 8px; }
+.tarjeta-alerta header > .icono { width: 22px; height: 22px; color: var(--nivel-alto); flex: none; }
+.tarjeta-alerta[data-tipo="critica"] header > .icono { color: var(--nivel-critico); }
+.tarjeta-alerta header strong { font-size: 15px; }
+.tarjeta-alerta header .etiqueta-dato { margin-left: auto; }
+.tarjeta-alerta header button { border: none; background: none; color: inherit; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; opacity: 0.7; }
+.tarjeta-alerta header button .icono { width: 16px; height: 16px; }
+.tarjeta-alerta p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.tarjeta-alerta .enlace { align-self: flex-start; border: none; background: none; padding: 0; color: #1a73e8; font-weight: 600; font-size: 13.5px; }
+[data-tema="oscuro"] .tarjeta-alerta .enlace { color: #8ab4f8; }
+
+/* Controles de Leaflet con el mismo vidrio */
+#mapa .leaflet-bar a { background: var(--vidrio) !important; color: var(--vidrio-texto) !important; width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px; backdrop-filter: blur(14px); }
+#mapa .leaflet-bar { border-radius: 14px !important; box-shadow: var(--vidrio-sombra) !important; }
+#mapa .leyenda-mapa, #mapa .cartel-ruta { background: var(--vidrio) !important; color: var(--vidrio-texto) !important; border-color: var(--vidrio-borde) !important; backdrop-filter: blur(14px); border-radius: 18px !important; box-shadow: var(--vidrio-sombra); }
+#mapa .leaflet-bottom.leaflet-left { margin-bottom: 4px; }
+#mapa .etiqueta-sector { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
+
+/* ---------- Barra superior ---------- */
+.barra-escenario select { border-radius: 999px; padding: 9px 14px; }
+.estado-api { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 12.5px; background: var(--superficie-2); }
+.estado-api::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.estado-api.ok { background: #188038; color: #fff; }
+.estado-api.error { background: #b42323; color: #fff; }
+.chip-clima, .sello-demo { border-radius: 999px; }
+
+/* ---------- Menú lateral claro (en el tema oscuro se mantiene el azul marino) ---------- */
+html:not([data-tema="oscuro"]) .menu-lateral { background: linear-gradient(180deg, #f6f9fd 0%, #e6eef8 55%, #cfdff0 100%); color: #33465c; }
+html:not([data-tema="oscuro"]) .menu-titulo { color: #6b7f96; }
+html:not([data-tema="oscuro"]) .nav-item:hover { background: rgba(26, 115, 232, 0.09); color: #0b1728; }
+html:not([data-tema="oscuro"]) .nav-item.activa { background: #1a73e8; color: #fff; box-shadow: 0 6px 16px rgba(26, 115, 232, 0.35); }
+html:not([data-tema="oscuro"]) .nav-item.activa::before { display: none; }
+html:not([data-tema="oscuro"]) .nav-item:focus-visible { outline-color: #1a73e8; }
+.nav-item { border-radius: 14px; }
+.menu-lateral { padding-bottom: 0; }
+.menu-lema { position: relative; margin: auto calc(-1 * var(--e-2)) 0; padding: 70px var(--e-3) var(--e-3); white-space: normal; overflow: hidden; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.menu-lema svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.menu-lema .monte-3 { fill: #a9c3de; }
+.menu-lema .monte-2 { fill: #5f86ad; }
+.menu-lema .monte-1 { fill: #1f4468; }
+[data-tema="oscuro"] .menu-lema .monte-3 { fill: #1b3657; }
+[data-tema="oscuro"] .menu-lema .monte-2 { fill: #15304f; }
+[data-tema="oscuro"] .menu-lema .monte-1 { fill: #0f2742; }
+.menu-lema p { position: relative; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; color: #fff; text-shadow: 0 1px 4px rgba(6, 17, 31, 0.7); }
+.menu-lema span { position: relative; font-size: 11px; color: rgba(255, 255, 255, 0.8); }
+.menu-colapsado .menu-lema { display: none; }
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 1180px) {
+  #vista-panel .columna-derecha { grid-template-columns: minmax(0, 1fr); height: auto; }
+  #vista-panel .columna-derecha > * { height: 320px; }
+}
+@media (max-width: 860px) {
+  #vista-panel .panel-mapa { height: calc(100vh - var(--alto-barra) - 24px); min-height: 520px; }
+  .buscador-mapa { left: 14px; right: 64px; top: 14px; width: auto; transform: none; }
+  .capas-mapa { top: 70px; flex-direction: row; flex-wrap: wrap; right: 64px; }
+  .chip-vidrio { min-width: 0; padding: 7px 12px; font-size: 12.5px; }
+  #chip-nubes { margin-top: 0; }
+  .lluvia-rapida { bottom: 12px; font-size: 12px; }
+  .lluvia-rapida span { display: none; }
+  .tarjeta-alerta { bottom: 64px; }
+  .menu-colapsado .menu-lema { display: flex; }
+}
+
+/* Ajustes finos: texto del menú legible y espacio para los botones flotantes de la esquina */
+html:not([data-tema="oscuro"]) .nav-item { color: #33465c; }
+html:not([data-tema="oscuro"]) .nav-item .icono { opacity: 0.85; }
+.tarjeta-alerta { right: 78px; }
+#vista-panel .linea-tiempo { padding-right: 74px; }
+@media (max-width: 860px) { .tarjeta-alerta { right: 14px; bottom: 64px; } #vista-panel .linea-tiempo { padding-right: 0; } }
