@@ -78,10 +78,22 @@ CREATE TABLE IF NOT EXISTS suscripciones (
     UNIQUE (telefono, ciudad_id)
 );
 
+CREATE TABLE IF NOT EXISTS envios_whatsapp (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    suscripcion_id    INTEGER,
+    nombre            TEXT    NOT NULL,
+    telefono_mascara  TEXT    NOT NULL,
+    ciudad_id         TEXT    NOT NULL,
+    sectores          INTEGER NOT NULL DEFAULT 0,
+    mensaje           TEXT    NOT NULL,
+    enviado_en        TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_resultados_simulacion ON resultados_sector(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_alertas_simulacion   ON alertas(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_incidentes_escenario ON incidentes(escenario_id);
 CREATE INDEX IF NOT EXISTS idx_suscripciones_ciudad ON suscripciones(ciudad_id);
+CREATE INDEX IF NOT EXISTS idx_envios_ciudad ON envios_whatsapp(ciudad_id);
 """
 
 

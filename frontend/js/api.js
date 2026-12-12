@@ -74,4 +74,11 @@ export const api = {
   crearSuscripcion: (datos) => solicitar("/api/suscripciones", enviar("POST", datos)),
   eliminarSuscripcion: (id) => solicitar(`/api/suscripciones/${id}`, { method: "DELETE" }),
   enlacesWhatsApp: (datos) => solicitar("/api/suscripciones/enlaces", enviar("POST", datos)),
+  enviosWhatsApp: () => solicitar("/api/suscripciones/envios"),
+  registrarEnvioWhatsApp: (datos) => solicitar("/api/suscripciones/envios", enviar("POST", datos)),
+  estadoBotWhatsApp: () => solicitar("/api/whatsapp/estado"),
+  avisarConTamya: (datos) => solicitar("/api/whatsapp/avisar", enviar("POST", datos)),
+
+  // Asistente de voz: solo clima en Ecuador
+  consultarVoz: (datos) => solicitar("/api/voz/consultar", enviar("POST", datos)),
 };

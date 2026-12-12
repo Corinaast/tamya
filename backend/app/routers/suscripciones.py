@@ -12,7 +12,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException
 
 from ..repos import suscripciones as repo
-from ..schemas.suscripcion import SolicitudEnlaces, Suscripcion, SuscripcionCrear, enmascarar
+from ..schemas.suscripcion import Envio, EnvioCrear, SolicitudEnlaces, Suscripcion, SuscripcionCrear, enmascarar
 from ..services import ciudades
 
 router = APIRouter(prefix="/api/suscripciones", tags=["Suscripciones WhatsApp"])
@@ -58,6 +58,20 @@ def enlaces(solicitud: SolicitudEnlaces):
         }
         for p in repo.de_ciudad(solicitud.ciudad_id)
     ]
+
+
+@router.get("/envios", response_model=list[Envio], summary="Avisos que ya salieron hacia WhatsApp")
+def envios(limite: int = 30):
+    return repo.listar_envios(max(1, min(limite, 100)))
+
+
+@router.post("/envios", response_model=Envio, status_code=201,
+             summary="Registra que el aviso se abrió en WhatsApp para una persona")
+def registrar_envio(datos: EnvioCrear):
+    persona = repo.obtener(datos.suscripcion_id)
+    if persona is None:
+        raise HTTPException(404, "Suscripción no encontrada")
+    return repo.registrar_envio(persona, datos.mensaje, datos.sectores)
 
 
 @router.delete("/{suscripcion_id}", status_code=204, summary="Da de baja una suscripción")

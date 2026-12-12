@@ -2,6 +2,7 @@
 import { api } from "./api.js";
 import { TIPOS_INCIDENTE } from "./config.js";
 import { emitir, escuchar, estado } from "./estado.js";
+import { empezarReporte } from "./mapa.js";
 import { $, aviso, confirmar, escaparHTML } from "./ui.js";
 
 let ubicacion = null;
@@ -85,6 +86,14 @@ export function iniciarIncidentes() {
     } catch (error) {
       aviso(error.message, "error");
     }
+  });
+
+  $("#boton-reportar").addEventListener("click", () => {
+    emitir("vista", "vista-panel");
+    document.querySelector('[data-vista-mapa="2d"]').click();
+    empezarReporte();
+    aviso("Toque en el mapa el lugar exacto del problema.");
+    $("#mapa").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   escuchar("incidente:ubicar", abrirFormulario);

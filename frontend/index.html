@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/novedades.css">
   <script>
     // Aplica el tema guardado antes de dibujar la página (evita un destello del otro tema)
     try {
@@ -46,6 +47,10 @@
     <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-microfono" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></symbol>
+    <symbol id="i-libro" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
     <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   </svg>
 
@@ -71,6 +76,9 @@
       </button>
       <span class="sello-demo" title="Los escenarios son demostrativos; el clima viene de Open-Meteo">Prototipo académico</span>
       <span id="estado-api" class="estado-api" title="Estado de la conexión con la API">● API</span>
+      <button class="boton-tema boton-alarma" id="boton-alarma" aria-pressed="true" aria-label="Alarma sonora activada. Pulse para silenciar">
+        <svg class="icono"><use href="#i-campana"/></svg>
+      </button>
       <button class="boton-tema" id="boton-tema" aria-label="Tema claro. Pulse para cambiar a oscuro" title="Tema: claro, oscuro o automático">
         <svg class="icono"><use href="#i-sol"/></svg>
       </button>
@@ -88,6 +96,7 @@
       <button class="nav-item" data-vista="vista-historial" title="Historial y comparación"><svg class="icono"><use href="#i-reloj"/></svg><span class="nav-texto">Historial y comparación</span></button>
       <button class="nav-item" data-vista="vista-incidentes" title="Incidentes y socavones"><svg class="icono"><use href="#i-alerta"/></svg><span class="nav-texto">Incidentes y socavones</span></button>
       <p class="menu-titulo">Proyecto</p>
+      <button class="nav-item" data-vista="vista-capacitaciones" title="Capacitaciones"><svg class="icono"><use href="#i-libro"/></svg><span class="nav-texto">Capacitaciones</span></button>
       <button class="nav-item" data-vista="vista-acerca" title="Acerca de"><svg class="icono"><use href="#i-info"/></svg><span class="nav-texto">Acerca de</span></button>
       <p class="menu-pie">TAMYA v1.0 · Prototipo</p>
     </nav>
@@ -197,8 +206,9 @@
             <p class="lluvia-3d" id="lluvia-3d" aria-live="off" hidden></p>
             <div class="controles-3d">
               <button class="boton-mini activo" id="boton-girar-3d" aria-pressed="true">Girar</button>
+              <button class="boton-mini" id="boton-caminar-3d" title="Recorrer a pie la calle del sector elegido">Caminar la calle 360°</button>
             </div>
-            <p class="nota-3d">Arrastre para girar · rueda para acercar · pulse ▶ para ver llover · altura del agua exagerada y edificios ilustrativos</p>
+            <p class="nota-3d">Arrastre para girar · rueda para acercar · pulse ▶ para ver llover · agua exagerada; edificios, calles, autos y socavones ilustrativos</p>
           </div>
           <div class="linea-tiempo">
             <button class="boton-icono" id="boton-reproducir" aria-label="Reproducir la evolución">▶</button>
@@ -218,6 +228,13 @@
               </div>
             </div>
             <ul id="lista-alertas" class="lista-alertas"></ul>
+          </section>
+          <section class="panel panel-transito" aria-labelledby="titulo-transito">
+            <div class="panel-cabecera">
+              <h2 class="panel-titulo" id="titulo-transito">Tránsito por la lluvia <span class="etiqueta-dato simulado" title="Se deduce del agua acumulada en la simulación; no son datos de tránsito reales">Estimado</span></h2>
+              <span class="ayuda" id="resumen-transito"></span>
+            </div>
+            <ul id="lista-transito" class="lista-transito" aria-live="polite"></ul>
           </section>
         </aside>
       </div>
@@ -351,6 +368,14 @@
         </div>
       </div>
       <div class="grid-whatsapp">
+        <section class="panel ancho-completo panel-bot" id="panel-bot" data-estado="apagado">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Tamya en WhatsApp <span class="etiqueta-bot" id="etiqueta-bot">Apagado</span></h2>
+          </div>
+          <div class="bot-cuerpo" id="bot-cuerpo" aria-live="polite">
+            <p class="subtitulo">Comprobando el chatbot…</p>
+          </div>
+        </section>
         <section class="panel">
           <h2 class="panel-titulo">Registrar un celular</h2>
           <form id="form-suscripcion" autocomplete="off">
@@ -378,15 +403,26 @@
         <section class="panel">
           <div class="panel-cabecera">
             <h2 class="panel-titulo">Enviar el aviso de la simulación actual <span class="etiqueta-dato simulado">Simulación</span></h2>
-            <button class="boton-mini" id="boton-preparar-envios">Preparar mensajes</button>
+            <div class="grupo-acciones">
+              <button class="boton-mini" id="boton-preparar-envios">Preparar mensajes</button>
+              <button class="boton-mini whatsapp" id="boton-enviar-bot" disabled title="Encienda y vincule el chatbot Tamya para enviar de forma automática">Enviar con Tamya</button>
+            </div>
           </div>
-          <p class="subtitulo">TAMYA junta en un mensaje todos los sectores en alerta de la ciudad del escenario y lo prepara para cada persona registrada en esa ciudad. Usted abre cada enlace y pulsa Enviar en WhatsApp. El envío automático necesita la API de WhatsApp Business y queda para la siguiente fase.</p>
+          <p class="subtitulo">Tamya junta en un mensaje todos los sectores en alerta de la ciudad del escenario. Con el chatbot conectado, «Enviar con Tamya» lo escribe por WhatsApp a cada persona registrada en esa ciudad. Si el chatbot está apagado, «Preparar mensajes» arma un enlace por persona para enviarlo a mano. En los dos casos queda constancia en la conversación de abajo.</p>
           <p class="ciudad-envio" id="ciudad-envio"></p>
           <details class="vista-previa" id="vista-previa-aviso" hidden>
             <summary>Ver el mensaje que recibirán</summary>
             <textarea class="mensaje-whatsapp" rows="9" readonly aria-label="Mensaje de WhatsApp"></textarea>
           </details>
           <ul id="lista-envios" class="lista-envios"><li class="vacio">Pulse «Preparar mensajes» después de simular.</li></ul>
+        </section>
+        <section class="panel ancho-completo">
+          <div class="panel-cabecera">
+            <h2 class="panel-titulo">Conversación de Tamya <span class="etiqueta-dato simulado">Avisos enviados</span></h2>
+            <span class="resumen-envios" id="resumen-envios"></span>
+          </div>
+          <p class="subtitulo">Cada aviso que sale hacia WhatsApp queda aquí con la persona, la hora y el mensaje completo.</p>
+          <div class="chat-whatsapp" id="chat-envios" aria-live="polite"></div>
         </section>
         <section class="panel ancho-completo">
           <h2 class="panel-titulo">Personas registradas</h2>
@@ -438,15 +474,35 @@
       <section class="panel">
         <div class="panel-cabecera">
           <h2 class="panel-titulo">Incidentes y socavones registrados</h2>
-          <span class="ayuda">Para registrar uno nuevo use «+ Registrar incidente» en el mapa del panel de control.</span>
+          <button class="boton primario" id="boton-reportar">Reportar un problema</button>
         </div>
-        <p class="subtitulo">Cada incidente aumenta la vulnerabilidad del sector donde ocurre y se refleja en el índice de riesgo.</p>
+        <p class="subtitulo">Reportes ciudadanos: pulse «Reportar un problema» y toque en el mapa el lugar del socavón, hundimiento o calle anegada. Cada reporte aumenta la vulnerabilidad del sector donde ocurre y se refleja en el índice de riesgo.</p>
         <div class="tabla-contenedor alto">
           <table class="tabla" id="tabla-incidentes">
             <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Severidad</th><th>Sector</th><th>Descripción</th><th>Reportado por</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
+      </section>
+    </section>
+
+    <!-- ============ Vista: capacitaciones ============ -->
+    <section id="vista-capacitaciones" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Capacitaciones</h2>
+          <p>Seis lecciones cortas sobre qué hacer antes, durante y después de una lluvia fuerte. Cada una se puede escuchar en voz alta.</p>
+        </div>
+        <div class="avance-capacitaciones">
+          <span id="avance-capacitaciones">0 de 6 lecciones completadas</span>
+          <div class="barra-avance"><i id="barra-capacitaciones"></i></div>
+        </div>
+      </div>
+      <div class="grid-capacitaciones" id="lista-capacitaciones"></div>
+      <section class="panel">
+        <h2 class="panel-titulo">Compruebe lo aprendido</h2>
+        <p class="subtitulo">Cinco preguntas. Material demostrativo con recomendaciones generales de protección civil; ante una emergencia real llame al ECU 911.</p>
+        <form id="prueba-capacitaciones" class="prueba"></form>
       </section>
     </section>
 
@@ -533,26 +589,88 @@
   </dialog>
 
   <!-- Asistente flotante -->
-  <section class="chat-flotante" id="chat-flotante" aria-label="Asistente explicativo" hidden>
+  <section class="chat-flotante" id="chat-flotante" aria-label="Tamya, asistente explicativo" hidden>
     <div class="chat-cabecera">
       <span class="avatar"><img src="assets/logo.svg" alt=""></span>
-      <div><strong>Asistente TAMYA</strong><span id="modo-asistente">modo local</span></div>
-      <button class="boton-cerrar" id="boton-cerrar-chat" aria-label="Cerrar el asistente"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+      <div><strong>Tamya</strong><span id="modo-asistente">modo local</span></div>
+      <button class="boton-cerrar" id="boton-cerrar-chat" aria-label="Cerrar la conversación con Tamya"><svg class="icono"><use href="#i-cerrar"/></svg></button>
     </div>
     <div id="chat" class="chat" aria-live="polite"></div>
     <div id="sugerencias" class="sugerencias"></div>
     <form id="form-asistente" class="form-asistente">
-      <input type="text" id="pregunta" class="campo" maxlength="500" placeholder="Pregunte por qué hay alerta, qué hacer..." autocomplete="off" aria-label="Pregunta para el asistente">
+      <input type="text" id="pregunta" class="campo" maxlength="500" placeholder="Pregúntele a Tamya por qué hay alerta, qué hacer..." autocomplete="off" aria-label="Pregunta para Tamya">
       <button class="boton primario" type="submit" aria-label="Enviar pregunta"><svg class="icono"><use href="#i-enviar"/></svg></button>
     </form>
   </section>
 
+  <!-- Notificación con alarma sonora -->
+  <div class="notificacion-alarma" id="notificacion-alarma" role="alert" hidden>
+    <span class="alarma-icono"><svg class="icono"><use href="#i-alerta"/></svg></span>
+    <div class="alarma-cuerpo">
+      <strong id="alarma-titulo">Alerta crítica</strong>
+      <span id="alarma-texto"></span>
+      <span class="alarma-nota">Simulación · emergencias reales: ECU 911</span>
+    </div>
+    <div class="alarma-acciones">
+      <button class="boton-mini" id="alarma-ver">Ver alertas</button>
+      <button class="boton-cerrar" id="alarma-cerrar" aria-label="Cerrar la notificación"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Llamada de voz con Tamya (solo clima en Ecuador) -->
+  <section class="llamada" id="llamada" role="dialog" aria-modal="true" aria-label="Llamada de voz con Tamya" data-estado="espera" hidden>
+    <div class="llamada-tarjeta">
+      <p class="llamada-cabecera"><strong>Tamya</strong> · asistente de voz del clima en Ecuador <span id="llamada-tiempo">00:00</span></p>
+      <div class="llamada-esfera" aria-hidden="true"><i></i><i></i><i></i><svg class="icono"><use href="#i-microfono"/></svg></div>
+      <p class="llamada-estado" id="llamada-estado" aria-live="polite">Conectando…</p>
+      <div class="llamada-guion" id="llamada-guion" aria-live="polite"></div>
+      <form class="llamada-form" id="llamada-form">
+        <input class="campo" id="llamada-texto" maxlength="300" autocomplete="off" placeholder="O escriba aquí: ¿va a llover en Quito?" aria-label="Escribir la pregunta para Tamya">
+        <button class="boton primario" type="submit">Preguntar</button>
+      </form>
+      <div class="llamada-botones">
+        <button class="llamada-boton" id="llamada-microfono" aria-pressed="true"><svg class="icono"><use href="#i-microfono"/></svg><span>Silenciar</span></button>
+        <button class="llamada-boton colgar" id="llamada-colgar"><svg class="icono"><use href="#i-telefono"/></svg><span>Colgar</span></button>
+      </div>
+      <p class="llamada-nota" id="llamada-modo">Respuestas con datos de Open-Meteo</p>
+    </div>
+  </section>
+
+  <!-- Recorrido a pie por la calle inundada (360°) -->
+  <section class="calle-360" id="calle-360" role="dialog" aria-modal="true" aria-label="Recorrido a pie por la calle inundada" hidden>
+    <div class="calle-lienzo" id="calle-lienzo">
+      <div class="calle-datos">
+        <strong id="calle-titulo"></strong>
+        <span class="calle-nivel" id="calle-nivel"></span>
+        <span class="calle-agua">Agua en la calle: <b id="calle-agua">0 cm</b></span>
+        <span id="calle-cuerpo"></span>
+        <span class="calle-incidente" id="calle-incidente" hidden></span>
+      </div>
+      <button class="boton-cerrar calle-cerrar" id="calle-cerrar" aria-label="Cerrar el recorrido"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+      <div class="calle-flechas" aria-label="Caminar">
+        <button data-caminar="w" aria-label="Avanzar">▲</button>
+        <button data-caminar="arrowleft" aria-label="Girar a la izquierda">◀</button>
+        <button data-caminar="s" aria-label="Retroceder">▼</button>
+        <button data-caminar="arrowright" aria-label="Girar a la derecha">▶</button>
+      </div>
+      <div class="calle-pie">
+        <label>Momento <input type="range" id="calle-tiempo" min="0" max="0" value="0" aria-label="Momento de la simulación"></label>
+        <span id="calle-momento"></span>
+        <a class="boton-mini" id="calle-real" target="_blank" rel="noopener">Ver la calle real en Street View ↗</a>
+      </div>
+      <p class="calle-nota">Arrastre para mirar en 360° · W A S D o las flechas para caminar · calle ilustrativa generada por computadora, no es una foto del lugar</p>
+    </div>
+  </section>
+
   <div class="botones-flotantes">
+    <button class="boton-flotante voz" id="boton-flotante-voz" aria-label="Llamar a Tamya: asistente de voz del clima">
+      <svg class="icono"><use href="#i-telefono"/></svg><span class="etiqueta-flotante">Llamar a Tamya (voz)</span>
+    </button>
     <button class="boton-flotante whatsapp" id="boton-flotante-whatsapp" aria-label="Recibir alertas por WhatsApp">
       <svg class="icono"><use href="#i-whatsapp"/></svg><span class="etiqueta-flotante">Alertas por WhatsApp</span>
     </button>
-    <button class="boton-flotante asistente" id="boton-flotante-chat" aria-label="Abrir el asistente" aria-expanded="false" aria-controls="chat-flotante">
-      <svg class="icono"><use href="#i-chat"/></svg><span class="etiqueta-flotante">Pregúntele al asistente</span>
+    <button class="boton-flotante asistente" id="boton-flotante-chat" aria-label="Abrir la conversación con Tamya" aria-expanded="false" aria-controls="chat-flotante">
+      <svg class="icono"><use href="#i-chat"/></svg><span class="etiqueta-flotante">Pregúntele a Tamya</span>
       <span class="punto-aviso" id="punto-chat" hidden></span>
     </button>
   </div>
