@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/novedades.css">
   <link rel="stylesheet" href="css/inicio.css">
+  <link rel="stylesheet" href="css/terreno.css">
   <script>
     // Aplica el tema guardado antes de dibujar la página (evita un destello del otro tema)
     try {
@@ -57,6 +58,7 @@
     <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="i-ubicar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
     <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M7 22v-6l-2-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2l-2 5v6M10 22v-6M14 22v-6"/></symbol>
+    <symbol id="i-montana" viewBox="0 0 24 24"><path d="M2 20l7-12 4 6 2.5-3.5L22 20z"/><path d="M7.2 11.2l1.8 1.6 1.6-1.4"/></symbol>
     <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   </svg>
 
@@ -95,6 +97,7 @@
     <nav class="menu-lateral" id="menu-lateral" aria-label="Secciones">
       <p class="menu-titulo">Monitoreo</p>
       <button class="nav-item activa" data-vista="vista-panel" title="Inicio"><svg class="icono"><use href="#i-inicio"/></svg><span class="nav-texto">Inicio</span></button>
+      <button class="nav-item" data-vista="vista-terreno" title="Terreno 3D"><svg class="icono"><use href="#i-montana"/></svg><span class="nav-texto">Terreno 3D</span></button>
       <button class="nav-item" data-vista="vista-ciudades" title="Ciudades del Ecuador"><svg class="icono"><use href="#i-pin"/></svg><span class="nav-texto">Ciudades del Ecuador</span></button>
       <button class="nav-item" data-vista="vista-clima" title="Clima y pronóstico"><svg class="icono"><use href="#i-lluvia"/></svg><span class="nav-texto">Clima y pronóstico</span></button>
       <button class="nav-item" data-vista="vista-whatsapp" title="Alertas por WhatsApp"><svg class="icono"><use href="#i-whatsapp"/></svg><span class="nav-texto">Alertas por WhatsApp</span><span class="contador" id="contador-alertas" hidden></span></button>
@@ -525,6 +528,78 @@
           </table>
         </div>
       </section>
+    </section>
+
+    <!-- ============ Vista: terreno 3D ============ -->
+    <section id="vista-terreno" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Terreno 3D</h2>
+          <p>Relieve real del Ecuador con las zonas de riesgo encima. Arrastre para girar, use la rueda para acercar y toque un punto para medir su altitud y pendiente.</p>
+        </div>
+        <div class="grupo-botones" role="group" aria-label="Imagen del terreno">
+          <button class="boton-chip activo" data-textura="satelite">Satélite</button>
+          <button class="boton-chip" data-textura="relieve">Relieve</button>
+          <button class="boton-chip activo" id="terreno-riesgos" aria-pressed="true">Riesgos</button>
+        </div>
+      </div>
+      <div class="terreno-barra">
+        <form id="terreno-buscar" class="terreno-buscar" role="search">
+          <svg class="icono"><use href="#i-buscar"/></svg>
+          <input id="terreno-ciudad" list="terreno-ciudades" placeholder="Ir a una ciudad del Ecuador…" aria-label="Ciudad del Ecuador" autocomplete="off">
+          <datalist id="terreno-ciudades"></datalist>
+          <button class="boton-chip" type="submit">Ver</button>
+        </form>
+        <div class="grupo-botones" role="group" aria-label="Lugares">
+          <button class="boton-chip" data-lugar="escenario">Escenario actual</button>
+          <button class="boton-chip" data-lugar="cotopaxi">Cotopaxi</button>
+          <button class="boton-chip" data-lugar="chimborazo">Chimborazo</button>
+          <button class="boton-chip" data-lugar="quilotoa">Quilotoa</button>
+          <button class="boton-chip" data-lugar="ecuador">Todo el Ecuador</button>
+        </div>
+        <div class="grupo-botones" role="group" aria-label="Alcance de la vista">
+          <button class="boton-chip" data-alcance="barrio">Barrio</button>
+          <button class="boton-chip" data-alcance="ciudad">Ciudad</button>
+          <button class="boton-chip" data-alcance="canton">Cantón</button>
+          <button class="boton-chip" data-alcance="provincia">Provincia</button>
+          <button class="boton-chip" data-alcance="pais">País</button>
+        </div>
+      </div>
+      <div class="terreno-escena">
+        <div id="terreno-lienzo" class="terreno-lienzo" role="img" aria-label="Modelo 3D del relieve con las zonas de riesgo"></div>
+        <p id="terreno-estado" class="terreno-estado vidrio" role="status" hidden></p>
+        <div class="terreno-botones">
+          <button id="terreno-acercar" class="vidrio" aria-label="Acercar" title="Acercar">+</button>
+          <button id="terreno-alejar" class="vidrio" aria-label="Alejar" title="Alejar">−</button>
+          <button id="terreno-girar-izq" class="vidrio" aria-label="Girar a la izquierda" title="Girar a la izquierda">⟲</button>
+          <button id="terreno-girar-der" class="vidrio" aria-label="Girar a la derecha" title="Girar a la derecha">⟳</button>
+          <button id="terreno-reiniciar" class="vidrio" aria-label="Volver a la vista inicial" title="Vista inicial"><svg class="icono"><use href="#i-ubicar"/></svg></button>
+        </div>
+        <div class="terreno-brujula vidrio" aria-hidden="true"><i id="terreno-aguja"><b>N</b></i></div>
+        <div class="terreno-leyenda vidrio" id="terreno-leyenda" hidden>
+          <strong>Nivel de riesgo</strong>
+          <span><i style="background:#e84c4c"></i>■ Crítico</span>
+          <span><i style="background:#f18a59"></i>◆ Alto</span>
+          <span><i style="background:#fbb315"></i>▲ Moderado</span>
+          <span><i style="background:#16a36a"></i>● Bajo</span>
+          <span><i style="background:#3cc8eb"></i>Cauce</span>
+        </div>
+        <div class="terreno-ficha vidrio" aria-live="polite">
+          <strong id="terreno-nombre">Terreno</strong>
+          <small id="terreno-punto">Centro de la vista</small>
+          <dl>
+            <div><dt>Altitud</dt><dd id="terreno-altitud">—</dd></div>
+            <div><dt>Pendiente</dt><dd id="terreno-pendiente">—</dd></div>
+            <div><dt>Coordenadas</dt><dd id="terreno-coordenadas">—</dd></div>
+            <div><dt>Rango de altitud</dt><dd id="terreno-rango">—</dd></div>
+            <div><dt>Tamaño</dt><dd id="terreno-ancho">—</dd></div>
+          </dl>
+          <label class="terreno-exageracion">Exagerar el relieve <output id="terreno-exageracion-valor">× 1,5</output>
+            <input type="range" id="terreno-exageracion" min="1" max="6" step="0.5" value="1.5">
+          </label>
+        </div>
+      </div>
+      <p class="terreno-fuentes">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
     </section>
 
     <!-- ============ Vista: capacitaciones ============ -->
