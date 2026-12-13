@@ -13,6 +13,7 @@ import { emitir, estado } from "./estado.js";
 import { iniciarEstadisticas } from "./estadisticas.js";
 import { iniciarGraficos } from "./graficos.js";
 import { iniciarHistorial } from "./historial.js";
+import { iniciarCasosReales } from "./casos_reales.js";
 import { iniciarIncidentes } from "./incidentes.js";
 import { iniciarInicio } from "./inicio.js";
 import { iniciarMapa } from "./mapa.js";
@@ -73,6 +74,7 @@ async function iniciar() {
   iniciarVista3D();
   iniciarAlertas();
   iniciarIncidentes();
+  iniciarCasosReales();
   iniciarHistorial();
   iniciarClima();
   iniciarSuscripciones();
