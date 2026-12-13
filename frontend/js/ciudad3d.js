@@ -59,6 +59,8 @@ const PIELES = [0x7a4526, 0x9c6238, 0xb9794a, 0x5e3620, 0xc98a5e];
 const CARROS = [0xf2c230, 0xd8dde3, 0xf2c230, 0x2b2f36, 0xb3261e, 0xf2c230, 0x1f5fbf, 0x8a8f96, 0xf2c230, 0xffffff, 0x2e7d4f];
 const BUSES = [0x1976d2, 0x1976d2, 0xd32f2f, 0x1565c0, 0x2e9e5b];
 let sol = null;
+let modeloPalmera = null; // partes de la palmera modelada en Blender [{geometria, material}]
+let cargaPalmera = null;
 let refugios = [];         // zonas seguras {x, z, nombre, motivo}
 let flechaRefugio = null;  // flecha que flota sobre la persona y apunta al refugio más cercano
 let refugioCerca = null;   // {refugio, distancia, aSalvo}
@@ -130,6 +132,17 @@ function crearEscena() {
     modeloPersona = { escena: gltf.scene, caminar: clip("Walking"), reposo: clip("Idle"), escala, base: -bajo * escala };
     if (!modeloPersona.caminar || !modeloPersona.reposo) modeloPersona = null;
   }).catch(() => { modeloPersona = null; });
+  cargaPalmera = new GLTFLoader().loadAsync("assets/modelos/palmera.glb").then((gltf) => {
+    const partes = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const geometria = o.geometry.clone();
+      geometria.applyMatrix4(o.matrixWorld);
+      partes.push({ geometria, material: new THREE.MeshLambertMaterial({ vertexColors: true, side: o.material.side }) });
+    });
+    modeloPalmera = partes.length ? partes : null;
+  }).catch(() => { modeloPalmera = null; });
   vida = new THREE.Group();
   escena.add(vida);
   gotas = crearGotas();
@@ -495,6 +508,122 @@ function construirEdificios(edificios, aMetros) {
   const mallaTechos = new THREE.Mesh(geoTechos, new THREE.MeshLambertMaterial({ vertexColors: true }));
   mallaTechos.castShadow = true;
   grupo.add(mallaTechos);
+}
+
+// ---------------------------------------------------------------- palmeras y pasos cebra
+// Palmeras a los dos lados de las avenidas (y, si hay pocas avenidas, de las calles de barrio)
+function construirPalmeras() {
+  if (!modeloPalmera) return;
+  const sitios = [];
+  const sembrar = (anchoMinimo, separacion) => {
+    for (const v of vias) {
+      if (!v.carro || v.ancho < anchoMinimo) continue;
+      let falta = 5 + Math.random() * separacion;
+      for (let i = 0; i < v.puntos.length - 1; i++) {
+        const [x1, z1] = v.puntos[i], [x2, z2] = v.puntos[i + 1];
+        const largo = Math.hypot(x2 - x1, z2 - z1);
+        if (!largo) continue;
+        const ux = (x2 - x1) / largo, uz = (z2 - z1) / largo;
+        for (; falta < largo; falta += separacion * (0.85 + Math.random() * 0.3)) {
+          for (const lado of [1, -1]) {
+            const fuera = (v.ancho / 2 + 2.1) * lado;
+            const x = x1 + ux * falta - uz * fuera, z = z1 + uz * falta + ux * fuera;
+            if (!enSuelo(x, z) || dentroDeEdificio(x, z) || distanciaAVia(x, z) < 1.3) continue;
+            if (refugios.some((r) => Math.hypot(r.x - x, r.z - z) < RADIO_REFUGIO + 2)) continue;
+            if (sitios.some((s) => Math.hypot(s[0] - x, s[1] - z) < 7)) continue;
+            sitios.push([x, z]);
+          }
+        }
+        falta -= largo;
+      }
+    }
+  };
+  sembrar(8, 22);
+  if (sitios.length < 50) sembrar(6, 34);
+  // con demasiadas se queda una muestra repartida
+  const tope = 150;
+  const elegidos = sitios.length > tope ? sitios.filter((_, n) => Math.floor((n * tope) / sitios.length) !== Math.floor(((n - 1) * tope) / sitios.length)) : sitios;
+  if (!elegidos.length) return;
+  const matriz = new THREE.Matrix4(), giro = new THREE.Quaternion(), arriba = new THREE.Vector3(0, 1, 0);
+  const matrices = elegidos.map(([x, z]) => {
+    const escala = 0.82 + Math.random() * 0.45;
+    giro.setFromAxisAngle(arriba, Math.random() * Math.PI * 2);
+    return matriz.compose(new THREE.Vector3(x, 0, z), giro, new THREE.Vector3(escala, escala * (0.92 + Math.random() * 0.2), escala)).clone();
+  });
+  for (const parte of modeloPalmera) {
+    const palmeras = new THREE.InstancedMesh(parte.geometria.clone(), parte.material.clone(), matrices.length);
+    matrices.forEach((m, n) => palmeras.setMatrixAt(n, m));
+    palmeras.instanceMatrix.needsUpdate = true;
+    palmeras.computeBoundingSphere();
+    palmeras.castShadow = true;
+    palmeras.name = "palmeras";
+    grupo.add(palmeras);
+  }
+}
+
+// Pasos cebra en las bocacalles: franjas blancas a lo ancho de cada calle que llega a un cruce
+function construirCebras() {
+  const nodos = new Map();
+  vias.forEach((v, n) => {
+    if (!v.carro) return;
+    v.puntos.forEach((q, i) => {
+      const clave = claveCruce(q);
+      if (!nodos.has(clave)) nodos.set(clave, { q, brazos: [] });
+      const nodo = nodos.get(clave);
+      if (i > 0) nodo.brazos.push({ via: n, i, paso: -1 });
+      if (i < v.puntos.length - 1) nodo.brazos.push({ via: n, i, paso: 1 });
+    });
+  });
+  const posiciones = [], hechos = [], pintados = [];
+  const FRANJA = 0.5, LARGO = 3;
+  for (const { q, brazos } of nodos.values()) {
+    if (brazos.length < 3 || hechos.length >= 160) continue;
+    if (hechos.some((h) => Math.hypot(h[0] - q[0], h[1] - q[1]) < 16)) continue;
+    hechos.push(q);
+    const retiro = Math.max(...brazos.map((b) => vias[b.via].ancho)) / 2 + 1.6;
+    for (const brazo of brazos) {
+      const via = vias[brazo.via];
+      if (via.ancho < 6) continue;
+      // avanza por la calle hasta salir del cruce
+      let resto = retiro, i = brazo.i, centro = null, ux = 0, uz = 0;
+      while (i + brazo.paso >= 0 && i + brazo.paso < via.puntos.length) {
+        const A = via.puntos[i], B = via.puntos[i + brazo.paso];
+        const largo = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        if (largo > resto + LARGO) {
+          ux = (B[0] - A[0]) / largo; uz = (B[1] - A[1]) / largo;
+          centro = [A[0] + ux * (resto + LARGO / 2), A[1] + uz * (resto + LARGO / 2)];
+          break;
+        }
+        resto -= largo;
+        i += brazo.paso;
+        if (resto < -LARGO) break;
+      }
+      if (!centro || !enSuelo(centro[0], centro[1])) continue;
+      // en rotondas y cruces dobles no se enciman dos pasos
+      if (pintados.some((c) => Math.hypot(c[0] - centro[0], c[1] - centro[1]) < 7)) continue;
+      pintados.push(centro);
+      const mitad = via.ancho / 2 - 0.35;
+      for (let d = -mitad; d + FRANJA <= mitad; d += FRANJA * 2) {
+        // cada franja va a lo largo de la calle; se reparten a lo ancho
+        const esquina = (lado, largo) => [centro[0] - uz * lado + ux * largo, 0.115, centro[1] + ux * lado + uz * largo];
+        const a = esquina(d, -LARGO / 2), b = esquina(d + FRANJA, -LARGO / 2);
+        const c = esquina(d + FRANJA, LARGO / 2), e = esquina(d, LARGO / 2);
+        posiciones.push(...a, ...b, ...c, ...a, ...c, ...e);
+      }
+    }
+  }
+  if (!posiciones.length) return;
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute("position", new THREE.Float32BufferAttribute(posiciones, 3));
+  const normales = new Float32Array(posiciones.length);
+  for (let n = 1; n < normales.length; n += 3) normales[n] = 1;
+  geometria.setAttribute("normal", new THREE.BufferAttribute(normales, 3));
+  const cebras = new THREE.Mesh(geometria, new THREE.MeshLambertMaterial({
+    color: 0xf3f3ee, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  }));
+  cebras.receiveShadow = true;
+  cebras.name = "cebras";
+  grupo.add(cebras);
 }
 
 // ---------------------------------------------------------------- refugios
@@ -1128,7 +1257,7 @@ function ponerAgua(metros, automatico = false) {
 async function construir(lugar) {
   if (!listo) { crearEscena(); listo = true; }
   const numero_pedido = ++pedido;
-  await cargaModelo;
+  await Promise.all([cargaModelo, cargaPalmera]);
   if (numero_pedido !== pedido) return;
   if (!personaje) {
     personaje = crearPersonaje();
@@ -1167,6 +1296,8 @@ async function construir(lugar) {
     construirCalles(calles, aMetros);
     construirEdificios(edificios, aMetros);
     construirRefugios();
+    construirCebras();
+    construirPalmeras();
     construirMinimapa(calles, aMetros);
     poblar();
     cargado = { lat: lugar.lat, lng: lugar.lng };
