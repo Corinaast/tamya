@@ -560,36 +560,40 @@
       <div class="vista-cabecera">
         <div>
           <h2>Incidentes</h2>
-          <p>Socavones, hundimientos y calles anegadas reportados con su ubicación y fotografía. Cada reporte aumenta la vulnerabilidad del sector donde ocurre.</p>
+          <p>Inundaciones, deslizamientos y socavones que sí ocurrieron en el Ecuador, con su fotografía. También puede reportar un incidente sobre el mapa del escenario.</p>
         </div>
         <button class="boton primario" id="boton-reportar">+ Reportar incidente</button>
-      </div>
-      <div class="filtros-incidentes">
-        <label class="control-select">Tipo
-          <select id="filtro-incidente-tipo"><option value="">Todos los tipos</option></select>
-        </label>
-        <label class="control-select">Severidad
-          <select id="filtro-incidente-severidad">
-            <option value="">Todas</option><option value="grave">Grave</option><option value="moderada">Moderada</option><option value="leve">Leve</option>
-          </select>
-        </label>
-        <label class="control-select buscar">Buscar
-          <input id="filtro-incidente-texto" class="campo" type="search" placeholder="Sector o descripción…">
-        </label>
-        <span class="conteo" id="conteo-incidentes"></span>
-      </div>
-      <div class="incidentes-cuerpo">
-        <div class="lista-incidentes" id="lista-incidentes" role="list"></div>
-        <aside class="panel detalle-incidente" id="detalle-incidente" aria-live="polite"></aside>
       </div>
       <section class="casos-reales" aria-labelledby="titulo-casos-reales">
         <div class="casos-cabecera">
           <h3 id="titulo-casos-reales">Casos reales en Ecuador</h3>
-          <p>Fotografías de inundaciones, deslizamientos y socavones que sí ocurrieron en el país. Son de consulta: no forman parte de la simulación ni cambian el riesgo de ningún sector. Toque una foto para verla en grande.</p>
+          <p>Son de consulta: no forman parte de la simulación ni cambian el riesgo de ningún sector. Toque una foto para verla en grande.</p>
         </div>
         <div class="lista-casos-reales" id="lista-casos-reales" role="list"></div>
         <p class="casos-nota">Imágenes de Wikimedia Commons, usadas según la licencia indicada en cada una. El lugar, la fecha y lo ocurrido salen de la descripción de cada fotografía.</p>
       </section>
+      <details class="reportes-escenario" id="reportes-escenario">
+        <summary>Reportes de este escenario <span id="total-reportes"></span></summary>
+        <p class="ayuda">Incidentes de práctica registrados sobre el mapa del escenario. Cada uno aumenta la vulnerabilidad del sector donde ocurre.</p>
+        <div class="filtros-incidentes">
+          <label class="control-select">Tipo
+            <select id="filtro-incidente-tipo"><option value="">Todos los tipos</option></select>
+          </label>
+          <label class="control-select">Severidad
+            <select id="filtro-incidente-severidad">
+              <option value="">Todas</option><option value="grave">Grave</option><option value="moderada">Moderada</option><option value="leve">Leve</option>
+            </select>
+          </label>
+          <label class="control-select buscar">Buscar
+            <input id="filtro-incidente-texto" class="campo" type="search" placeholder="Sector o descripción…">
+          </label>
+          <span class="conteo" id="conteo-incidentes"></span>
+        </div>
+        <div class="incidentes-cuerpo">
+          <div class="lista-incidentes" id="lista-incidentes" role="list"></div>
+          <aside class="panel detalle-incidente" id="detalle-incidente" aria-live="polite"></aside>
+        </div>
+      </details>
       <dialog class="dialogo dialogo-caso" id="dialogo-caso" aria-labelledby="caso-ampliado-titulo">
         <img id="caso-ampliado-foto" src="" alt="">
         <div class="caso-ampliado-pie">

@@ -56,7 +56,11 @@
 .foto-previa { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; object-fit: cover; }
 
 /* ---------------- Incidentes: casos reales en Ecuador */
-.casos-reales { margin-top: var(--espacio); padding-top: var(--espacio); border-top: 1px solid var(--borde); }
+.reportes-escenario { margin-top: var(--espacio); padding-top: var(--e-3); border-top: 1px solid var(--borde); }
+.reportes-escenario summary { cursor: pointer; font-weight: 700; font-size: 15px; width: max-content; max-width: 100%; }
+.reportes-escenario summary span { font-weight: 500; color: var(--texto-2); }
+.reportes-escenario .ayuda { margin: var(--e-2) 0 var(--e-3); }
+.reportes-escenario .incidentes-cuerpo { margin-top: var(--e-3); }
 .casos-cabecera h3 { margin: 0 0 4px; font-size: 18px; }
 .casos-cabecera p { margin: 0 0 var(--e-3); color: var(--texto-2); max-width: 78ch; line-height: 1.5; }
 .lista-casos-reales { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--e-3); }

@@ -48,6 +48,7 @@ function filtrados() {
 function pintarLista() {
   const lista = filtrados();
   $("#conteo-incidentes").textContent = `${lista.length} de ${estado.incidentes.length}`;
+  $("#total-reportes").textContent = `(${estado.incidentes.length})`;
   if (!lista.some((i) => i.id === elegido)) elegido = lista[0]?.id ?? null;
   $("#lista-incidentes").innerHTML = lista.length
     ? lista.map((i) => `
@@ -143,6 +144,7 @@ async function guardar(datosFormulario) {
     if (archivo && archivo.size) datos.foto = await reducirFoto(archivo);
     const creado = await api.crearIncidente(datos);
     elegido = creado.id;
+    $("#reportes-escenario").open = true;   // el reporte nuevo queda a la vista
     aviso(`Incidente #${creado.id} registrado en ${nombreSector(creado.sector_id)}.`);
     await recargarIncidentes();
     emitir("resimular"); // la vulnerabilidad del sector cambió
