@@ -11,3 +11,5 @@
 - `carro.glb` y `bus.glb`: modelos propios del equipo, hechos en Blender con el guion
   `scripts/modelos/vehiculos_blender.py`. El carro lleva un letrero de techo que solo se muestra
   en los taxis amarillos; la aplicación pinta la carrocería de cada vehículo.
+- `semaforo.glb` y `poste.glb`: modelos propios del equipo, hechos en Blender con el guion
+  `scripts/modelos/mobiliario_blender.py`. La aplicación enciende y apaga sus luces.

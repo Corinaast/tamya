@@ -64,6 +64,19 @@ let cargaPalmera = null;
 const modelosVehiculo = { carro: null, bus: null };   // partes de cada vehículo modelado en Blender
 let cargaVehiculos = null;
 const COLOR_TAXI = 0xf2c230;
+const modelosCalle = { semaforo: null, poste: null };  // semáforo y poste de luz modelados en Blender
+let cargaCalle = null;
+let pasosCebra = [];       // pasos pintados {x, z, ux, uz, ancho, nodo}: (ux, uz) apunta hacia fuera del cruce
+let semaforos = [];        // {x, z, ux, uz, ancho, nodo, grupo, estado}
+let lucesSemaforo = null;  // mallas de las luces {r, a, v}
+let focos = null, halos = null;
+let ultimoSemaforo = 0;
+const LUCES = {
+  r: [new THREE.Color(0xff2a1f), new THREE.Color(0x3a0c0a)],
+  a: [new THREE.Color(0xffc21a), new THREE.Color(0x3a2d08)],
+  v: [new THREE.Color(0x2bea74), new THREE.Color(0x08301a)],
+};
+const FOCO_APAGADO = new THREE.Color(0x8b8f94), FOCO_ENCENDIDO = new THREE.Color(0xfff0c0);
 let refugios = [];         // zonas seguras {x, z, nombre, motivo}
 let flechaRefugio = null;  // flecha que flota sobre la persona y apunta al refugio más cercano
 let refugioCerca = null;   // {refugio, distancia, aSalvo}
@@ -165,6 +178,18 @@ function crearEscena() {
     modelosVehiculo[clave] = partes.length ? partes : null;
   }).catch(() => { modelosVehiculo[clave] = null; });
   cargaVehiculos = Promise.all([leerVehiculo("carro"), leerVehiculo("bus")]);
+  const leerCalle = (clave) => new GLTFLoader().loadAsync(`assets/modelos/${clave}.glb`).then((gltf) => {
+    const partes = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const geometria = o.geometry.clone();
+      geometria.applyMatrix4(o.matrixWorld);
+      partes.push({ geometria, nombre: o.material.name, color: o.material.color.clone() });
+    });
+    modelosCalle[clave] = partes.length ? partes : null;
+  }).catch(() => { modelosCalle[clave] = null; });
+  cargaCalle = Promise.all([leerCalle("semaforo"), leerCalle("poste")]);
   vida = new THREE.Group();
   escena.add(vida);
   gotas = crearGotas();
@@ -331,6 +356,9 @@ function vaciar() {
   huellas = [];
   refugios = [];
   refugioCerca = null;
+  pasosCebra = [];
+  semaforos = [];
+  lucesSemaforo = focos = halos = null;
   agua = null;
   minimapa = null;
   vias = [];
@@ -553,6 +581,7 @@ function construirPalmeras() {
             if (!enSuelo(x, z) || dentroDeEdificio(x, z) || distanciaAVia(x, z) < 1.3) continue;
             if (refugios.some((r) => Math.hypot(r.x - x, r.z - z) < RADIO_REFUGIO + 2)) continue;
             if (sitios.some((s) => Math.hypot(s[0] - x, s[1] - z) < 7)) continue;
+            if (pasosCebra.some((c) => Math.hypot(c.x - x, c.z - z) < c.ancho / 2 + 5)) continue;
             sitios.push([x, z]);
           }
         }
@@ -624,6 +653,7 @@ function construirCebras() {
       // en rotondas y cruces dobles no se enciman dos pasos
       if (pintados.some((c) => Math.hypot(c[0] - centro[0], c[1] - centro[1]) < 7)) continue;
       pintados.push(centro);
+      pasosCebra.push({ x: centro[0], z: centro[1], ux, uz, ancho: via.ancho, nodo: hechos.length - 1 });
       const mitad = via.ancho / 2 - 0.35;
       for (let d = -mitad; d + FRANJA <= mitad; d += FRANJA * 2) {
         // cada franja va a lo largo de la calle; se reparten a lo ancho
@@ -646,6 +676,100 @@ function construirCebras() {
   cebras.receiveShadow = true;
   cebras.name = "cebras";
   grupo.add(cebras);
+}
+
+// Semáforos en los cruces de las avenidas y postes de luz en todos los cruces con paso cebra
+function construirMobiliario() {
+  if (!pasosCebra.length) return;
+  const matriz = new THREE.Matrix4(), giro = new THREE.Quaternion(), arriba = new THREE.Vector3(0, 1, 0), uno = new THREE.Vector3(1, 1, 1);
+  const colocar = (x, z, angulo) => {
+    giro.setFromAxisAngle(arriba, angulo);
+    return matriz.compose(new THREE.Vector3(x, 0, z), giro, uno).clone();
+  };
+  const sembrar = (partes, matrices, material) => partes.map((parte) => {
+    const malla = new THREE.InstancedMesh(parte.geometria.clone(), material(parte), matrices.length);
+    matrices.forEach((m, n) => malla.setMatrixAt(n, m));
+    malla.instanceMatrix.needsUpdate = true;
+    malla.computeBoundingSphere();
+    malla.userData.parte = parte.nombre;
+    grupo.add(malla);
+    return malla;
+  });
+
+  // semáforos: en los cruces donde llega una avenida, hasta 36 cruces
+  if (modelosCalle.semaforo) {
+    const conAvenida = [...new Set(pasosCebra.filter((p) => p.ancho >= 8).map((p) => p.nodo))].slice(0, 36);
+    const matrices = [];
+    for (const nodo of conAvenida) {
+      const brazos = pasosCebra.filter((p) => p.nodo === nodo);
+      const referencia = Math.atan2(brazos[0].ux, brazos[0].uz);
+      for (const p of brazos) {
+        // las calles casi paralelas a la primera comparten turno; las que la cruzan tienen el otro
+        let dif = Math.abs(Math.atan2(p.ux, p.uz) - referencia) % Math.PI;
+        if (dif > Math.PI / 2) dif = Math.PI - dif;
+        // el poste va a la derecha de quien llega al cruce, con el brazo sobre su carril
+        let fuera = p.ancho / 2 + 0.9;
+        if (dentroDeEdificio(p.x + p.uz * fuera, p.z - p.ux * fuera)) fuera = p.ancho / 2 + 0.2;
+        matrices.push(colocar(p.x + p.uz * fuera, p.z - p.ux * fuera, Math.atan2(p.ux, p.uz)));
+        semaforos.push({ ...p, grupo: dif < Math.PI / 4 ? 0 : 1, estado: "r" });
+      }
+    }
+    if (matrices.length) {
+      const mallas = sembrar(modelosCalle.semaforo, matrices, (parte) => (parte.nombre.startsWith("Luz")
+        ? new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })
+        : new THREE.MeshLambertMaterial({ color: parte.color })));
+      const luz = (nombre) => mallas.find((m) => m.userData.parte === nombre);
+      lucesSemaforo = { r: luz("LuzRoja"), a: luz("LuzAmarilla"), v: luz("LuzVerde") };
+      // solo el poste da sombra: las cajas y las luces son pequeñas
+      mallas.forEach((m) => { m.castShadow = m.userData.parte === "Poste"; });
+      ultimoSemaforo = 0;
+    }
+  }
+
+  // postes de luz: al otro lado de la calle, con la luminaria sobre la calzada
+  if (modelosCalle.poste) {
+    const matrices = [], luces = [];
+    for (const p of pasosCebra) {
+      if (matrices.length >= 220) break;
+      const fuera = p.ancho / 2 + 1.0;
+      const x = p.x - p.uz * fuera + p.ux * 2.4, z = p.z + p.ux * fuera + p.uz * 2.4;
+      if (!enSuelo(x, z) || dentroDeEdificio(x, z)) continue;
+      matrices.push(colocar(x, z, Math.atan2(p.ux, p.uz) + Math.PI));
+      luces.push([x + p.uz * 2.25, z - p.ux * 2.25]);
+    }
+    if (matrices.length) {
+      const foco = new THREE.MeshBasicMaterial({ color: FOCO_APAGADO.clone(), fog: false });
+      const mallas = sembrar(modelosCalle.poste, matrices, (parte) => (parte.nombre === "Foco" ? foco
+        : new THREE.MeshLambertMaterial({ color: parte.color })));
+      mallas.forEach((m) => { m.castShadow = m.userData.parte === "Poste"; });
+      focos = foco;
+      // charco de luz en el suelo bajo cada luminaria: se ve cuando oscurece con la lluvia
+      const disco = new THREE.CircleGeometry(7.5, 28);
+      disco.rotateX(-Math.PI / 2);
+      halos = new THREE.InstancedMesh(disco, new THREE.MeshBasicMaterial({
+        color: 0xffdf9a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+      }), luces.length);
+      luces.forEach(([x, z], n) => halos.setMatrixAt(n, matriz.makeTranslation(x, 0.14, z)));
+      halos.instanceMatrix.needsUpdate = true;
+      halos.computeBoundingSphere();
+      halos.visible = false;
+      grupo.add(halos);
+    }
+  }
+}
+
+// Turnos del semáforo: 10 s en verde, 3 s en amarillo y 13 s en rojo; cada cruce empieza en un momento distinto
+function avanzarSemaforos(ahora) {
+  if (!lucesSemaforo || ahora - ultimoSemaforo < 200) return;
+  ultimoSemaforo = ahora;
+  semaforos.forEach((s, n) => {
+    const t = (ahora / 1000 + s.nodo * 7 + s.grupo * 13) % 26;
+    s.estado = t < 10 ? "v" : t < 13 ? "a" : "r";
+    for (const clave of ["r", "a", "v"]) lucesSemaforo[clave]?.setColorAt(n, LUCES[clave][s.estado === clave ? 0 : 1]);
+  });
+  for (const clave of ["r", "a", "v"]) {
+    if (lucesSemaforo[clave]?.instanceColor) lucesSemaforo[clave].instanceColor.needsUpdate = true;
+  }
 }
 
 // ---------------------------------------------------------------- refugios
@@ -1161,6 +1285,17 @@ function moverAgentes(dt) {
         }
       }
     }
+    if (a.tipo !== "peaton" && rapidez > 0) {
+      // se detiene antes del paso cebra si su semáforo está en rojo (o en amarillo y aún no llega)
+      const [cerca, lejos] = a.tipo === "bus" ? [7.5, 12] : [4.2, 8];
+      for (const s of semaforos) {
+        if (s.estado === "v" || a.ux * s.ux + a.uz * s.uz > -0.6) continue;
+        const dx = s.x - a.x, dz = s.z - a.z;
+        const delante = dx * a.ux + dz * a.uz;
+        if (delante < cerca || delante > lejos || Math.abs(dz * a.ux - dx * a.uz) > s.ancho / 2 + 0.5) continue;
+        if (s.estado === "r" || delante > cerca + 1.5) { rapidez = 0; break; }
+      }
+    }
     let resto = rapidez * dt;
     for (let k = 0; k < 4 && resto > 0; k++) {
       const puntos = vias[a.via].puntos;
@@ -1246,6 +1381,12 @@ function avanzarLluvia(dt) {
   escena.fog.near = 900 - 650 * f;
   escena.fog.far = 3400 - 2300 * f;
   luzCielo.intensity = 1.05 - 0.3 * f;
+  // con el cielo oscuro se encienden los postes de luz
+  if (focos) {
+    focos.color.copy(FOCO_APAGADO).lerp(FOCO_ENCENDIDO, f);
+    halos.visible = f > 0.05;
+    halos.material.opacity = 0.2 * f;
+  }
   sol.intensity = 1.55 - 1.05 * f;
   const suelo = grupo.getObjectByName("suelo");
   if (suelo) suelo.material.color.copy(SUELO_SECO).lerp(SUELO_MOJADO, f);
@@ -1291,7 +1432,7 @@ function ponerAgua(metros, automatico = false) {
 async function construir(lugar) {
   if (!listo) { crearEscena(); listo = true; }
   const numero_pedido = ++pedido;
-  await Promise.all([cargaModelo, cargaPalmera, cargaVehiculos]);
+  await Promise.all([cargaModelo, cargaPalmera, cargaVehiculos, cargaCalle]);
   if (numero_pedido !== pedido) return;
   if (!personaje) {
     personaje = crearPersonaje();
@@ -1331,6 +1472,7 @@ async function construir(lugar) {
     construirEdificios(edificios, aMetros);
     construirRefugios();
     construirCebras();
+    construirMobiliario();
     construirPalmeras();
     construirMinimapa(calles, aMetros);
     poblar();
@@ -1537,6 +1679,7 @@ function cuadro(ahora) {
   moverAgentes(dt);
   colocarCamara();
   avanzarLluvia(dt);
+  avanzarSemaforos(ahora);
   renderer.render(escena, camara);
   seguirRefugio(ahora);
   pintarMinimapa(ahora);
