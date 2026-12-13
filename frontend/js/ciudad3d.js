@@ -1,4 +1,5 @@
-// Ciudad a pie: edificios y calles reales en 3D · Responsable: Frontend y UX
+// Ciudad a pie: edificios y calles reales en 3D, con una persona que camina, peatones, carros,
+// buses y lluvia que inunda la calle · Responsable: Frontend y UX
 // Los edificios y las calles salen de OpenStreetMap (consulta Overpass, sin clave) y el suelo
 // es la imagen satelital de Esri. La altura usa los pisos anotados en OpenStreetMap; cuando no
 // hay dato se asume una casa de uno o dos pisos. El agua es la lámina de la simulación.
@@ -16,7 +17,12 @@ const Z = 17;              // nivel de teselas del suelo: 4 x 4 teselas ≈ 1,2 
 const LADO = 4;
 const OJOS = 1.7;          // altura de la vista de una persona, en metros
 const ALTO_PISO = 3.1;
-const PAREDES = [0xe8dfd0, 0xd9c9b0, 0xcfd6dc, 0xe3c7b5, 0xc9d3c0, 0xe6e1d6, 0xd8b9a0];
+const PAREDES = [
+  0xf2e6c8, 0xbfe3d0, 0xf4d9a8, 0xcfe0ee, 0xf3c9b4, 0xe9e4d8, 0xd6e8b8, 0xf0d7df, 0xc8d6e6, 0xf7efc4,
+];
+const TECHOS = [0x8d4a3a, 0x6f7780, 0x9a5b45, 0x55606b, 0xa8674c];
+const GRAVEDAD = 22, SALTO = 7.2;
+const VEL_CAMINAR = 1.5, VEL_CORRER = 5.2;   // metros por segundo
 
 let contenedor, renderer, escena, camara, grupo, agua;
 let listo = false;
@@ -29,7 +35,25 @@ let nivelAgua = 0;         // metros
 let ultimo = 0;
 let animando = false;
 const teclas = new Set();
-const persona = { x: 0, z: 0, giro: 0, inclinacion: 0 };
+const persona = { x: 0, y: 0, z: 0, vy: 0, giro: 0, inclinacion: 0, rumbo: 0, fase: 0, mov: 0, corre: 0, velocidad: 0 };
+const camaraPie = { elevacion: 0.24, distancia: 5.2, primera: false, ritmo: 1 };
+let personaje = null;      // figura que camina {grupo, cuerpo, piernas, rodillas, brazos, codos}
+let vida = null;           // grupo con los peatones, los carros y los buses
+let vias = [];             // tramos de calle dentro del barrio {puntos, tipo, ancho, carro}
+let cruces = new Map();    // punto de calle -> vías que pasan por él
+let agentes = [];          // peatones y vehículos en movimiento
+let luzCielo = null, gotas = null;
+const lluvia = { activa: false, fuerza: 0, subiendo: false, objetivo: 0, bajando: false };
+const CIELO_SECO = new THREE.Color(0xbfdcf2), CIELO_LLUVIA = new THREE.Color(0x7f8b97);
+const SUELO_SECO = new THREE.Color(0xffffff), SUELO_MOJADO = new THREE.Color(0x8f98a3);
+const ROPA = [0xd9463e, 0xf2b632, 0x3fa46a, 0x8a5cd6, 0xf28a3c, 0xe8e8e8, 0x2f6fd0, 0xd65c9a, 0x3bb7b0];
+const PANTALONES = [0x1f2f52, 0x3a3a3a, 0x5a4632, 0x2c4a3a, 0x6b7280];
+const PIELES = [0xc58c62, 0x9c6b47, 0xe0b08a, 0x7a4f33];
+const CARROS = [0xd8dde3, 0x2b2f36, 0xb3261e, 0x1f5fbf, 0xf2c230, 0x8a8f96, 0xffffff, 0x2e7d4f];
+const BUSES = [0x1976d2, 0xd32f2f, 0x2e9e5b];
+let sol = null;
+let minimapa = null;       // lienzo con las calles y los edificios vistos desde arriba
+let ultimoMinimapa = 0;
 const orbita = { azimut: 0.6, polar: 0.95, distancia: 520 };
 
 const teselaX = (lng) => ((lng + 180) / 360) * 2 ** Z;
@@ -52,21 +76,130 @@ function crearEscena() {
   contenedor = $("#ciudad-lienzo");
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   contenedor.appendChild(renderer.domElement);
   escena = new THREE.Scene();
   escena.background = new THREE.Color(0xbfdcf2);
   escena.fog = new THREE.Fog(0xbfdcf2, 900, 3400);
   camara = new THREE.PerspectiveCamera(62, 1, 0.3, 3000);
   camara.rotation.order = "YXZ";
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.6));
-  const sol = new THREE.DirectionalLight(0xfff1d6, 1.9);
-  sol.position.set(-300, 500, 200);
-  escena.add(sol);
+  luzCielo = new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.05);
+  escena.add(luzCielo);
+  sol = new THREE.DirectionalLight(0xfff1d6, 1.55);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.15;
+  escena.add(sol, sol.target);
   grupo = new THREE.Group();
   escena.add(grupo);
+  personaje = crearPersonaje();
+  personaje.grupo.visible = false;
+  escena.add(personaje.grupo);
+  vida = new THREE.Group();
+  escena.add(vida);
+  gotas = crearGotas();
+  escena.add(gotas);
   conectarControles();
   new ResizeObserver(ajustarTamano).observe(contenedor);
   ajustarTamano();
+}
+
+// ---------------------------------------------------------------- personaje
+// Figura sencilla hecha con piezas: se anima moviendo caderas, rodillas, hombros y codos
+function crearPersonaje(colores = {}) {
+  const material = (color) => new THREE.MeshLambertMaterial({ color });
+  const piel = material(colores.piel ?? 0xc58c62), camisa = material(colores.camisa ?? 0x2f9bdc);
+  const pantalon = material(colores.pantalon ?? 0x1f2f52);
+  const zapato = material(0xf4f4f4), pelo = material(colores.pelo ?? 0x1c1410);
+  const pieza = (geometria, mat, x = 0, y = 0, z = 0) => {
+    const malla = new THREE.Mesh(geometria, mat);
+    malla.position.set(x, y, z);
+    malla.castShadow = true;
+    return malla;
+  };
+  const capsula = (radio, largo) => new THREE.CapsuleGeometry(radio, largo, 4, 10);
+  const grupo = new THREE.Group();
+  const cuerpo = new THREE.Group();
+  grupo.add(cuerpo);
+
+  const torso = pieza(capsula(0.2, 0.3), camisa, 0, 1.2, 0);
+  torso.scale.set(1.08, 1, 0.66);
+  const cadera = pieza(capsula(0.17, 0.1), pantalon, 0, 0.9, 0);
+  cadera.scale.set(1.15, 1, 0.72);
+  cadera.rotation.z = Math.PI / 2;
+  const cuello = pieza(new THREE.CylinderGeometry(0.055, 0.06, 0.1, 10), piel, 0, 1.5, 0);
+  const cabeza = pieza(new THREE.SphereGeometry(0.125, 18, 14), piel, 0, 1.64, 0);
+  cabeza.scale.set(0.94, 1.1, 1);
+  const cabello = pieza(new THREE.SphereGeometry(0.133, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), pelo, 0, 1.655, -0.012);
+  cabello.scale.set(0.96, 1.12, 1.04);
+  cuerpo.add(torso, cadera, cuello, cabeza, cabello);
+
+  const piernas = [], rodillas = [], brazos = [], codos = [];
+  for (const lado of [-1, 1]) {
+    const pierna = new THREE.Group();
+    pierna.position.set(lado * 0.105, 0.9, 0);
+    pierna.add(pieza(capsula(0.082, 0.3), pantalon, 0, -0.22, 0));
+    const rodilla = new THREE.Group();
+    rodilla.position.y = -0.44;
+    rodilla.add(pieza(capsula(0.07, 0.3), pantalon, 0, -0.2, 0));
+    const pie = pieza(new THREE.BoxGeometry(0.11, 0.075, 0.27), zapato, 0, -0.42, 0.055);
+    rodilla.add(pie);
+    pierna.add(rodilla);
+    cuerpo.add(pierna);
+    piernas.push(pierna); rodillas.push(rodilla);
+
+    const brazo = new THREE.Group();
+    brazo.position.set(lado * 0.285, 1.42, 0);
+    brazo.rotation.z = lado * 0.07;
+    brazo.add(pieza(capsula(0.062, 0.17), camisa, 0, -0.13, 0));
+    const codo = new THREE.Group();
+    codo.position.y = -0.29;
+    codo.add(pieza(capsula(0.05, 0.19), piel, 0, -0.13, 0));
+    codo.add(pieza(new THREE.SphereGeometry(0.058, 10, 8), piel, 0, -0.3, 0));
+    brazo.add(codo);
+    cuerpo.add(brazo);
+    brazos.push(brazo); codos.push(codo);
+  }
+  return { grupo, cuerpo, piernas, rodillas, brazos, codos };
+}
+
+function animarPersonaje(dt) {
+  const figura = personaje.grupo;
+  figura.visible = modo === "pie" && !camaraPie.primera;
+  figura.position.set(persona.x, persona.y, persona.z);
+  girarHacia(figura, persona.rumbo, dt * 12);
+  moverFigura(personaje, persona);
+}
+
+// Gira un objeto hacia un rumbo por el lado más corto
+function girarHacia(objeto, rumbo, cuanto) {
+  let diferencia = rumbo - objeto.rotation.y;
+  diferencia = Math.atan2(Math.sin(diferencia), Math.cos(diferencia));
+  objeto.rotation.y += diferencia * Math.min(1, cuanto);
+}
+
+// Pose de una figura según su paso: fase del andar, cuánto se mueve, si corre y si está en el aire
+function moverFigura(figura, paso) {
+  const { cuerpo, piernas, rodillas, brazos, codos } = figura;
+  const m = paso.mov, c = paso.corre;
+  const amplitud = (0.5 + 0.42 * c) * m;
+  const vaiven = Math.sin(paso.fase) * amplitud;
+  const enAire = paso.y > 0.02 ? 1 : 0;
+  piernas[0].rotation.x = -vaiven - enAire * 0.35;
+  piernas[1].rotation.x = vaiven + enAire * 0.25;
+  rodillas[0].rotation.x = Math.max(0, Math.cos(paso.fase)) * amplitud * 1.35 + enAire * 0.7;
+  rodillas[1].rotation.x = Math.max(0, -Math.cos(paso.fase)) * amplitud * 1.35 + enAire * 0.3;
+  brazos[0].rotation.x = vaiven * 0.85 - enAire * 0.6;
+  brazos[1].rotation.x = -vaiven * 0.85 - enAire * 0.6;
+  const doblez = -(0.12 + 0.2 * m + 1.05 * c * m);
+  codos[0].rotation.x = doblez;
+  codos[1].rotation.x = doblez;
+  const respiracion = Math.sin(performance.now() / 900) * 0.006 * (1 - m);
+  cuerpo.position.y = Math.abs(Math.sin(paso.fase)) * (0.03 + 0.03 * c) * m + respiracion;
+  cuerpo.rotation.x = (0.04 + 0.17 * c) * m;
+  cuerpo.rotation.z = Math.sin(paso.fase) * 0.03 * m;
 }
 
 function ajustarTamano() {
@@ -86,6 +219,14 @@ function vaciar() {
   }
   huellas = [];
   agua = null;
+  minimapa = null;
+  vias = [];
+  cruces = new Map();
+  agentes = [];
+  if (vida) {
+    vida.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    vida.clear();
+  }
 }
 
 // ---------------------------------------------------------------- datos
@@ -103,7 +244,9 @@ async function pedirOverpass(sur, oeste, norte, este) {
   const caja = `(${sur},${oeste},${norte},${este})`;
   const consulta = `[out:json][timeout:25];(way["building"]${caja};way["highway"]${caja};);out geom;`;
   let ultimoError;
-  for (const servidor of SERVIDORES) {
+  // dos vueltas por los servidores: a veces responden «ocupado» y al momento ya atienden
+  for (const servidor of [...SERVIDORES, ...SERVIDORES]) {
+    if (ultimoError) await new Promise((r) => setTimeout(r, 1200));
     try {
       const respuesta = await fetch(servidor, {
         method: "POST",
@@ -119,6 +262,21 @@ async function pedirOverpass(sur, oeste, norte, este) {
     }
   }
   throw ultimoError;
+}
+
+// Cada barrio descargado se guarda en el navegador: la segunda vez abre al instante y sin conexión
+const ALMACEN = "tamya-ciudad-v1";
+async function leerGuardado(clave) {
+  try {
+    const respuesta = await (await caches.open(ALMACEN)).match(`/ciudad-guardada/${clave}`);
+    return respuesta ? await respuesta.json() : null;
+  } catch { return null; }
+}
+async function guardarDescarga(clave, elementos) {
+  try {
+    const cuerpo = JSON.stringify(elementos.map((e) => ({ type: e.type, id: e.id, tags: e.tags, geometry: e.geometry })));
+    await (await caches.open(ALMACEN)).put(`/ciudad-guardada/${clave}`, new Response(cuerpo, { headers: { "Content-Type": "application/json" } }));
+  } catch { /* sin almacenamiento: se descarga cada vez */ }
 }
 
 // ---------------------------------------------------------------- construcción
@@ -147,6 +305,7 @@ function construirSuelo(x0, y0, aMetros) {
   const suelo = new THREE.Mesh(geometria, new THREE.MeshLambertMaterial({ map: textura }));
   suelo.position.set((oeste + este) / 2, 0, (norte + sur) / 2);
   suelo.name = "suelo";
+  suelo.receiveShadow = true;
   grupo.add(suelo);
 
   const geoAgua = new THREE.PlaneGeometry(este - oeste, sur - norte);
@@ -160,19 +319,30 @@ function construirSuelo(x0, y0, aMetros) {
   ponerAgua(nivelAgua);
 }
 
-// Fachada sencilla: una ventana por tramo de pared y por piso; el color lo da cada edificio
+// Fachada: una ventana con marco, persiana y repisa por tramo de pared y por piso.
+// El dibujo es en grises claros para que el color lo dé cada edificio.
 function texturaVentanas() {
   const lienzo = document.createElement("canvas");
-  lienzo.width = lienzo.height = 64;
+  lienzo.width = lienzo.height = 128;
   const ctx = lienzo.getContext("2d");
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 64, 64);
-  ctx.fillStyle = "#e9e9e9";
-  ctx.fillRect(0, 0, 64, 3);
-  ctx.fillStyle = "#5f7186";
-  ctx.fillRect(18, 16, 28, 26);
-  ctx.fillStyle = "#8fa6bd";
-  ctx.fillRect(20, 18, 11, 22);
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = "#dcdcdc";            // cornisa entre pisos
+  ctx.fillRect(0, 0, 128, 7);
+  ctx.fillStyle = "#f3f3f3";
+  ctx.fillRect(0, 7, 128, 2);
+  ctx.fillStyle = "#fafafa";            // marco
+  ctx.fillRect(34, 28, 60, 62);
+  ctx.fillStyle = "#39485a";            // vidrio
+  ctx.fillRect(39, 33, 50, 52);
+  ctx.fillStyle = "#6f879e";            // reflejo
+  ctx.fillRect(41, 35, 21, 48);
+  ctx.fillStyle = "#fafafa";            // parteluz
+  ctx.fillRect(62, 33, 4, 52);
+  ctx.fillStyle = "#4d5d70";            // persiana
+  for (let y = 37; y < 58; y += 5) ctx.fillRect(67, y, 21, 2);
+  ctx.fillStyle = "#cfcfcf";            // repisa
+  ctx.fillRect(30, 90, 68, 6);
   const textura = new THREE.CanvasTexture(lienzo);
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
@@ -204,7 +374,7 @@ function construirEdificios(edificios, aMetros) {
     const nor = geometria.attributes.normal.array;
     const uv = geometria.attributes.uv.array;
     color.setHex(PAREDES[e.id % PAREDES.length]);
-    techo.copy(color).multiplyScalar(0.62);
+    techo.setHex(TECHOS[(e.id >> 3) % TECHOS.length]);
     // las caras se separan por triángulos: paredes con ventanas, techos lisos
     for (let i = 0; i < pos.length; i += 9) {
       const esTecho = Math.abs(nor[i + 1]) > 0.9;
@@ -227,7 +397,7 @@ function construirEdificios(edificios, aMetros) {
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
     }
-    huellas.push({ puntos, minX, maxX, minZ, maxZ });
+    huellas.push({ puntos, minX, maxX, minZ, maxZ, altura: Math.min(altura, 120) });
   }
   if (!posiciones.length) return;
   const geometria = new THREE.BufferGeometry();
@@ -235,18 +405,97 @@ function construirEdificios(edificios, aMetros) {
   geometria.setAttribute("normal", new THREE.Float32BufferAttribute(normales, 3));
   geometria.setAttribute("color", new THREE.Float32BufferAttribute(colores, 3));
   geometria.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  grupo.add(new THREE.Mesh(geometria, new THREE.MeshLambertMaterial({ vertexColors: true, map: texturaVentanas() })));
+  const paredes = new THREE.Mesh(geometria, new THREE.MeshLambertMaterial({ vertexColors: true, map: texturaVentanas() }));
+  paredes.castShadow = true;
+  paredes.receiveShadow = true;
+  grupo.add(paredes);
   const geoTechos = new THREE.BufferGeometry();
   geoTechos.setAttribute("position", new THREE.Float32BufferAttribute(techos, 3));
   geoTechos.setAttribute("normal", new THREE.Float32BufferAttribute(normalesTecho, 3));
   geoTechos.setAttribute("color", new THREE.Float32BufferAttribute(coloresTecho, 3));
-  grupo.add(new THREE.Mesh(geoTechos, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const mallaTechos = new THREE.Mesh(geoTechos, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  mallaTechos.castShadow = true;
+  grupo.add(mallaTechos);
+}
+
+// Plano de las calles y los edificios para el minimapa
+function construirMinimapa(calles, aMetros) {
+  const lado = 1024;
+  const lienzo = document.createElement("canvas");
+  lienzo.width = lienzo.height = lado;
+  const ctx = lienzo.getContext("2d");
+  const escala = lado / (limites.este - limites.oeste);
+  const px = (x) => (x - limites.oeste) * escala, py = (z) => (z - limites.norte) * escala;
+  ctx.fillStyle = "#16212e";
+  ctx.fillRect(0, 0, lado, lado);
+  ctx.fillStyle = "#2b3a4c";
+  for (const h of huellas) {
+    ctx.beginPath();
+    h.puntos.forEach(([x, z], i) => (i ? ctx.lineTo(px(x), py(z)) : ctx.moveTo(px(x), py(z))));
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const c of calles) {
+    const ancho = ANCHOS[c.tags.highway] ?? 5;
+    ctx.strokeStyle = ancho >= 9 ? "#f3d489" : "#e8eef5";
+    ctx.lineWidth = Math.max(1.6, ancho * escala * 0.9);
+    ctx.beginPath();
+    c.geometry.forEach((q, i) => {
+      const [x, z] = aMetros(q.lon, q.lat);
+      if (i) ctx.lineTo(px(x), py(z)); else ctx.moveTo(px(x), py(z));
+    });
+    ctx.stroke();
+  }
+  minimapa = { lienzo, escala };
+}
+
+function pintarMinimapa(ahora) {
+  if (!minimapa || modo !== "pie" || ahora - ultimoMinimapa < 90) return;
+  ultimoMinimapa = ahora;
+  const destino = $("#ciudad-minimapa");
+  const ctx = destino.getContext("2d");
+  const lado = destino.width, radio = 120 * minimapa.escala;   // 120 m alrededor
+  const cx = (persona.x - limites.oeste) * minimapa.escala, cy = (persona.z - limites.norte) * minimapa.escala;
+  ctx.save();
+  ctx.clearRect(0, 0, lado, lado);
+  ctx.beginPath();
+  ctx.arc(lado / 2, lado / 2, lado / 2 - 2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#16212e";
+  ctx.fillRect(0, 0, lado, lado);
+  ctx.drawImage(minimapa.lienzo, cx - radio, cy - radio, radio * 2, radio * 2, 0, 0, lado, lado);
+  const porMetro = lado / 240;
+  for (const a of agentes) {
+    const mx = lado / 2 + (a.x - persona.x) * porMetro, my = lado / 2 + (a.z - persona.z) * porMetro;
+    if (mx < 0 || my < 0 || mx > lado || my > lado) continue;
+    ctx.fillStyle = a.tipo === "peaton" ? "#7fd3ff" : a.tipo === "bus" ? "#ff9f43" : "#ffe066";
+    ctx.beginPath();
+    ctx.arc(mx, my, a.tipo === "peaton" ? 2 : a.tipo === "bus" ? 4.5 : 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.translate(lado / 2, lado / 2);
+  ctx.rotate(Math.atan2(Math.sin(persona.rumbo), -Math.cos(persona.rumbo)));
+  ctx.fillStyle = "#ff5a4d";
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -12); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 
 const ANCHOS = {
   motorway: 12, trunk: 11, primary: 10, secondary: 9, tertiary: 8, residential: 6.5,
   unclassified: 6, living_street: 5, service: 4, pedestrian: 4, footway: 1.8, path: 1.5, steps: 1.5, cycleway: 2,
 };
+
+const PARA_CARROS = new Set([
+  "motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street",
+  "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link",
+]);
+const claveCruce = (q) => `${Math.round(q[0])},${Math.round(q[1])}`;
 
 const enSuelo = (x, z) => x > limites.oeste && x < limites.este && z > limites.norte && z < limites.sur;
 
@@ -255,6 +504,14 @@ function construirCalles(calles, aMetros) {
   for (const c of calles) {
     const mitad = (ANCHOS[c.tags.highway] ?? 5) / 2;
     const p = c.geometry.map((q) => aMetros(q.lon, q.lat));
+    // tramos seguidos dentro del barrio: por ellos circulan los peatones y los vehículos
+    let tramo = [];
+    const cerrar = () => {
+      if (tramo.length > 1) vias.push({ puntos: tramo, tipo: c.tags.highway, ancho: mitad * 2, carro: PARA_CARROS.has(c.tags.highway) });
+      tramo = [];
+    };
+    for (const q of p) { if (enSuelo(q[0], q[1])) tramo.push(q); else cerrar(); }
+    cerrar();
     for (let i = 0; i < p.length - 1; i++) {
       const [x1, z1] = p[i], [x2, z2] = p[i + 1];
       const largo = Math.hypot(x2 - x1, z2 - z1);
@@ -270,9 +527,269 @@ function construirCalles(calles, aMetros) {
   if (!posiciones.length) return;
   const geometria = new THREE.BufferGeometry();
   geometria.setAttribute("position", new THREE.Float32BufferAttribute(posiciones, 3));
-  grupo.add(new THREE.Mesh(geometria, new THREE.MeshBasicMaterial({
-    color: 0x3d434c, transparent: true, opacity: 0.72, side: THREE.DoubleSide,
-  })));
+  const mallaCalles = new THREE.Mesh(geometria, new THREE.MeshLambertMaterial({
+    color: 0x4a515b, transparent: true, opacity: 0.78, side: THREE.DoubleSide,
+  }));
+  geometria.computeVertexNormals();
+  mallaCalles.receiveShadow = true;
+  grupo.add(mallaCalles);
+}
+
+// ---------------------------------------------------------------- vida de la calle
+function crearVehiculo(bus) {
+  const g = new THREE.Group();
+  const largo = bus ? 10.5 : 4.2, ancho = bus ? 2.5 : 1.8, alto = bus ? 2.6 : 0.72, piso = bus ? 0.5 : 0.38;
+  const lista = bus ? BUSES : CARROS;
+  const pieza = (geometria, color, x, y, z, basico = false) => {
+    const malla = new THREE.Mesh(geometria, basico ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshLambertMaterial({ color }));
+    malla.position.set(x, y, z);
+    malla.castShadow = !basico;
+    g.add(malla);
+    return malla;
+  };
+  pieza(new THREE.BoxGeometry(ancho, alto, largo), lista[Math.floor(Math.random() * lista.length)], 0, piso + alto / 2, 0);
+  if (bus) {
+    pieza(new THREE.BoxGeometry(ancho + 0.04, 0.95, largo * 0.93), 0x1d2733, 0, piso + alto * 0.63, 0);
+    pieza(new THREE.BoxGeometry(ancho * 0.9, 0.12, largo * 0.96), 0xf2f2f2, 0, piso + alto + 0.06, 0);
+  } else {
+    pieza(new THREE.BoxGeometry(ancho * 0.86, 0.56, largo * 0.52), 0x1d2733, 0, piso + alto + 0.28, -0.25);
+  }
+  const radio = bus ? 0.5 : 0.33;
+  const rueda = new THREE.CylinderGeometry(radio, radio, 0.28, 12);
+  rueda.rotateZ(Math.PI / 2);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) pieza(rueda, 0x16181c, x * (ancho / 2 - 0.05), radio, z * largo * 0.32);
+  for (const x of [-1, 1]) {
+    pieza(new THREE.BoxGeometry(0.34, 0.16, 0.06), 0xfff3b8, x * ancho * 0.32, piso + 0.3, largo / 2 + 0.01, true);
+    pieza(new THREE.BoxGeometry(0.34, 0.14, 0.06), 0xd9342b, x * ancho * 0.32, piso + 0.3, -largo / 2 - 0.01, true);
+  }
+  return g;
+}
+
+function ponerEnVia(agente, lista) {
+  const via = lista[Math.floor(Math.random() * lista.length)];
+  agente.via = via;
+  agente.i = Math.floor(Math.random() * (vias[via].puntos.length - 1));
+  agente.sentido = 1;
+  agente.t = Math.random();
+}
+
+// Reparte peatones, carros y buses por las calles descargadas
+function poblar() {
+  cruces = new Map();
+  vias.forEach((v, n) => v.puntos.forEach((q, i) => {
+    const clave = claveCruce(q);
+    if (!cruces.has(clave)) cruces.set(clave, []);
+    cruces.get(clave).push({ via: n, i });
+  }));
+  const indices = vias.map((_, n) => n);
+  const deCarro = indices.filter((n) => vias[n].carro);
+  const anchas = deCarro.filter((n) => vias[n].ancho >= 8);
+  const dePeaton = indices.filter((n) => !/^(motorway|trunk)/.test(vias[n].tipo));
+  const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+  const crear = (tipo, lista, extra) => {
+    if (!lista.length) return;
+    const agente = { tipo, ...extra };
+    ponerEnVia(agente, lista);
+    vida.add(agente.grupo);
+    agentes.push(agente);
+  };
+  for (let n = 0; n < Math.min(20, deCarro.length * 2); n++) {
+    crear("carro", deCarro, { grupo: crearVehiculo(false), rapidez: 6.5 + Math.random() * 3.5, paso: 0 });
+  }
+  for (let n = 0; n < Math.min(4, deCarro.length); n++) {
+    crear("bus", anchas.length ? anchas : deCarro, { grupo: crearVehiculo(true), rapidez: 5.5 + Math.random() * 1.5, paso: 0 });
+  }
+  for (let n = 0; n < Math.min(30, dePeaton.length * 2); n++) {
+    const figura = crearPersonaje({ camisa: azar(ROPA), pantalon: azar(PANTALONES), piel: azar(PIELES), pelo: Math.random() < 0.2 ? 0x6b4a2a : 0x1c1410 });
+    figura.grupo.scale.setScalar(0.92 + Math.random() * 0.14);
+    crear("peaton", dePeaton, {
+      grupo: figura.grupo, figura, rapidez: 1.1 + Math.random() * 0.5,
+      paso: { fase: Math.random() * 6, mov: 1, corre: 0, y: 0 }, acera: Math.random() < 0.5 ? 1 : -1,
+    });
+  }
+  for (const a of agentes) colocarAgente(a, 1);
+}
+
+// Al llegar a un punto de la calle: seguir, doblar en el cruce o dar la vuelta si no hay salida
+function elegirSiguiente(a) {
+  const puntos = vias[a.via].puntos;
+  const sigue = a.i + a.sentido >= 0 && a.i + a.sentido < puntos.length;
+  const opciones = [];
+  for (const c of cruces.get(claveCruce(puntos[a.i])) ?? []) {
+    if (c.via === a.via) continue;
+    const otra = vias[c.via];
+    if (a.tipo !== "peaton" && !otra.carro) continue;
+    if (a.tipo === "peaton" && /^(motorway|trunk)/.test(otra.tipo)) continue;
+    for (const sentido of [1, -1]) {
+      if (c.i + sentido >= 0 && c.i + sentido < otra.puntos.length) opciones.push({ via: c.via, i: c.i, sentido });
+    }
+  }
+  if (sigue && (!opciones.length || Math.random() < 0.62)) return;
+  if (opciones.length) Object.assign(a, opciones[Math.floor(Math.random() * opciones.length)]);
+  else a.sentido = -a.sentido;
+}
+
+function colocarAgente(a, giro) {
+  const puntos = vias[a.via].puntos;
+  const A = puntos[a.i], B = puntos[a.i + a.sentido];
+  const largo = Math.hypot(B[0] - A[0], B[1] - A[1]) || 0.01;
+  const ux = (B[0] - A[0]) / largo, uz = (B[1] - A[1]) / largo;
+  const ancho = vias[a.via].ancho;
+  // los vehículos van por su carril derecho; los peatones, por el borde de la calle
+  const lado = a.tipo === "peaton" ? a.acera * (ancho > 3 ? ancho / 2 + 0.5 : 0.4) : Math.min(ancho / 4, 2.2);
+  a.x = A[0] + (B[0] - A[0]) * a.t - uz * lado;
+  a.z = A[1] + (B[1] - A[1]) * a.t + ux * lado;
+  a.ux = ux; a.uz = uz;
+  a.grupo.position.set(a.x, 0, a.z);
+  // a pie solo se dibuja lo cercano; desde arriba, todo
+  a.grupo.visible = modo !== "pie" || Math.hypot(a.x - persona.x, a.z - persona.z) < 280;
+  girarHacia(a.grupo, Math.atan2(ux, uz), giro);
+}
+
+// Mantiene la calle con vida cerca de la persona: quien se aleja demasiado reaparece en una
+// calle cercana, fuera de la vista inmediata
+let ultimoReparto = 0;
+function acercarAgentes(ahora) {
+  if (modo !== "pie" || ahora - ultimoReparto < 1500) return;
+  ultimoReparto = ahora;
+  const cerca = (n) => vias[n].puntos.some((q) => {
+    const d = Math.hypot(q[0] - persona.x, q[1] - persona.z);
+    return d > 45 && d < 230;
+  });
+  let deCarro = null, dePeaton = null;
+  for (const a of agentes) {
+    if (Math.hypot(a.x - persona.x, a.z - persona.z) < 300) continue;
+    if (!deCarro) {
+      const candidatas = vias.map((_, n) => n).filter(cerca);
+      deCarro = candidatas.filter((n) => vias[n].carro);
+      dePeaton = candidatas.filter((n) => !/^(motorway|trunk)/.test(vias[n].tipo));
+    }
+    const lista = a.tipo === "peaton" ? dePeaton : deCarro;
+    if (!lista.length) continue;
+    ponerEnVia(a, lista);
+    colocarAgente(a, 1);
+  }
+}
+
+function moverAgentes(dt) {
+  if (!agentes.length) return;
+  acercarAgentes(performance.now());
+  // el agua frena a todos: con 15 cm los carros van lentos y con 40 cm se quedan varados
+  const frenoCarro = nivelAgua < 0.15 ? 1 : nivelAgua < 0.4 ? 0.35 : 0;
+  const frenoPeaton = Math.max(0.25, 1 - nivelAgua / 1.3);
+  for (const a of agentes) {
+    let rapidez = a.rapidez * (a.tipo === "peaton" ? frenoPeaton : frenoCarro);
+    if (a.tipo !== "peaton" && rapidez > 0) {
+      // frena si tiene delante a la persona o a otro vehículo
+      const obstaculos = modo === "pie" ? [persona, ...agentes] : agentes;
+      for (const o of obstaculos) {
+        if (o === a || o.tipo === "peaton") continue;
+        const dx = o.x - a.x, dz = o.z - a.z;
+        const distancia = Math.hypot(dx, dz);
+        const margen = a.tipo === "bus" ? 14 : 9;
+        if (distancia < margen && distancia > 0.01 && (dx * a.ux + dz * a.uz) / distancia > 0.75) {
+          if (o === persona || o.ux * a.ux + o.uz * a.uz > 0.3) { rapidez = 0; break; }
+        }
+      }
+    }
+    let resto = rapidez * dt;
+    for (let k = 0; k < 4 && resto > 0; k++) {
+      const puntos = vias[a.via].puntos;
+      const A = puntos[a.i], B = puntos[a.i + a.sentido];
+      const largo = Math.hypot(B[0] - A[0], B[1] - A[1]) || 0.01;
+      const falta = (1 - a.t) * largo;
+      if (resto < falta) { a.t += resto / largo; resto = 0; }
+      else { resto -= falta; a.i += a.sentido; a.t = 0; elegirSiguiente(a); }
+    }
+    colocarAgente(a, dt * (a.tipo === "peaton" ? 8 : 5));
+    if (a.tipo === "peaton") {
+      a.paso.fase += rapidez * dt * (Math.PI * 2) / 1.45;
+      moverFigura(a.figura, a.paso);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- lluvia
+function crearGotas() {
+  const cantidad = 1800, posiciones = new Float32Array(cantidad * 6);
+  for (let n = 0; n < cantidad; n++) {
+    const x = (Math.random() - 0.5) * 70, y = Math.random() * 45, z = (Math.random() - 0.5) * 70;
+    posiciones.set([x, y, z, x + 0.12, y - 1.1, z], n * 6);
+  }
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
+  const lineas = new THREE.LineSegments(geometria, new THREE.LineBasicMaterial({
+    color: 0xdfeaf5, transparent: true, opacity: 0, depthWrite: false,
+  }));
+  lineas.frustumCulled = false;
+  lineas.visible = false;
+  lineas.renderOrder = 4;
+  return lineas;
+}
+
+function empezarLluvia() {
+  const lugar = lugarActual();
+  const sector = lugar ? aguaDeLaSimulacion(lugar) : null;
+  ponerAgua(0);
+  lluvia.activa = true;
+  lluvia.subiendo = true;
+  lluvia.bajando = false;
+  // sube hasta la lámina de la simulación; sin sector cercano se usa una crecida de práctica de 60 cm
+  lluvia.objetivo = Math.max(0.3, sector ? sector.profundidad_max_cm / 100 : 0.6);
+  lluvia.origen = sector ? `la simulación de ${sector.nombre}` : "una crecida de práctica";
+  marcarLluvia();
+}
+
+function pararLluvia() {
+  lluvia.activa = false;
+  lluvia.subiendo = false;
+  lluvia.bajando = true;
+  marcarLluvia();
+}
+
+function marcarLluvia() {
+  const boton = $("#ciudad-llover");
+  boton.textContent = lluvia.activa ? "Detener la lluvia" : "Simular lluvia";
+  boton.classList.toggle("activo", lluvia.activa);
+  $("#ciudad-lluvia-estado").textContent = lluvia.activa
+    ? `Llueve: el agua sube hasta ${numero(Math.round(lluvia.objetivo * 100))} cm, según ${lluvia.origen}.`
+    : lluvia.bajando ? "Dejó de llover: el agua baja poco a poco." : "";
+}
+
+function avanzarLluvia(dt) {
+  lluvia.fuerza += ((lluvia.activa ? 1 : 0) - lluvia.fuerza) * Math.min(1, dt * 0.9);
+  const f = lluvia.fuerza;
+  gotas.visible = f > 0.02;
+  if (gotas.visible) {
+    gotas.material.opacity = 0.55 * f;
+    gotas.position.set(camara.position.x, Math.max(0, camara.position.y - 18), camara.position.z);
+    const pos = gotas.geometry.attributes.position.array;
+    const caida = 38 * dt;
+    for (let n = 0; n < pos.length; n += 6) {
+      pos[n + 1] -= caida; pos[n + 4] -= caida;
+      if (pos[n + 4] < 0) { pos[n + 1] += 45; pos[n + 4] += 45; }
+    }
+    gotas.geometry.attributes.position.needsUpdate = true;
+  }
+  // cielo, niebla, luz y suelo mojado
+  escena.background.copy(CIELO_SECO).lerp(CIELO_LLUVIA, f);
+  escena.fog.color.copy(escena.background);
+  escena.fog.near = 900 - 650 * f;
+  escena.fog.far = 3400 - 2300 * f;
+  luzCielo.intensity = 1.05 - 0.3 * f;
+  sol.intensity = 1.55 - 1.05 * f;
+  const suelo = grupo.getObjectByName("suelo");
+  if (suelo) suelo.material.color.copy(SUELO_SECO).lerp(SUELO_MOJADO, f);
+  // el agua sube mientras llueve (unos 50 segundos hasta el máximo) y baja cuando para
+  if (lluvia.subiendo && f > 0.5) {
+    const nuevo = Math.min(lluvia.objetivo, nivelAgua + (lluvia.objetivo / 50) * dt);
+    ponerAgua(nuevo, true);
+    if (nuevo >= lluvia.objetivo) lluvia.subiendo = false;
+  } else if (lluvia.bajando) {
+    const nuevo = Math.max(0, nivelAgua - 0.04 * dt);
+    ponerAgua(nuevo, true);
+    if (nuevo <= 0) { lluvia.bajando = false; marcarLluvia(); }
+  }
 }
 
 // ---------------------------------------------------------------- agua de la simulación
@@ -286,8 +803,9 @@ function aguaDeLaSimulacion(lugar) {
   return mejor && distancia < 1500 ? mejor : null;
 }
 
-function ponerAgua(metros) {
+function ponerAgua(metros, automatico = false) {
   nivelAgua = metros;
+  if (!automatico) { lluvia.subiendo = false; lluvia.bajando = false; }
   if (agua) {
     agua.visible = metros > 0.005;
     agua.position.y = metros;
@@ -319,16 +837,24 @@ async function construir(lugar) {
   marcarModo();
   iniciarAnimacion();
 
+  $("#ciudad-reintentar").hidden = true;
   try {
-    const elementos = await pedirOverpass(
-      latDeTesela(y0 + LADO), lngDeTesela(x0), latDeTesela(y0), lngDeTesela(x0 + LADO),
-    );
+    const clave = `${Z}-${x0}-${y0}`;
+    let validos = await leerGuardado(clave);
+    if (!validos) {
+      const elementos = await pedirOverpass(
+        latDeTesela(y0 + LADO), lngDeTesela(x0), latDeTesela(y0), lngDeTesela(x0 + LADO),
+      );
+      validos = elementos.filter((e) => e.type === "way" && e.tags && Array.isArray(e.geometry));
+      if (validos.length) guardarDescarga(clave, validos);
+    }
     if (numero_pedido !== pedido) return;
-    const validos = elementos.filter((e) => e.type === "way" && e.tags && Array.isArray(e.geometry));
     const edificios = validos.filter((e) => e.tags.building);
     const calles = validos.filter((e) => e.tags.highway);
     construirCalles(calles, aMetros);
     construirEdificios(edificios, aMetros);
+    construirMinimapa(calles, aMetros);
+    poblar();
     cargado = { lat: lugar.lat, lng: lugar.lng };
     $("#ciudad-conteo").textContent = `${numero(huellas.length)} edificios · ${numero(calles.length)} tramos de calle`;
     estadoCarga(huellas.length < 5
@@ -339,10 +865,29 @@ async function construir(lugar) {
       ? `Simulación: ${sector.nombre}, hasta ${numero(sector.profundidad_max_cm)} cm`
       : "Mueva el control para probar un nivel de agua";
     ponerAgua(sector ? sector.profundidad_max_cm / 100 : 0);
+    // se empieza ya caminando, en la calle libre más cercana al centro
+    if (huellas.length >= 5) {
+      // punto de calle más cercano al centro, mirando a lo largo de la calle
+      let inicio = [0, 0], siguiente = null, menor = Infinity;
+      for (const v of vias) {
+        if (!v.carro) continue;
+        v.puntos.forEach((q, i) => {
+          const d = Math.hypot(q[0], q[1]);
+          if (d < menor) { menor = d; inicio = q; siguiente = v.puntos[i + 1] ?? v.puntos[i - 1]; }
+        });
+      }
+      persona.rumbo = siguiente ? Math.atan2(siguiente[0] - inicio[0], siguiente[1] - inicio[1]) : Math.PI + 0.6;
+      persona.giro = persona.rumbo + Math.PI;
+      bajarA(inicio[0], inicio[1]);
+      ultimoReparto = 0;
+    }
   } catch {
     if (numero_pedido !== pedido) return;
-    $("#ciudad-conteo").textContent = "Sin datos";
-    estadoCarga("No se pudieron descargar los edificios. El servidor de OpenStreetMap puede estar ocupado; intente de nuevo en un momento.", true);
+    $("#ciudad-conteo").textContent = "Edificios sin descargar";
+    estadoCarga("El servidor de OpenStreetMap está ocupado y no entregó los edificios. Puede caminar sobre la imagen satelital y pulsar «Reintentar».", true);
+    $("#ciudad-reintentar").hidden = false;
+    persona.giro = 0.6; persona.rumbo = Math.PI + 0.6;
+    bajarA(0, 0);
   }
 }
 
@@ -367,7 +912,7 @@ function bajarA(x, z) {
     for (let k = 0; k < 8; k++) {
       const px = x + Math.cos((k * Math.PI) / 4) * radio, pz = z + Math.sin((k * Math.PI) / 4) * radio;
       if (!dentroDeEdificio(px, pz)) {
-        persona.x = px; persona.z = pz; persona.inclinacion = 0;
+        persona.x = px; persona.z = pz; persona.y = 0; persona.vy = 0; persona.inclinacion = 0;
         modo = "pie";
         marcarModo();
         return;
@@ -378,36 +923,113 @@ function bajarA(x, z) {
 
 function marcarModo() {
   $$("[data-modo-ciudad]").forEach((b) => b.classList.toggle("activo", b.dataset.modoCiudad === modo));
-  $("#ciudad-mando").hidden = modo !== "pie";
-  $("#ciudad-ayuda").textContent = modo === "pie"
-    ? "Camine con las flechas o W A S D. Arrastre para mirar alrededor."
-    : "Arrastre para girar y use la rueda para acercar. Toque una calle para bajar a caminar.";
+  const pie = modo === "pie";
+  $("#ciudad-mando").hidden = !pie;
+  $("#ciudad-teclas").hidden = !pie;
+  $("#ciudad-velocidad").hidden = !pie;
+  $("#ciudad-minimapa").hidden = !pie;
+  $("#ciudad-ayuda").hidden = pie;
+  $("#ciudad-ayuda").textContent = "Arrastre para girar y use la rueda para acercar. Toque una calle para bajar a caminar.";
+  ajustarSombras();
 }
+
+// La sombra del sol se concentra alrededor de la persona al caminar y cubre el barrio desde arriba
+function ajustarSombras() {
+  if (!sol) return;
+  const medio = modo === "pie" ? 75 : 700;
+  const c = sol.shadow.camera;
+  c.left = -medio; c.right = medio; c.top = medio; c.bottom = -medio;
+  c.near = 1; c.far = 1400;
+  c.updateProjectionMatrix();
+}
+
+const tiene = (...t) => t.some((k) => teclas.has(k));
 
 function avanzar(dt) {
   if (modo !== "pie") return;
-  const tiene = (...t) => t.some((k) => teclas.has(k));
-  if (tiene("arrowleft", "girar-izq")) persona.giro += 1.6 * dt;
-  if (tiene("arrowright", "girar-der")) persona.giro -= 1.6 * dt;
+  if (tiene("arrowleft", "girar-izq")) persona.giro += 1.8 * dt;
+  if (tiene("arrowright", "girar-der")) persona.giro -= 1.8 * dt;
   let adelante = 0, lado = 0;
   if (tiene("w", "arrowup", "adelante")) adelante += 1;
   if (tiene("s", "arrowdown", "atras")) adelante -= 1;
   if (tiene("a")) lado -= 1;
   if (tiene("d")) lado += 1;
-  if (!adelante && !lado) return;
-  const paso = (teclas.has("shift") ? 16 : 6) * dt;
-  const sen = Math.sin(persona.giro), cos = Math.cos(persona.giro);
-  const dx = (-sen * adelante + cos * lado) * paso;
-  const dz = (-cos * adelante - sen * lado) * paso;
-  const dentro = (x, z) => x > limites.oeste + 2 && x < limites.este - 2 && z > limites.norte + 2 && z < limites.sur - 2;
-  if (dentro(persona.x + dx, persona.z) && !dentroDeEdificio(persona.x + dx, persona.z)) persona.x += dx;
-  if (dentro(persona.x, persona.z + dz) && !dentroDeEdificio(persona.x, persona.z + dz)) persona.z += dz;
+
+  // salto
+  if (tiene(" ", "saltar") && persona.y <= 0) persona.vy = SALTO;
+  if (persona.y > 0 || persona.vy > 0) {
+    persona.vy -= GRAVEDAD * dt;
+    persona.y = Math.max(0, persona.y + persona.vy * dt);
+    if (persona.y === 0) persona.vy = 0;
+  }
+
+  const seMueve = adelante !== 0 || lado !== 0;
+  const corriendo = seMueve && tiene("shift", "correr");
+  // el agua frena: con el agua a la cintura casi no se avanza
+  const freno = Math.max(0.22, 1 - nivelAgua / 1.3);
+  const rapidez = seMueve ? (corriendo ? VEL_CORRER : VEL_CAMINAR) * camaraPie.ritmo * freno : 0;
+  let recorrido = 0;
+  if (seMueve) {
+    const norma = Math.hypot(adelante, lado);
+    const sen = Math.sin(persona.giro), cos = Math.cos(persona.giro);
+    const ux = (-sen * adelante + cos * lado) / norma, uz = (-cos * adelante - sen * lado) / norma;
+    persona.rumbo = Math.atan2(ux, uz);
+    const dx = ux * rapidez * dt, dz = uz * rapidez * dt;
+    const libre = (x, z) => x > limites.oeste + 2 && x < limites.este - 2 && z > limites.norte + 2 && z < limites.sur - 2
+      && !dentroDeEdificio(x, z);
+    const x0 = persona.x, z0 = persona.z;
+    if (libre(persona.x + dx, persona.z)) persona.x += dx;
+    if (libre(persona.x, persona.z + dz)) persona.z += dz;
+    recorrido = Math.hypot(persona.x - x0, persona.z - z0);
+  }
+  const suave = Math.min(1, dt * 9);
+  persona.mov += ((recorrido > 0 ? 1 : 0) - persona.mov) * suave;
+  persona.corre += ((corriendo ? 1 : 0) - persona.corre) * suave;
+  persona.fase += recorrido * (Math.PI * 2) / (1.45 + 1.5 * persona.corre);
+  persona.velocidad += ((dt > 0 ? recorrido / dt : 0) - persona.velocidad) * Math.min(1, dt * 6);
+}
+
+function pintarVelocidad() {
+  if (modo !== "pie") return;
+  const kmh = persona.velocidad * 3.6;
+  $("#ciudad-kmh").textContent = numero(Math.round(kmh));
+  const cm = nivelAgua * 100;
+  $("#ciudad-andar").textContent = persona.y > 0.02 ? "Saltando"
+    : kmh < 0.4 ? "De pie"
+      : cm >= 10 ? (cm < 25 ? "Con agua en los tobillos" : cm < 55 ? "Con agua a la rodilla" : "Con agua a la cintura")
+        : persona.corre > 0.5 ? "Corriendo" : "Caminando";
+}
+
+// Altura del edificio que ocupa un punto, o 0 si es calle
+function alturaEdificio(x, z) {
+  for (const h of huellas) {
+    if (x < h.minX || x > h.maxX || z < h.minZ || z > h.maxZ) continue;
+    let dentro = false;
+    const p = h.puntos;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      if ((p[i][1] > z) !== (p[j][1] > z)
+        && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) dentro = !dentro;
+    }
+    if (dentro) return h.altura;
+  }
+  return 0;
 }
 
 function colocarCamara() {
-  if (modo === "pie") {
-    camara.position.set(persona.x, Math.max(OJOS, nivelAgua + 0.35), persona.z);
+  if (modo === "pie" && camaraPie.primera) {
+    camara.position.set(persona.x, Math.max(OJOS, nivelAgua + 0.35) + persona.y, persona.z);
     camara.rotation.set(persona.inclinacion, persona.giro, 0);
+  } else if (modo === "pie") {
+    // cámara detrás de la persona; si una pared se interpone, se acerca
+    const e = camaraPie.elevacion;
+    const dirX = Math.sin(persona.giro) * Math.cos(e), dirY = Math.sin(e), dirZ = Math.cos(persona.giro) * Math.cos(e);
+    const ox = persona.x, oy = persona.y + 1.45, oz = persona.z;
+    let distancia = camaraPie.distancia;
+    for (let d = 0.6; d <= camaraPie.distancia; d += 0.4) {
+      if (alturaEdificio(ox + dirX * d, oz + dirZ * d) > oy + dirY * d) { distancia = Math.max(0.6, d - 0.5); break; }
+    }
+    camara.position.set(ox + dirX * distancia, Math.max(0.35, oy + dirY * distancia), oz + dirZ * distancia);
+    camara.lookAt(ox, oy, oz);
   } else {
     const { azimut, polar, distancia } = orbita;
     camara.position.set(
@@ -416,6 +1038,9 @@ function colocarCamara() {
     );
     camara.lookAt(0, 0, 0);
   }
+  const cx = modo === "pie" ? persona.x : 0, cz = modo === "pie" ? persona.z : 0;
+  sol.target.position.set(cx, 0, cz);
+  sol.position.set(cx - 260, 520, cz + 190);
 }
 
 function cuadro(ahora) {
@@ -423,8 +1048,13 @@ function cuadro(ahora) {
   const dt = Math.min(0.1, (ahora - ultimo) / 1000);
   ultimo = ahora;
   avanzar(dt);
+  animarPersonaje(dt);
+  moverAgentes(dt);
   colocarCamara();
+  avanzarLluvia(dt);
   renderer.render(escena, camara);
+  pintarMinimapa(ahora);
+  pintarVelocidad();
   requestAnimationFrame(cuadro);
 }
 
@@ -449,9 +1079,12 @@ function conectarControles() {
     const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
     arrastre = { x: e.clientX, y: e.clientY };
     movido += Math.abs(dx) + Math.abs(dy);
-    if (modo === "pie") {
+    if (modo === "pie" && camaraPie.primera) {
       persona.giro += dx * 0.004;
       persona.inclinacion = Math.max(-1.1, Math.min(1.1, persona.inclinacion + dy * 0.004));
+    } else if (modo === "pie") {
+      persona.giro -= dx * 0.005;
+      camaraPie.elevacion = Math.max(0.02, Math.min(1.25, camaraPie.elevacion + dy * 0.004));
     } else {
       orbita.azimut -= dx * 0.006;
       orbita.polar = Math.max(0.15, Math.min(1.45, orbita.polar - dy * 0.005));
@@ -468,6 +1101,7 @@ function conectarControles() {
       const toque = suelo && rayo.intersectObject(suelo)[0];
       if (toque) {
         persona.giro = Math.atan2(camara.position.x - toque.point.x, camara.position.z - toque.point.z);
+        persona.rumbo = persona.giro + Math.PI;
         bajarA(toque.point.x, toque.point.z);
       }
     }
@@ -475,18 +1109,25 @@ function conectarControles() {
   });
   lienzo.addEventListener("pointercancel", () => { arrastre = null; });
   lienzo.addEventListener("wheel", (e) => {
-    if (modo !== "aereo") return;
     e.preventDefault();
-    orbita.distancia = Math.max(60, Math.min(1100, orbita.distancia * (e.deltaY > 0 ? 1.12 : 0.89)));
+    const factor = e.deltaY > 0 ? 1.12 : 0.89;
+    if (modo === "aereo") orbita.distancia = Math.max(60, Math.min(1100, orbita.distancia * factor));
+    else camaraPie.distancia = Math.max(2.2, Math.min(16, camaraPie.distancia * factor));
   }, { passive: false });
 
   const escribiendo = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range";
   window.addEventListener("keydown", (e) => {
     if (!animando || modo !== "pie" || escribiendo(e)) return;
     const tecla = e.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "shift"].includes(tecla)) {
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "shift", " "].includes(tecla)) {
       teclas.add(tecla);
-      if (tecla.startsWith("arrow")) e.preventDefault();
+      if (tecla.startsWith("arrow") || tecla === " ") e.preventDefault();
+    } else if (tecla === "c" && !e.repeat) {
+      camaraPie.primera = !camaraPie.primera;
+    } else if (tecla === "l" && !e.repeat) {
+      if (lluvia.activa) pararLluvia(); else empezarLluvia();
+    } else if ((tecla === "+" || tecla === "-") && !e.repeat) {
+      cambiarRitmo(tecla === "+" ? 1 : -1);
     }
   });
   window.addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
@@ -499,6 +1140,11 @@ function conectarControles() {
     b.addEventListener("pointerleave", soltar);
     b.addEventListener("pointercancel", soltar);
   });
+}
+
+function cambiarRitmo(paso) {
+  camaraPie.ritmo = Math.max(1, Math.min(4, camaraPie.ritmo + paso));
+  $("#ciudad-ritmo").textContent = `×${camaraPie.ritmo}`;
 }
 
 // ---------------------------------------------------------------- inicio
@@ -527,6 +1173,10 @@ export function iniciarCiudad3D() {
     else { modo = "aereo"; marcarModo(); }
   }));
   $("#ciudad-agua").addEventListener("input", (e) => ponerAgua(Number(e.target.value) / 100));
+  $$("[data-ritmo]").forEach((b) => b.addEventListener("click", () => cambiarRitmo(Number(b.dataset.ritmo))));
+  $("#ciudad-camara").addEventListener("click", () => { camaraPie.primera = !camaraPie.primera; });
+  $("#ciudad-reintentar").addEventListener("click", () => { cargado = null; abrir(); });
+  $("#ciudad-llover").addEventListener("click", () => { if (lluvia.activa) pararLluvia(); else empezarLluvia(); });
   escuchar("vista:mostrada", (id) => {
     if (id === "vista-terreno" && !$("#ciudad-escena").hidden) abrir();
   });

@@ -82,3 +82,38 @@
   .ciudad-ayuda { display: none; }
   .ciudad-mando { bottom: 14px; }
 }
+
+/* Ciudad a pie: persona que camina, minimapa, velocímetro y teclas */
+.ciudad-minimapa { position: absolute; z-index: 2; top: 14px; right: 14px; width: 176px; height: 176px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: var(--vidrio-sombra); background: #16212e; }
+.ciudad-minimapa[hidden], .ciudad-velocidad[hidden], .ciudad-teclas[hidden] { display: none; }
+.ciudad-velocidad { position: absolute; z-index: 2; top: 204px; right: 14px; width: 176px; padding: 10px 14px; border-radius: 16px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 6px; }
+.ciudad-velocidad strong { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ciudad-velocidad span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.ciudad-velocidad em { grid-column: 1 / -1; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1a73e8; margin-top: 4px; }
+[data-tema="oscuro"] .ciudad-velocidad em { color: #8ab4f8; }
+.ciudad-ritmo { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.ciudad-ritmo button { width: 26px; height: 24px; border-radius: 8px; border: 1px solid var(--vidrio-borde); background: rgba(127, 127, 127, 0.16); color: inherit; font-weight: 700; line-height: 1; }
+.ciudad-ritmo b { min-width: 34px; text-align: center; padding: 3px 0; border-radius: 8px; background: #1a73e8; color: #fff; font-size: 12px; }
+.ciudad-teclas { position: absolute; z-index: 2; left: 14px; bottom: 14px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; max-width: calc(100% - 380px); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); font-size: 12px; pointer-events: none; }
+.ciudad-teclas kbd { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); color: #0b1728; font: 700 12px/1 inherit; text-shadow: none; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.teclas-wasd { display: grid; grid-template-columns: repeat(3, 34px); gap: 5px; }
+.teclas-wasd kbd { min-width: 0; width: 34px; height: 32px; }
+.teclas-wasd kbd:first-child { grid-column: 2; }
+.ciudad-teclas ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, auto); gap: 6px 16px; }
+.ciudad-teclas li { display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.ciudad-teclas button { pointer-events: auto; display: flex; align-items: center; gap: 6px; border: none; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-shadow: inherit; padding: 0; cursor: pointer; }
+.ciudad-teclas p { flex-basis: 100%; margin: 0; opacity: 0.9; }
+/* Con teclado se muestran las teclas; en pantallas táctiles, los botones */
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) { .ciudad-mando { display: none; } }
+@media (hover: none), (pointer: coarse), (max-width: 860px) {
+  .ciudad-teclas { display: none; }
+  .ciudad-minimapa { width: 104px; height: 104px; top: 10px; right: 10px; }
+  .ciudad-velocidad { top: 122px; right: 10px; width: 104px; padding: 6px 8px; }
+  .ciudad-velocidad strong { font-size: 20px; }
+  .ciudad-velocidad em { font-size: 10px; }
+  .ciudad-ritmo { display: none; }
+}
+.ciudad-llover { margin-top: 8px; justify-self: start; font-weight: 700; }
+.ciudad-llover.activo { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+#ciudad-lluvia-estado:empty { display: none; }
+.teclas-wasd kbd:nth-child(2) { grid-column: 1; }

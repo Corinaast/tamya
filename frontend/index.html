@@ -718,6 +718,7 @@
           <button class="boton-chip" data-lugar="cotopaxi">Cotopaxi</button>
           <button class="boton-chip" data-lugar="chimborazo">Chimborazo</button>
           <button class="boton-chip" data-lugar="quilotoa">Quilotoa</button>
+          <button class="boton-chip" data-lugar="guayaquil">Guayaquil</button>
           <button class="boton-chip" data-lugar="ecuador">Todo el Ecuador</button>
         </div>
         <div class="grupo-botones solo-terreno" role="group" aria-label="Imagen del terreno">
@@ -783,6 +784,30 @@
             <button class="vidrio" data-andar="atras" aria-label="Retroceder">▼</button>
           </div>
           <button class="vidrio" data-andar="girar-der" aria-label="Girar a la derecha">▶</button>
+          <div>
+            <button class="vidrio" data-andar="correr" aria-label="Correr mientras se mantiene pulsado">»</button>
+            <button class="vidrio" data-andar="saltar" aria-label="Saltar">⤒</button>
+          </div>
+        </div>
+        <canvas id="ciudad-minimapa" class="ciudad-minimapa" width="176" height="176" aria-label="Minimapa de las calles cercanas" hidden></canvas>
+        <div class="ciudad-velocidad vidrio" id="ciudad-velocidad" hidden>
+          <strong id="ciudad-kmh">0</strong><span>km/h</span>
+          <em id="ciudad-andar" role="status">De pie</em>
+          <div class="ciudad-ritmo" role="group" aria-label="Velocidad del recorrido">
+            <button data-ritmo="-1" aria-label="Más lento">−</button><b id="ciudad-ritmo">×1</b><button data-ritmo="1" aria-label="Más rápido">+</button>
+          </div>
+        </div>
+        <div class="ciudad-teclas" id="ciudad-teclas" hidden>
+          <div class="teclas-wasd" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+          <ul>
+            <li><kbd>Shift</kbd> Correr</li>
+            <li><kbd>Espacio</kbd> Saltar</li>
+            <li><kbd>+</kbd><kbd>−</kbd> Velocidad</li>
+            <li><kbd>Rueda</kbd> Zoom</li>
+            <li><kbd>L</kbd> Lluvia</li>
+            <li><button id="ciudad-camara" type="button"><kbd>C</kbd> Cámara</button></li>
+          </ul>
+          <p>Arrastre para mirar alrededor</p>
         </div>
         <div class="terreno-ficha ciudad-ficha vidrio" aria-live="polite">
           <strong id="ciudad-nombre">Ciudad</strong>
@@ -792,10 +817,13 @@
           </label>
           <small id="ciudad-agua-altura">Calle seca</small>
           <small id="ciudad-agua-origen"></small>
+          <button id="ciudad-llover" class="boton-chip ciudad-llover" type="button">Simular lluvia</button>
+          <small id="ciudad-lluvia-estado" role="status"></small>
+          <button id="ciudad-reintentar" class="boton-chip" type="button" hidden>Reintentar descarga</button>
         </div>
         <p id="ciudad-ayuda" class="ciudad-ayuda vidrio"></p>
       </div>
-      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
+      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Los peatones, carros y buses son figurantes que recorren las calles reales; no representan el tránsito del momento. Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
       <p class="terreno-fuentes solo-terreno">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
     </section>
 

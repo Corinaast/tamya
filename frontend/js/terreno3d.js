@@ -27,6 +27,7 @@ const LUGARES = {
   cotopaxi: { nombre: "Volcán Cotopaxi", lat: -0.6838, lng: -78.4372, alcance: "canton" },
   chimborazo: { nombre: "Volcán Chimborazo", lat: -1.4692, lng: -78.8175, alcance: "canton" },
   quilotoa: { nombre: "Laguna del Quilotoa", lat: -0.8595, lng: -78.9035, alcance: "ciudad" },
+  guayaquil: { nombre: "Guayaquil · Malecón 2000", lat: -2.1949, lng: -79.8812, alcance: "barrio" },
   ecuador: { nombre: "Ecuador continental", lat: -1.6, lng: -78.6, alcance: "pais" },
 };
 
