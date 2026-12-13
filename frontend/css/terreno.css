@@ -85,7 +85,18 @@
 
 /* Ciudad a pie: persona que camina, minimapa, velocímetro y teclas */
 .ciudad-minimapa { position: absolute; z-index: 2; top: 14px; right: 14px; width: 176px; height: 176px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: var(--vidrio-sombra); background: #16212e; }
-.ciudad-minimapa[hidden], .ciudad-velocidad[hidden], .ciudad-teclas[hidden] { display: none; }
+.ciudad-minimapa[hidden], .ciudad-velocidad[hidden], .ciudad-teclas[hidden], .ciudad-refugio[hidden] { display: none; }
+.ciudad-refugio { position: absolute; z-index: 2; top: 310px; right: 14px; width: 176px; padding: 10px 14px; border-radius: 16px; display: grid; gap: 2px; border-left: 5px solid #21c46b; }
+.ciudad-refugio span { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0f8f4b; }
+[data-tema="oscuro"] .ciudad-refugio span { color: #5fe3a1; }
+.ciudad-refugio strong { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.ciudad-refugio small { font-size: 11.5px; opacity: 0.85; }
+.ciudad-refugio.urgente { border-left-color: #e84c4c; animation: refugio-pulso 1.1s ease-in-out infinite; }
+.ciudad-refugio.urgente span, [data-tema="oscuro"] .ciudad-refugio.urgente span { color: #e84c4c; }
+.ciudad-refugio.a-salvo { background: #0f8f4b; color: #fff; border-left-color: #fff; }
+.ciudad-refugio.a-salvo span, [data-tema="oscuro"] .ciudad-refugio.a-salvo span { color: #d6ffe9; }
+@keyframes refugio-pulso { 50% { box-shadow: 0 0 0 5px rgba(232, 76, 76, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .ciudad-refugio.urgente { animation: none; } }
 .ciudad-velocidad { position: absolute; z-index: 2; top: 204px; right: 14px; width: 176px; padding: 10px 14px; border-radius: 16px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 6px; }
 .ciudad-velocidad strong { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
 .ciudad-velocidad span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
@@ -111,6 +122,10 @@
   .ciudad-velocidad { top: 122px; right: 10px; width: 104px; padding: 6px 8px; }
   .ciudad-velocidad strong { font-size: 20px; }
   .ciudad-velocidad em { font-size: 10px; }
+  .ciudad-refugio { top: 214px; right: 10px; width: 104px; padding: 6px 8px; border-radius: 12px; }
+  .ciudad-refugio span { font-size: 9px; }
+  .ciudad-refugio strong { font-size: 11px; }
+  .ciudad-refugio small { font-size: 9.5px; }
   .ciudad-ritmo { display: none; }
 }
 .ciudad-llover { margin-top: 8px; justify-self: start; font-weight: 700; }

@@ -38,7 +38,7 @@ let nivelAgua = 0;         // metros
 let ultimo = 0;
 let animando = false;
 const teclas = new Set();
-const persona = { x: 0, y: 0, z: 0, vy: 0, giro: 0, inclinacion: 0, rumbo: 0, fase: 0, mov: 0, corre: 0, velocidad: 0 };
+const persona = { x: 0, y: 0, z: 0, piso: 0, vy: 0, giro: 0, inclinacion: 0, rumbo: 0, fase: 0, mov: 0, corre: 0, velocidad: 0 };
 const camaraPie = { elevacion: 0.24, distancia: 5.2, primera: false, ritmo: 1 };
 let personaje = null;      // figura que camina: modelo articulado o, si no carga, figura de piezas
 let modeloPersona = null;  // modelo humano animado {escena, caminar, reposo, escala, base}
@@ -56,9 +56,21 @@ const SUELO_SECO = new THREE.Color(0xffffff), SUELO_MOJADO = new THREE.Color(0x8
 const ROPA = [0xd9463e, 0xf2b632, 0x3fa46a, 0x8a5cd6, 0xf28a3c, 0xe8e8e8, 0x2f6fd0, 0xd65c9a, 0x3bb7b0];
 const PANTALONES = [0x1f2f52, 0x3a3a3a, 0x5a4632, 0x2c4a3a, 0x6b7280, 0xe6c9d8, 0xd9d2c0];
 const PIELES = [0x7a4526, 0x9c6238, 0xb9794a, 0x5e3620, 0xc98a5e];
-const CARROS = [0xd8dde3, 0x2b2f36, 0xb3261e, 0x1f5fbf, 0xf2c230, 0x8a8f96, 0xffffff, 0x2e7d4f];
-const BUSES = [0x1976d2, 0xd32f2f, 0x2e9e5b];
+const CARROS = [0xf2c230, 0xd8dde3, 0xf2c230, 0x2b2f36, 0xb3261e, 0xf2c230, 0x1f5fbf, 0x8a8f96, 0xf2c230, 0xffffff, 0x2e7d4f];
+const BUSES = [0x1976d2, 0x1976d2, 0xd32f2f, 0x1565c0, 0x2e9e5b];
 let sol = null;
+let refugios = [];         // zonas seguras {x, z, nombre, motivo}
+let flechaRefugio = null;  // flecha que flota sobre la persona y apunta al refugio más cercano
+let refugioCerca = null;   // {refugio, distancia, aSalvo}
+const ALTO_REFUGIO = 2.2;  // la plataforma queda por encima del nivel máximo de agua (2 m)
+const RADIO_REFUGIO = 9, RADIO_SECO = 5.5;
+const VERDE_REFUGIO = 0x21c46b;
+const USOS_REFUGIO = {
+  school: "Unidad educativa", college: "Instituto", university: "Universidad", hospital: "Hospital", clinic: "Centro de salud",
+  place_of_worship: "Iglesia", townhall: "Municipio", community_centre: "Casa comunal", fire_station: "Bomberos",
+  police: "Policía", public_building: "Edificio público", church: "Iglesia", cathedral: "Catedral", civic: "Edificio público",
+  public: "Edificio público", government: "Edificio público", sports_centre: "Coliseo",
+};
 let minimapa = null;       // lienzo con las calles y los edificios vistos desde arriba
 let ultimoMinimapa = 0;
 const orbita = { azimut: 0.6, polar: 0.95, distancia: 520 };
@@ -122,6 +134,8 @@ function crearEscena() {
   escena.add(vida);
   gotas = crearGotas();
   escena.add(gotas);
+  flechaRefugio = crearFlechaRefugio();
+  escena.add(flechaRefugio);
   conectarControles();
   new ResizeObserver(ajustarTamano).observe(contenedor);
   ajustarTamano();
@@ -280,6 +294,8 @@ function vaciar() {
     hijo.material?.dispose();
   }
   huellas = [];
+  refugios = [];
+  refugioCerca = null;
   agua = null;
   minimapa = null;
   vias = [];
@@ -459,7 +475,8 @@ function construirEdificios(edificios, aMetros) {
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
     }
-    huellas.push({ puntos, minX, maxX, minZ, maxZ, altura: Math.min(altura, 120) });
+    const uso = USOS_REFUGIO[e.tags.amenity] ?? USOS_REFUGIO[e.tags.building] ?? USOS_REFUGIO[e.tags.leisure] ?? null;
+    huellas.push({ puntos, minX, maxX, minZ, maxZ, altura: Math.min(altura, 120), uso, nombre: e.tags.name ?? null });
   }
   if (!posiciones.length) return;
   const geometria = new THREE.BufferGeometry();
@@ -478,6 +495,166 @@ function construirEdificios(edificios, aMetros) {
   const mallaTechos = new THREE.Mesh(geoTechos, new THREE.MeshLambertMaterial({ vertexColors: true }));
   mallaTechos.castShadow = true;
   grupo.add(mallaTechos);
+}
+
+// ---------------------------------------------------------------- refugios
+// Zonas seguras: junto a edificios de dos o más pisos (se prefieren escuelas, iglesias, hospitales y
+// edificios públicos) se levanta una plataforma que queda seca aunque suba el agua.
+function distanciaAVia(x, z) {
+  let menor = Infinity;
+  for (const v of vias) {
+    if (!v.carro) continue;
+    for (const q of v.puntos) {
+      const d = Math.hypot(q[0] - x, q[1] - z) - v.ancho / 2;
+      if (d < menor) menor = d;
+    }
+  }
+  return menor;
+}
+
+function lugarLibre(h) {
+  const cx = (h.minX + h.maxX) / 2, cz = (h.minZ + h.maxZ) / 2;
+  const margen = RADIO_REFUGIO + 4;
+  let mejor = null;
+  for (let k = 0; k < 12; k++) {
+    const ux = Math.cos((k * Math.PI) / 6), uz = Math.sin((k * Math.PI) / 6);
+    for (let t = 4; t <= 70; t += 2) {
+      const x = cx + ux * t, z = cz + uz * t;
+      if (x < limites.oeste + margen || x > limites.este - margen || z < limites.norte + margen || z > limites.sur - margen) break;
+      let libre = !dentroDeEdificio(x, z);
+      for (let a = 0; libre && a < 8; a++) {
+        libre = !dentroDeEdificio(x + Math.cos((a * Math.PI) / 4) * RADIO_SECO, z + Math.sin((a * Math.PI) / 4) * RADIO_SECO);
+      }
+      if (!libre) continue;
+      // mejor fuera de la calzada, pero cerca de una calle para poder llegar
+      const aVia = distanciaAVia(x, z);
+      const puntaje = (aVia >= RADIO_REFUGIO - 2 ? 0 : 60) + Math.max(0, aVia - 25) + t * 0.5;
+      if (!mejor || puntaje < mejor.puntaje) mejor = { x, z, puntaje };
+      break;
+    }
+  }
+  return mejor;
+}
+
+function texturaLetrero(titulo, detalle) {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = 512; lienzo.height = 192;
+  const ctx = lienzo.getContext("2d");
+  ctx.fillStyle = "#0f8f4b";
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 504, 184, 28);
+  ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = "800 74px Inter, Segoe UI, Arial, sans-serif";
+  ctx.fillText(titulo, 256, 92);
+  ctx.font = "600 34px Inter, Segoe UI, Arial, sans-serif";
+  ctx.fillText(detalle.length > 26 ? `${detalle.slice(0, 25)}…` : detalle, 256, 150);
+  const textura = new THREE.CanvasTexture(lienzo);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  return textura;
+}
+
+function construirRefugios() {
+  refugios = [];
+  const candidatos = huellas
+    .map((h) => ({ h, area: (h.maxX - h.minX) * (h.maxZ - h.minZ) }))
+    .filter(({ h, area }) => h.altura >= ALTO_PISO * 2 - 0.2 && area >= 120 && area <= 12000)
+    .map(({ h, area }) => ({ h, puntaje: (h.uso ? 1000 : 0) + Math.min(h.altura, 30) * 10 + Math.sqrt(area) }))
+    .sort((a, b) => b.puntaje - a.puntaje);
+  for (const { h } of candidatos) {
+    if (refugios.length >= 6) break;
+    const cx = (h.minX + h.maxX) / 2, cz = (h.minZ + h.maxZ) / 2;
+    if (refugios.some((r) => Math.hypot(r.cx - cx, r.cz - cz) < 170)) continue;
+    const lugar = lugarLibre(h);
+    if (!lugar) continue;
+    const pisos = Math.max(2, Math.round(h.altura / ALTO_PISO));
+    const nombre = h.nombre ?? h.uso ?? `Edificio de ${pisos} pisos`;
+    refugios.push({ x: lugar.x, z: lugar.z, cx, cz, nombre, motivo: h.uso ? `${h.uso} de ${pisos} pisos` : `${pisos} pisos de altura`, huella: h });
+
+    const plataforma = new THREE.Mesh(
+      new THREE.CylinderGeometry(RADIO_SECO, RADIO_REFUGIO, ALTO_REFUGIO, 40),
+      new THREE.MeshLambertMaterial({ color: VERDE_REFUGIO }),
+    );
+    plataforma.position.set(lugar.x, ALTO_REFUGIO / 2, lugar.z);
+    plataforma.castShadow = plataforma.receiveShadow = true;
+    grupo.add(plataforma);
+    const borde = new THREE.Mesh(
+      new THREE.RingGeometry(RADIO_SECO - 0.7, RADIO_SECO - 0.15, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    );
+    borde.rotation.x = -Math.PI / 2;
+    borde.position.set(lugar.x, ALTO_REFUGIO + 0.03, lugar.z);
+    grupo.add(borde);
+    const faro = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.1, 110, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x4dff9a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+    );
+    faro.position.set(lugar.x, ALTO_REFUGIO + 55, lugar.z);
+    grupo.add(faro);
+    const letrero = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaLetrero("REFUGIO", nombre), depthWrite: false, fog: false }));
+    letrero.scale.set(13, 4.9, 1);
+    letrero.position.set(lugar.x, ALTO_REFUGIO + 6.2, lugar.z);
+    grupo.add(letrero);
+    // techo del edificio seguro pintado de verde, para reconocerlo desde arriba
+    const techo = new THREE.Mesh(
+      new THREE.ShapeGeometry(new THREE.Shape(h.puntos.map(([x, z]) => new THREE.Vector2(x, -z)))),
+      new THREE.MeshBasicMaterial({ color: VERDE_REFUGIO, transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
+    );
+    techo.rotation.x = -Math.PI / 2;
+    techo.position.y = h.altura + 0.25;
+    grupo.add(techo);
+  }
+}
+
+// Altura del piso bajo un punto: 0 en la calle; sube por la rampa hasta lo alto del refugio
+function alturaPiso(x, z) {
+  for (const r of refugios) {
+    const d = Math.hypot(r.x - x, r.z - z);
+    if (d < RADIO_REFUGIO) return ALTO_REFUGIO * Math.min(1, (RADIO_REFUGIO - d) / (RADIO_REFUGIO - RADIO_SECO));
+  }
+  return 0;
+}
+
+function crearFlechaRefugio() {
+  const forma = new THREE.Shape();
+  forma.moveTo(0, 0.9); forma.lineTo(0.55, 0.1); forma.lineTo(0.2, 0.1); forma.lineTo(0.2, -0.7);
+  forma.lineTo(-0.2, -0.7); forma.lineTo(-0.2, 0.1); forma.lineTo(-0.55, 0.1); forma.closePath();
+  const geometria = new THREE.ShapeGeometry(forma);
+  geometria.rotateX(Math.PI / 2);     // acostada, con la punta hacia +Z
+  const flecha = new THREE.Mesh(geometria, new THREE.MeshBasicMaterial({ color: 0x35f08a, side: THREE.DoubleSide, fog: false }));
+  flecha.visible = false;
+  return flecha;
+}
+
+function seguirRefugio(ahora) {
+  let mejor = null, distancia = Infinity;
+  for (const r of refugios) {
+    const d = Math.hypot(r.x - persona.x, r.z - persona.z);
+    if (d < distancia) { distancia = d; mejor = r; }
+  }
+  const caja = $("#ciudad-refugio");
+  const visible = modo === "pie" && !!mejor;
+  caja.hidden = !visible;
+  flechaRefugio.visible = false;
+  if (!visible) { refugioCerca = null; return; }
+  const aSalvo = distancia <= RADIO_SECO + 0.4;
+  refugioCerca = { refugio: mejor, distancia, aSalvo };
+  if (!aSalvo && !camaraPie.primera) {
+    flechaRefugio.visible = true;
+    flechaRefugio.position.set(persona.x, persona.y + 2.55 + Math.sin(ahora / 260) * 0.08, persona.z);
+    flechaRefugio.rotation.y = Math.atan2(mejor.x - persona.x, mejor.z - persona.z);
+  }
+  const peligro = nivelAgua >= 0.25 || lluvia.activa;
+  caja.classList.toggle("a-salvo", aSalvo);
+  caja.classList.toggle("urgente", !aSalvo && peligro);
+  $("#ciudad-refugio-titulo").textContent = aSalvo ? "A salvo en el refugio" : peligro ? "Vaya al refugio" : "Refugio más cercano";
+  $("#ciudad-refugio-nombre").textContent = mejor.nombre;
+  $("#ciudad-refugio-distancia").textContent = aSalvo
+    ? `Aquí el agua no llega · ${mejor.motivo}`
+    : `A ${numero(Math.round(Math.max(0, distancia - RADIO_SECO)))} m · siga la flecha verde`;
 }
 
 // Plano de las calles y los edificios para el minimapa
@@ -507,6 +684,18 @@ function construirMinimapa(calles, aMetros) {
       const [x, z] = aMetros(q.lon, q.lat);
       if (i) ctx.lineTo(px(x), py(z)); else ctx.moveTo(px(x), py(z));
     });
+    ctx.stroke();
+  }
+  for (const r of refugios) {
+    ctx.fillStyle = "#21c46b";
+    ctx.beginPath();
+    r.huella.puntos.forEach(([x, z], i) => (i ? ctx.lineTo(px(x), py(z)) : ctx.moveTo(px(x), py(z))));
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px(r.x), py(r.z), RADIO_REFUGIO * escala, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffffff";
     ctx.stroke();
   }
   minimapa = { lienzo, escala };
@@ -539,6 +728,22 @@ function pintarMinimapa(ahora) {
     ctx.fill();
   }
   destino.dataset.cercanos = cercanos;
+  if (refugioCerca && !refugioCerca.aSalvo) {
+    const r = refugioCerca.refugio;
+    const dx = (r.x - persona.x) * porMetro, dy = (r.z - persona.z) * porMetro;
+    const largo = Math.hypot(dx, dy), tope = lado / 2 - 13;
+    if (largo > tope) {
+      ctx.save();
+      ctx.translate(lado / 2 + (dx / largo) * tope, lado / 2 + (dy / largo) * tope);
+      ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+      ctx.fillStyle = "#35f08a"; ctx.strokeStyle = "#0b1728"; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -9); ctx.lineTo(7, 6); ctx.lineTo(-7, 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
   ctx.translate(lado / 2, lado / 2);
   ctx.rotate(Math.atan2(Math.sin(persona.rumbo), -Math.cos(persona.rumbo)));
   ctx.fillStyle = "#ff5a4d";
@@ -961,10 +1166,11 @@ async function construir(lugar) {
     const calles = validos.filter((e) => e.tags.highway);
     construirCalles(calles, aMetros);
     construirEdificios(edificios, aMetros);
+    construirRefugios();
     construirMinimapa(calles, aMetros);
     poblar();
     cargado = { lat: lugar.lat, lng: lugar.lng };
-    $("#ciudad-conteo").textContent = `${numero(huellas.length)} edificios · ${numero(calles.length)} tramos de calle`;
+    $("#ciudad-conteo").textContent = `${numero(huellas.length)} edificios · ${numero(calles.length)} tramos de calle · ${refugios.length} ${refugios.length === 1 ? "refugio" : "refugios"}`;
     estadoCarga(huellas.length < 5
       ? "OpenStreetMap casi no tiene edificios dibujados aquí. Pruebe con el centro de otra ciudad."
       : null, huellas.length < 5);
@@ -1020,7 +1226,7 @@ function bajarA(x, z) {
     for (let k = 0; k < 8; k++) {
       const px = x + Math.cos((k * Math.PI) / 4) * radio, pz = z + Math.sin((k * Math.PI) / 4) * radio;
       if (!dentroDeEdificio(px, pz)) {
-        persona.x = px; persona.z = pz; persona.y = 0; persona.vy = 0; persona.inclinacion = 0;
+        persona.x = px; persona.z = pz; persona.y = persona.piso = alturaPiso(px, pz); persona.vy = 0; persona.inclinacion = 0;
         modo = "pie";
         marcarModo();
         return;
@@ -1064,17 +1270,22 @@ function avanzar(dt) {
   if (tiene("d")) lado += 1;
 
   // salto
-  if (tiene(" ", "saltar") && persona.y <= 0) persona.vy = SALTO;
-  if (persona.y > 0 || persona.vy > 0) {
+  const piso = alturaPiso(persona.x, persona.z);
+  persona.piso = piso;
+  if (tiene(" ", "saltar") && persona.y <= piso + 0.01) persona.vy = SALTO;
+  if (persona.vy > 0 || persona.y > piso + 0.35) {
     persona.vy -= GRAVEDAD * dt;
-    persona.y = Math.max(0, persona.y + persona.vy * dt);
-    if (persona.y === 0) persona.vy = 0;
+    persona.y = Math.max(piso, persona.y + persona.vy * dt);
+    if (persona.y === piso) persona.vy = 0;
+  } else {
+    persona.vy = 0;
+    persona.y += (piso - persona.y) * Math.min(1, dt * 14);   // sube o baja la rampa del refugio
   }
 
   const seMueve = adelante !== 0 || lado !== 0;
   const corriendo = seMueve && tiene("shift", "correr");
   // el agua frena: con el agua a la cintura casi no se avanza
-  const freno = Math.max(0.22, 1 - nivelAgua / 1.3);
+  const freno = Math.max(0.22, 1 - Math.max(0, nivelAgua - piso) / 1.3);
   const rapidez = seMueve ? (corriendo ? VEL_CORRER : VEL_CAMINAR) * camaraPie.ritmo * freno : 0;
   let recorrido = 0;
   if (seMueve) {
@@ -1101,8 +1312,9 @@ function pintarVelocidad() {
   if (modo !== "pie") return;
   const kmh = persona.velocidad * 3.6;
   $("#ciudad-kmh").textContent = numero(Math.round(kmh));
-  const cm = nivelAgua * 100;
-  $("#ciudad-andar").textContent = persona.y > 0.02 ? "Saltando"
+  const cm = Math.max(0, nivelAgua - (persona.piso ?? 0)) * 100;
+  $("#ciudad-andar").textContent = persona.y - (persona.piso ?? 0) > 0.3 ? "Saltando"
+    : refugioCerca?.aSalvo && nivelAgua > 0.05 ? "En seco, sobre el agua"
     : kmh < 0.4 ? "De pie"
       : cm >= 10 ? (cm < 25 ? "Con agua en los tobillos" : cm < 55 ? "Con agua a la rodilla" : "Con agua a la cintura")
         : persona.corre > 0.5 ? "Corriendo" : "Caminando";
@@ -1161,6 +1373,7 @@ function cuadro(ahora) {
   colocarCamara();
   avanzarLluvia(dt);
   renderer.render(escena, camara);
+  seguirRefugio(ahora);
   pintarMinimapa(ahora);
   pintarVelocidad();
   requestAnimationFrame(cuadro);

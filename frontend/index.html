@@ -718,6 +718,7 @@
           <button class="boton-chip" data-lugar="cotopaxi">Cotopaxi</button>
           <button class="boton-chip" data-lugar="chimborazo">Chimborazo</button>
           <button class="boton-chip" data-lugar="quilotoa">Quilotoa</button>
+          <button class="boton-chip" data-lugar="santodomingo">Santo Domingo</button>
           <button class="boton-chip" data-lugar="guayaquil">Guayaquil</button>
           <button class="boton-chip" data-lugar="ecuador">Todo el Ecuador</button>
         </div>
@@ -797,6 +798,11 @@
             <button data-ritmo="-1" aria-label="Más lento">−</button><b id="ciudad-ritmo">×1</b><button data-ritmo="1" aria-label="Más rápido">+</button>
           </div>
         </div>
+        <div class="ciudad-refugio vidrio" id="ciudad-refugio" role="status" hidden>
+          <span id="ciudad-refugio-titulo">Refugio más cercano</span>
+          <strong id="ciudad-refugio-nombre">—</strong>
+          <small id="ciudad-refugio-distancia"></small>
+        </div>
         <div class="ciudad-teclas" id="ciudad-teclas" hidden>
           <div class="teclas-wasd" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
           <ul>
@@ -823,7 +829,7 @@
         </div>
         <p id="ciudad-ayuda" class="ciudad-ayuda vidrio"></p>
       </div>
-      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Los peatones, carros y buses son figurantes que recorren las calles reales; no representan el tránsito del momento. Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
+      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Los peatones, carros y buses son figurantes que recorren las calles reales; no representan el tránsito del momento. Los refugios en verde son edificios de dos o más pisos elegidos por el programa para practicar; no son albergues oficiales. Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
       <p class="terreno-fuentes solo-terreno">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
     </section>
 
