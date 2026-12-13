@@ -92,7 +92,7 @@ export async function iniciarAsistente() {
   agregarMensaje(
     "Hola, soy Tamya. Explico las alertas y el riesgo de cada sector usando solo los datos " +
     "de la simulación, sea con lluvia simulada o con lluvia real de Open-Meteo. Los sectores son demostrativos " +
-    "y no reemplazo los avisos oficiales del INAMHI ni de la SGR. También le cuento qué avisos envié por WhatsApp.", "asistente");
+    "y no reemplazo los avisos oficiales del INAMHI ni de la SGR. También le aviso dónde hay zonas seguras cuando una lluvia deja sectores en alerta y le cuento qué avisos envié por WhatsApp.", "asistente");
 
   $("#form-asistente").addEventListener("submit", (evento) => {
     evento.preventDefault();
@@ -101,8 +101,9 @@ export async function iniciarAsistente() {
     campo.value = "";
   });
   escuchar("preguntar", preguntar);
-  escuchar("tamya:dice", (texto) => {
-    agregarMensaje(texto, "asistente", ["Registro de avisos enviados"]);
+  escuchar("tamya:dice", (dato) => {
+    const { texto, fuentes } = typeof dato === "string" ? { texto: dato, fuentes: ["Registro de avisos enviados"] } : dato;
+    agregarMensaje(texto, "asistente", fuentes);
     if ($("#chat-flotante").hidden) $("#punto-chat").hidden = false;
   });
 }

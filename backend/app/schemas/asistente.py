@@ -9,7 +9,7 @@ from app.schemas.simulacion import ParametrosSimulacion
 
 Intencion = Literal[
     "por_que", "factores", "medidas", "prioridad",
-    "drenaje", "umbral", "resumen", "fuera_de_alcance",
+    "drenaje", "umbral", "resumen", "fuera_de_alcance", "zona_segura",
 ]
 ModoAsistente = Literal["local", "claude"]
 

@@ -5,6 +5,7 @@
 import { escuchar, estado } from "./estado.js";
 import { obtenerMapa } from "./mapa.js";
 import { aviso, escaparHTML, numero } from "./ui.js";
+import { zonaSeguraCercana } from "./zonas.js";
 
 const OSRM = "https://router.project-osrm.org/route/v1/foot";
 const METROS_POR_MINUTO = 75; // paso normal de una persona
@@ -19,8 +20,11 @@ function sector(id) {
   return estado.escenario?.sectores_geojson.features.find((f) => f.properties.id === id)?.properties;
 }
 
-// El lugar más seguro: el sector con menos agua y, si empatan, el de menor índice de riesgo.
+// El lugar seguro: la zona segura más cercana; si con esa lluvia no hay ninguna, el sector con menos
+// agua y, si empatan, el de menor índice de riesgo.
 function destinoSeguro(origenId) {
+  const cercana = zonaSeguraCercana(origenId);
+  if (cercana) return cercana.sector;
   const candidatos = (estado.resultado?.sectores ?? []).filter((s) => s.sector_id !== origenId);
   candidatos.sort((a, b) => a.profundidad_max_cm - b.profundidad_max_cm || a.indice - b.indice);
   return candidatos[0] ?? null;

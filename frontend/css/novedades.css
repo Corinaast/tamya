@@ -48,6 +48,22 @@
   background: #b42323; color: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(180, 35, 35, 0.45);
 }
 .notificacion-alarma[hidden] { display: none; }
+.notificacion-zonas {
+  position: fixed; top: calc(var(--alto-barra) + 12px); left: 50%; transform: translateX(-50%); z-index: 2490;
+  width: min(640px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  background: #0f7a43; color: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(15, 122, 67, 0.4);
+}
+.notificacion-zonas[hidden] { display: none; }
+.notificacion-zonas.sin-zonas { background: #8a5a00; box-shadow: 0 14px 40px rgba(138, 90, 0, 0.4); }
+.notificacion-zonas.entrando { animation: alarma-entra 0.35s ease-out; }
+.notificacion-zonas .alarma-acciones { flex-wrap: wrap; justify-content: flex-end; }
+/* si también está la alarma roja, la de zonas seguras baja para no taparla */
+.notificacion-alarma:not([hidden]) ~ .notificacion-zonas { top: calc(var(--alto-barra) + 112px); }
+@media (max-width: 640px) {
+  .notificacion-zonas { flex-wrap: wrap; }
+  .notificacion-alarma:not([hidden]) ~ .notificacion-zonas { top: calc(var(--alto-barra) + 170px); }
+}
+@media (prefers-reduced-motion: reduce) { .notificacion-zonas.entrando { animation: none; } }
 .notificacion-alarma.entrando { animation: alarma-entra 0.35s ease-out, alarma-pulso 0.9s ease-in-out 0.35s 3; }
 .alarma-icono { flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; }
 .alarma-icono .icono { width: 24px; height: 24px; }

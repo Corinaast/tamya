@@ -11,12 +11,15 @@ from typing import Callable
 
 from .. import config
 from . import alertas as servicio_alertas
-from . import escenarios
+from . import escenarios, geo
 from .riesgo import ETIQUETAS_NIVEL
 
 INTENCIONES = [
     ("fuera_de_alcance", ["pronostico", "manana", "va a llover", "llovera", "clima de hoy",
                           "tiempo real", "datos reales", "ahora mismo"]),
+    ("zona_segura", ["zona segura", "zonas seguras", "lugar seguro", "lugares seguros", "sitio seguro", "refugi",
+                     "albergue", "resguard", "ponerme a salvo", "a salvo", "a donde ir", "adonde ir", "donde ir",
+                     "a donde voy", "donde me", "evacu"]),
     ("umbral", ["umbral", "cuanta lluvia", "quiebre", "a partir de", "soporta", "aguanta"]),
     ("drenaje", ["drenaje", "alcantarill", "sumidero", "colector", "limpi", "obstru", "tapad"]),
     ("medidas", ["medida", "que hacer", "que debo", "recomend", "prevenir", "prevencion",
@@ -32,6 +35,7 @@ SUGERENCIAS_BASE = [
     "¿Por qué se generó la alerta?",
     "¿Qué factores aumentan el riesgo?",
     "¿Qué medidas preventivas se recomiendan?",
+    "¿Dónde hay zonas seguras?",
     "¿Cuáles son las zonas prioritarias?",
     "¿Qué pasa si mejoramos el drenaje?",
     "¿Con cuánta lluvia llega a nivel crítico?",
@@ -189,6 +193,55 @@ def _resp_prioridad(r: dict, s: dict, base: dict, h: dict) -> str:
     return "\n".join(lineas)
 
 
+# Zona segura: sector que queda en nivel Bajo y con menos de 10 cm de agua en la simulación
+LAMINA_SEGURA_CM = 10
+METROS_POR_MINUTO = 75   # paso normal de una persona
+
+
+def zonas_seguras(resultado: dict) -> list[dict]:
+    """Sectores seguros de la simulación, del que tiene menos agua al que tiene más."""
+    seguros = [x for x in resultado["sectores"]
+               if x["nivel"] == "bajo" and x["profundidad_max_cm"] < LAMINA_SEGURA_CM]
+    return sorted(seguros, key=lambda x: (x["profundidad_max_cm"], x["indice"]))
+
+
+def zona_segura_cercana(sector: dict, seguros: list[dict]) -> tuple[dict, float] | None:
+    """La zona segura más cercana a un sector y la distancia en metros entre sus centros."""
+    otros = [x for x in seguros if x["sector_id"] != sector["sector_id"]]
+    if not otros:
+        return None
+    distancia = lambda x: geo.distancia_m(*sector["centroide"], *x["centroide"])
+    mejor = min(otros, key=distancia)
+    return mejor, distancia(mejor)
+
+
+def _resp_zona_segura(r: dict, s: dict, base: dict, h: dict) -> str:
+    seguros = zonas_seguras(r)
+    if not seguros:
+        menos = min(r["sectores"], key=lambda x: (x["profundidad_max_cm"], x["indice"]))
+        return (
+            "Con esta lluvia ningún sector queda como zona segura: todos superan los 10 cm de agua o el nivel Bajo.\n"
+            f"• El que menos agua recibe es {menos['nombre']}: {n(menos['profundidad_max_cm'])} cm e índice "
+            f"{n(menos['indice'])} ({_nivel(menos)}).\n"
+            "• Si el agua ya entró, suba a la planta alta o a un lugar elevado y no cruce calles con corriente.\n"
+            "Ante una emergencia real llame al ECU 911."
+        )
+    lineas = [f"Zonas seguras en esta simulación ({len(seguros)} de {len(r['sectores'])} sectores, "
+              f"nivel Bajo y menos de {LAMINA_SEGURA_CM} cm de agua):"]
+    for x in seguros[:4]:
+        lineas.append(f"• {x['nombre']}: {n(x['profundidad_max_cm'])} cm de agua, índice {n(x['indice'])}/100.")
+    if s["sector_id"] in {x["sector_id"] for x in seguros}:
+        lineas.append(f"{s['nombre']} ya es una zona segura: lo mejor es quedarse ahí, en un lugar alto.")
+    else:
+        mejor, metros = zona_segura_cercana(s, seguros)
+        minutos = max(1, round(metros / METROS_POR_MINUTO))
+        lineas.append(f"Desde {s['nombre']} (nivel {_nivel(s)}, {n(s['profundidad_max_cm'])} cm) la más cercana es "
+                      f"{mejor['nombre']}, a unos {n(round(metros, -1))} m, cerca de {minutos} min a pie.")
+        lineas.append("En el mapa, toque su sector y use «Ruta a lugar seguro» para ver por dónde salir.")
+    lineas.append("Son sectores de la simulación, no albergues oficiales. Siga las indicaciones de la SGR y del ECU 911.")
+    return "\n".join(lineas)
+
+
 def _resp_drenaje(r: dict, s: dict, base: dict, h: dict, pregunta: str) -> str:
     p = r["parametros"]
     empeora = any(c in normalizar(pregunta) for c in ("obstru", "tapad", "reduc", "empeor", "baja"))
@@ -243,6 +296,7 @@ def _resp_fuera_de_alcance(r: dict, s: dict, base: dict, h: dict) -> str:
 RESPUESTAS = {
     "resumen": _resp_resumen, "por_que": _resp_por_que, "factores": _resp_factores,
     "medidas": _resp_medidas, "prioridad": _resp_prioridad, "umbral": _resp_umbral,
+    "zona_segura": _resp_zona_segura,
     "fuera_de_alcance": _resp_fuera_de_alcance,
 }
 

@@ -27,6 +27,7 @@ import { iniciarTransito } from "./transito.js";
 import { $, aviso, escaparHTML, iniciarUI } from "./ui.js";
 import { iniciarVista3D } from "./vista3d.js";
 import { iniciarVoz } from "./voz.js";
+import { iniciarZonas } from "./zonas.js";
 
 async function comprobarApi() {
   const indicador = $("#estado-api");
@@ -86,6 +87,7 @@ async function iniciar() {
   iniciarCiudad3D();
   iniciarEstadisticas();
   iniciarReportes();
+  iniciarZonas();
   if (!(await comprobarApi())) return;
 
   await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);

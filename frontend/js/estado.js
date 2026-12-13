@@ -19,6 +19,7 @@
 //   "ciudades"         catálogo de ciudades del Ecuador cargado
 //   "ciudad:registrar" abrir el registro de WhatsApp con una ciudad elegida (id)
 //   "suscripciones:conteo"  personas registradas por ciudad: {ciudad_id: total}
+//   "tamya:dice"       Tamya escribe por su cuenta en el chat: texto o {texto, fuentes}
 //   "lluvia:simulada"  dejar la lluvia real y volver a la lluvia simulada
 
 export const estado = {

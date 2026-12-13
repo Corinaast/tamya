@@ -968,6 +968,21 @@
     </div>
   </div>
 
+  <!-- Notificación de zonas seguras -->
+  <div class="notificacion-zonas" id="notificacion-zonas" role="status" hidden>
+    <span class="alarma-icono"><svg class="icono"><use href="#i-pin"/></svg></span>
+    <div class="alarma-cuerpo">
+      <strong id="zonas-titulo">Zonas seguras</strong>
+      <span id="zonas-texto"></span>
+      <span class="alarma-nota">Simulación · no son albergues oficiales · emergencias reales: ECU 911</span>
+    </div>
+    <div class="alarma-acciones">
+      <button class="boton-mini" id="zonas-ruta">Ver ruta</button>
+      <button class="boton-mini" id="zonas-preguntar">Preguntar a Tamya</button>
+      <button class="boton-cerrar" id="zonas-cerrar" aria-label="Cerrar la notificación"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+    </div>
+  </div>
+
   <!-- Llamada de voz con Tamya (solo clima en Ecuador) -->
   <section class="llamada" id="llamada" role="dialog" aria-modal="true" aria-label="Llamada de voz con Tamya" data-estado="espera" hidden>
     <div class="llamada-tarjeta">
