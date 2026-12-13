@@ -8,3 +8,6 @@
 - `palmera.glb`: modelo propio del equipo, hecho en Blender 4.2 con el guion
   `scripts/modelos/palmera_blender.py` (se puede volver a generar con ese archivo). Sin imágenes:
   los colores van en los vértices.
+- `carro.glb` y `bus.glb`: modelos propios del equipo, hechos en Blender con el guion
+  `scripts/modelos/vehiculos_blender.py`. El carro lleva un letrero de techo que solo se muestra
+  en los taxis amarillos; la aplicación pinta la carrocería de cada vehículo.

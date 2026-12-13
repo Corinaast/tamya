@@ -61,6 +61,9 @@ const BUSES = [0x1976d2, 0x1976d2, 0xd32f2f, 0x1565c0, 0x2e9e5b];
 let sol = null;
 let modeloPalmera = null; // partes de la palmera modelada en Blender [{geometria, material}]
 let cargaPalmera = null;
+const modelosVehiculo = { carro: null, bus: null };   // partes de cada vehículo modelado en Blender
+let cargaVehiculos = null;
+const COLOR_TAXI = 0xf2c230;
 let refugios = [];         // zonas seguras {x, z, nombre, motivo}
 let flechaRefugio = null;  // flecha que flota sobre la persona y apunta al refugio más cercano
 let refugioCerca = null;   // {refugio, distancia, aSalvo}
@@ -143,6 +146,25 @@ function crearEscena() {
     });
     modeloPalmera = partes.length ? partes : null;
   }).catch(() => { modeloPalmera = null; });
+  // carro y bus modelados en Blender: cada parte conserva su material; la carrocería se pinta por vehículo
+  const leerVehiculo = (clave) => new GLTFLoader().loadAsync(`assets/modelos/${clave}.glb`).then((gltf) => {
+    const partes = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const geometria = o.geometry.clone();
+      geometria.applyMatrix4(o.matrixWorld);
+      const nombre = o.material.name;
+      const luz = ["LuzDelantera", "LuzTrasera", "Letrero"].includes(nombre);
+      const material = luz ? new THREE.MeshBasicMaterial({ color: o.material.color })
+        : new THREE.MeshLambertMaterial({ color: o.material.color });
+      let letrero = false;
+      for (let padre = o; padre; padre = padre.parent) if (padre.name.startsWith("letrero_taxi")) letrero = true;
+      partes.push({ geometria, material, carroceria: nombre === "Carroceria", letrero, sombra: !luz });
+    });
+    modelosVehiculo[clave] = partes.length ? partes : null;
+  }).catch(() => { modelosVehiculo[clave] = null; });
+  cargaVehiculos = Promise.all([leerVehiculo("carro"), leerVehiculo("bus")]);
   vida = new THREE.Group();
   escena.add(vida);
   gotas = crearGotas();
@@ -962,6 +984,18 @@ function crearVehiculo(bus) {
   const g = new THREE.Group();
   const lista = bus ? BUSES : CARROS;
   const color = lista[Math.floor(Math.random() * lista.length)];
+  const modelo = modelosVehiculo[bus ? "bus" : "carro"];
+  if (modelo) {
+    // los amarillos son taxis y llevan el letrero en el techo
+    const pintura = new THREE.MeshLambertMaterial({ color });
+    for (const parte of modelo) {
+      if (parte.letrero && color !== COLOR_TAXI) continue;
+      const malla = new THREE.Mesh(parte.geometria, parte.carroceria ? pintura : parte.material);
+      malla.castShadow = parte.sombra;
+      g.add(malla);
+    }
+    return g;
+  }
   const pieza = (geometria, tono, x = 0, y = 0, z = 0, basico = false) => {
     const malla = new THREE.Mesh(geometria, basico ? new THREE.MeshBasicMaterial({ color: tono }) : new THREE.MeshLambertMaterial({ color: tono }));
     malla.position.set(x, y, z);
@@ -1257,7 +1291,7 @@ function ponerAgua(metros, automatico = false) {
 async function construir(lugar) {
   if (!listo) { crearEscena(); listo = true; }
   const numero_pedido = ++pedido;
-  await Promise.all([cargaModelo, cargaPalmera]);
+  await Promise.all([cargaModelo, cargaPalmera, cargaVehiculos]);
   if (numero_pedido !== pedido) return;
   if (!personaje) {
     personaje = crearPersonaje();
