@@ -1,0 +1,53 @@
+/* Agua segura: pedidos de agua y viajes de tanquero · Responsable: Coordinación y GIS */
+.agua-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--e-3) 0; }
+.kpi-agua::before { background: var(--azul); }
+.kpi-ahorro::before { background: var(--nivel-bajo); }
+
+.agua-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.agua-cuerpo { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: var(--espacio); margin-top: var(--e-3); align-items: start; }
+.agua-lado { display: grid; gap: var(--espacio); min-width: 0; }
+.agua-mapa { height: 380px; border-radius: var(--radio); overflow: hidden; background: var(--mapa-fondo); z-index: 0; }
+.agua-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--texto-2); }
+.agua-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+
+.form-agua { display: grid; gap: 2px; }
+.form-agua .control-select input { margin-top: 0; }
+.form-agua .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.form-agua .boton { margin-top: 10px; }
+.agua-nota { font-size: 12px; color: var(--texto-3); margin: 6px 0 0; }
+.agua-ubicacion { font-size: 12.5px; color: var(--acento-fuerte); margin: 4px 0 0; }
+
+.lista-agua { display: grid; gap: 10px; max-height: 560px; overflow: auto; padding-right: 2px; }
+.pedido-agua, .viaje-agua { border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 14px; background: var(--superficie); }
+.pedido-cabecera, .viaje-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.viaje-cabecera > div { flex: 1; min-width: 0; display: grid; }
+.pedido-dato { margin: 4px 0 0; font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+.pedido-dato .icono { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+.enlace-quitar { margin-top: 6px; padding: 0; border: none; background: none; color: var(--texto-critico); font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+
+.estado-agua { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.estado-pendiente { background: rgba(251, 179, 21, 0.2); color: var(--texto-moderado); }
+.estado-confirmado { background: rgba(47, 111, 223, 0.14); color: var(--azul); }
+.estado-en_camino { background: rgba(122, 102, 224, 0.16); color: var(--serie-3); }
+.estado-entregado { background: rgba(10, 172, 35, 0.14); color: var(--texto-bajo); }
+
+.viaje-agua.terminado { opacity: 0.72; }
+.viaje-orden { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--degradado-marca); color: #fff; font-weight: 700; font-size: 14px; }
+.barra-carga { height: 8px; border-radius: 999px; background: var(--superficie-3); margin-top: 10px; overflow: hidden; }
+.barra-carga span { display: block; height: 100%; border-radius: inherit; background: var(--degradado-marca); }
+.tabla-reparto { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.tabla-reparto th { text-align: left; font-weight: 600; color: var(--texto-3); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 0; }
+.tabla-reparto td { padding: 5px 0; border-top: 1px dashed var(--borde-suave); }
+.tabla-reparto .numero { text-align: right; font-variant-numeric: tabular-nums; }
+.viaje-agua .boton { width: 100%; }
+
+@media (max-width: 1100px) {
+  .agua-cuerpo { grid-template-columns: 1fr; }
+  .agua-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .agua-kpis { grid-template-columns: 1fr; }
+  .form-agua .fila { grid-template-columns: 1fr 1fr; }
+  .agua-mapa { height: 300px; }
+  .agua-acciones .boton { flex: 1; }
+}

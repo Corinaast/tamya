@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/inicio.css">
   <link rel="stylesheet" href="css/terreno.css">
   <link rel="stylesheet" href="css/pantallas.css">
+  <link rel="stylesheet" href="css/agua.css">
   <link rel="stylesheet" href="css/responsive.css">
   <script>
     // Aplica el tema guardado antes de dibujar la página (evita un destello del otro tema)
@@ -65,6 +66,7 @@
     <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
     <symbol id="i-engranaje" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-camara" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.32 0z"/></symbol>
     <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   </svg>
 
@@ -106,6 +108,7 @@
       <button class="nav-item" data-vista="vista-estadisticas" title="Estadísticas"><svg class="icono"><use href="#i-barras"/></svg><span class="nav-texto">Estadísticas</span></button>
       <button class="nav-item" data-vista="vista-whatsapp" title="Alertas por WhatsApp"><svg class="icono"><use href="#i-campana"/></svg><span class="nav-texto">Alertas por WhatsApp</span><span class="contador" id="contador-alertas" hidden></span></button>
       <button class="nav-item" data-vista="vista-incidentes" title="Incidentes"><svg class="icono"><use href="#i-camara"/></svg><span class="nav-texto">Incidentes</span></button>
+      <button class="nav-item" data-vista="vista-agua" title="Agua segura"><svg class="icono"><use href="#i-gota"/></svg><span class="nav-texto">Agua segura</span></button>
       <button class="nav-item" data-vista="vista-reportes" title="Reportes"><svg class="icono"><use href="#i-documento"/></svg><span class="nav-texto">Reportes</span></button>
       <button class="nav-item" data-vista="vista-terreno" title="Terreno 3D"><svg class="icono"><use href="#i-montana"/></svg><span class="nav-texto">Terreno 3D</span></button>
       <p class="menu-titulo">Consulta</p>
@@ -581,6 +584,110 @@
       <div class="incidentes-cuerpo">
         <div class="lista-incidentes" id="lista-incidentes" role="list"></div>
         <aside class="panel detalle-incidente" id="detalle-incidente" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- ============ Vista: agua segura ============ -->
+    <section id="vista-agua" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Agua segura</h2>
+          <p>Después de una inundación el agua de la red suele cortarse o contaminarse. Aquí las familias piden agua y los pedidos cercanos se juntan en un mismo viaje de tanquero: llega primero a los sectores con más riesgo y el costo se reparte según los litros de cada hogar.</p>
+        </div>
+        <div class="agua-acciones">
+          <button class="boton" id="agua-demo">Cargar pedidos de ejemplo</button>
+          <button class="boton" id="agua-reiniciar">Empezar de nuevo</button>
+        </div>
+      </div>
+      <div class="kpis agua-kpis">
+        <article class="kpi kpi-moderado" id="agua-kpi-pendientes"><span class="kpi-titulo">Pedidos pendientes</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Por asignar a un viaje</span></article>
+        <article class="kpi kpi-agua" id="agua-kpi-litros"><span class="kpi-titulo">Litros pedidos</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">En este escenario</span></article>
+        <article class="kpi" id="agua-kpi-viajes"><span class="kpi-titulo">Viajes de tanquero</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Armados con los pedidos</span></article>
+        <article class="kpi kpi-ahorro" id="agua-kpi-ahorro"><span class="kpi-titulo">Ahorro estimado</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Frente a un viaje por hogar</span></article>
+      </div>
+      <div class="pestanas" role="tablist" aria-label="Quién usa Agua segura">
+        <button role="tab" class="activo" data-agua-rol="familia" aria-selected="true">Pedir agua</button>
+        <button role="tab" data-agua-rol="tanquero" aria-selected="false">Tanquero</button>
+      </div>
+      <div class="agua-cuerpo">
+        <div class="agua-lado">
+          <section class="panel" data-agua-panel="familia">
+            <h2 class="panel-titulo">Nuevo pedido</h2>
+            <form class="form-agua" id="form-agua">
+              <label class="control-select">Familia o persona que pide
+                <input class="campo" name="nombre" required minlength="2" maxlength="60" placeholder="Familia Zambrano">
+              </label>
+              <label class="control-select">Sector
+                <select id="agua-sector" name="sector"></select>
+              </label>
+              <label class="control-select">Dirección o referencia
+                <input class="campo" name="direccion" required minlength="4" maxlength="140" placeholder="Casa verde frente a la cancha">
+              </label>
+              <div class="fila">
+                <label class="control-select">Personas
+                  <input class="campo" id="agua-personas" name="personas" type="number" min="1" max="60" value="4" required>
+                </label>
+                <label class="control-select">Días
+                  <select id="agua-dias">
+                    <option value="1">1 día</option><option value="2">2 días</option><option value="3" selected>3 días</option><option value="5">5 días</option><option value="7">7 días</option>
+                  </select>
+                </label>
+                <label class="control-select">Litros
+                  <input class="campo" id="agua-litros" name="litros" type="number" min="20" max="20000" step="10" required>
+                </label>
+              </div>
+              <p class="agua-nota">Los litros se sugieren con 15 litros por persona y día, el mínimo de emergencia del Manual Esfera. Puede cambiarlos.</p>
+              <p class="agua-ubicacion" id="agua-ubicacion" aria-live="polite"></p>
+              <button class="boton primario" id="agua-enviar" type="submit">Registrar pedido</button>
+            </form>
+          </section>
+          <section class="panel" data-agua-panel="tanquero" hidden>
+            <h2 class="panel-titulo">Armar los viajes</h2>
+            <p class="subtitulo" id="agua-pendientes-texto"></p>
+            <div class="form-agua">
+              <div class="fila">
+                <label class="control-select">Capacidad (litros)
+                  <input class="campo" id="agua-capacidad" type="number" min="500" max="40000" step="500" value="8000">
+                </label>
+                <label class="control-select">Costo del viaje ($)
+                  <input class="campo" id="agua-costo" type="number" min="0" max="2000" step="1" value="40">
+                </label>
+                <label class="control-select">Distancia máxima
+                  <select id="agua-radio">
+                    <option value="500">500 m</option><option value="1000" selected>1 km</option><option value="2000">2 km</option>
+                  </select>
+                </label>
+              </div>
+              <p class="agua-nota" id="agua-prioridad"></p>
+              <p class="agua-nota">Se juntan pedidos del mismo sector que estén cerca entre sí y quepan en el tanquero. El costo es un valor de práctica, no una tarifa oficial.</p>
+              <button class="boton primario" id="agua-agrupar" type="button">Agrupar pedidos en viajes</button>
+            </div>
+          </section>
+          <section class="panel" data-agua-panel="familia">
+            <div class="panel-cabecera">
+              <h2 class="panel-titulo">Pedidos registrados</h2>
+              <span class="conteo" id="agua-conteo-pedidos"></span>
+            </div>
+            <div class="lista-agua" id="agua-lista-pedidos" role="list"></div>
+          </section>
+        </div>
+        <div class="agua-lado">
+          <section class="panel">
+            <h2 class="panel-titulo">Mapa de pedidos</h2>
+            <div class="agua-mapa" id="agua-mapa" aria-label="Mapa de los pedidos de agua por sector"></div>
+            <div class="agua-leyenda">
+              <span><i style="background:#f2a900"></i>Pendiente</span>
+              <span><i style="background:#2f6fdf"></i>Confirmado</span>
+              <span><i style="background:#7a66e0"></i>En camino</span>
+              <span><i style="background:#16a36a"></i>Entregado</span>
+              <span>El color de cada sector es su nivel de riesgo en la simulación.</span>
+            </div>
+          </section>
+          <section class="panel" data-agua-panel="tanquero" hidden>
+            <h2 class="panel-titulo">Viajes en orden de atención</h2>
+            <div class="lista-agua" id="agua-lista-viajes"></div>
+          </section>
+        </div>
       </div>
     </section>
 

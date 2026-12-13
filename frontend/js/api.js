@@ -70,6 +70,16 @@ export const api = {
   crearIncidente: (datos) => solicitar("/api/incidentes", enviar("POST", datos)),
   eliminarIncidente: (id) => solicitar(`/api/incidentes/${id}`, { method: "DELETE" }),
 
+  aguaPedidos: (escenarioId) => solicitar("/api/agua/pedidos" + consulta({ escenario_id: escenarioId })),
+  aguaCrearPedido: (datos) => solicitar("/api/agua/pedidos", enviar("POST", datos)),
+  aguaEliminarPedido: (id) => solicitar(`/api/agua/pedidos/${id}`, { method: "DELETE" }),
+  aguaViajes: (escenarioId) => solicitar("/api/agua/viajes" + consulta({ escenario_id: escenarioId })),
+  aguaGenerarViajes: (datos) => solicitar("/api/agua/viajes/generar", enviar("POST", datos)),
+  aguaAvanzarViaje: (id, estado) => solicitar(`/api/agua/viajes/${id}/estado`, enviar("PATCH", { estado })),
+  aguaResumen: (escenarioId) => solicitar("/api/agua/resumen" + consulta({ escenario_id: escenarioId })),
+  aguaDemo: (escenarioId) => solicitar("/api/agua/demo", enviar("POST", { escenario_id: escenarioId })),
+  aguaReiniciar: (escenarioId) => solicitar("/api/agua" + consulta({ escenario_id: escenarioId }), { method: "DELETE" }),
+
   asistenteInfo: () => solicitar("/api/asistente/info"),
   consultar: (datos) => solicitar("/api/asistente/consultar", enviar("POST", datos)),
 

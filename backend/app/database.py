@@ -90,11 +90,45 @@ CREATE TABLE IF NOT EXISTS envios_whatsapp (
     enviado_en        TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
+CREATE TABLE IF NOT EXISTS viajes_agua (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    escenario_id      TEXT    NOT NULL,
+    sector_id         TEXT,
+    sector_nombre     TEXT    NOT NULL,
+    capacidad_litros  INTEGER NOT NULL CHECK (capacidad_litros > 0),
+    litros_totales    INTEGER NOT NULL CHECK (litros_totales > 0),
+    costo_centavos    INTEGER NOT NULL CHECK (costo_centavos >= 0),
+    indice_riesgo     REAL    NOT NULL DEFAULT 0,
+    estado            TEXT    NOT NULL DEFAULT 'confirmado'
+                      CHECK (estado IN ('confirmado', 'en_camino', 'entregado')),
+    creado_en         TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS pedidos_agua (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    escenario_id    TEXT    NOT NULL,
+    sector_id       TEXT,
+    nombre          TEXT    NOT NULL,
+    direccion       TEXT    NOT NULL,
+    lat             REAL    NOT NULL,
+    lng             REAL    NOT NULL,
+    litros          INTEGER NOT NULL CHECK (litros > 0),
+    personas        INTEGER NOT NULL DEFAULT 1 CHECK (personas > 0),
+    estado          TEXT    NOT NULL DEFAULT 'pendiente'
+                    CHECK (estado IN ('pendiente', 'confirmado', 'en_camino', 'entregado')),
+    viaje_id        INTEGER REFERENCES viajes_agua(id) ON DELETE SET NULL,
+    costo_centavos  INTEGER,
+    es_demo         INTEGER NOT NULL DEFAULT 0,
+    creado_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_resultados_simulacion ON resultados_sector(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_alertas_simulacion   ON alertas(simulacion_id);
 CREATE INDEX IF NOT EXISTS idx_incidentes_escenario ON incidentes(escenario_id);
 CREATE INDEX IF NOT EXISTS idx_suscripciones_ciudad ON suscripciones(ciudad_id);
 CREATE INDEX IF NOT EXISTS idx_envios_ciudad ON envios_whatsapp(ciudad_id);
+CREATE INDEX IF NOT EXISTS idx_pedidos_agua_escenario ON pedidos_agua(escenario_id);
+CREATE INDEX IF NOT EXISTS idx_pedidos_agua_viaje ON pedidos_agua(viaje_id);
 """
 
 

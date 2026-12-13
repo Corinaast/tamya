@@ -1,5 +1,6 @@
 // Punto de entrada del frontend · Responsable: Frontend y UX (integración con Coordinación)
 import { api } from "./api.js";
+import { iniciarAgua } from "./agua.js";
 import { iniciarAlarma } from "./alarma.js";
 import { iniciarAlertas } from "./alertas.js";
 import { iniciarAsistente } from "./asistente.js";
@@ -86,6 +87,7 @@ async function iniciar() {
   iniciarCiudad3D();
   iniciarEstadisticas();
   iniciarReportes();
+  iniciarAgua();
   if (!(await comprobarApi())) return;
 
   await Promise.all([iniciarSimulador(), iniciarAsistente(), cargarInformacion(), iniciarCiudades()]);

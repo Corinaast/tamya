@@ -19,6 +19,7 @@
 //   "ciudades"         catálogo de ciudades del Ecuador cargado
 //   "ciudad:registrar" abrir el registro de WhatsApp con una ciudad elegida (id)
 //   "suscripciones:conteo"  personas registradas por ciudad: {ciudad_id: total}
+//   "vista:mostrada"   una sección quedó visible (id de la vista)
 //   "lluvia:simulada"  dejar la lluvia real y volver a la lluvia simulada
 
 export const estado = {
