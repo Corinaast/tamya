@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS incidentes (
     lat             REAL    NOT NULL,
     lng             REAL    NOT NULL,
     reportado_por   TEXT    NOT NULL DEFAULT 'Anónimo',
+    foto            TEXT,
     es_demo         INTEGER NOT NULL DEFAULT 0,
     creado_en       TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
@@ -143,6 +144,13 @@ def _migrar_suscripciones(conexion: sqlite3.Connection) -> None:
     conexion.execute("DROP TABLE suscripciones_por_sector")
 
 
+def _migrar_incidentes(conexion: sqlite3.Connection) -> None:
+    """Las bases anteriores no guardaban la fotografía del incidente."""
+    columnas = {fila[1] for fila in conexion.execute("PRAGMA table_info(incidentes)")}
+    if "foto" not in columnas:
+        conexion.execute("ALTER TABLE incidentes ADD COLUMN foto TEXT")
+
+
 def inicializar_bd() -> None:
     """Crea las tablas y carga los incidentes demostrativos la primera vez."""
     from .repos import incidentes as repo_incidentes  # import local para evitar ciclos
@@ -151,5 +159,6 @@ def inicializar_bd() -> None:
     with obtener_conexion() as conexion:
         conexion.executescript(ESQUEMA.split("CREATE INDEX")[0])
         _migrar_suscripciones(conexion)
+        _migrar_incidentes(conexion)
         conexion.executescript(ESQUEMA)
         repo_incidentes.sembrar_demostrativos(conexion)

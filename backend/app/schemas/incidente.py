@@ -23,10 +23,20 @@ class IncidenteCrear(BaseModel):
     lat: float = Field(..., ge=-5.1, le=1.7, description="Latitud dentro de Ecuador continental")
     lng: float = Field(..., ge=-81.2, le=-75.1, description="Longitud dentro de Ecuador continental")
     reportado_por: str = Field("Anónimo", max_length=60)
+    # Fotografía opcional como data URL (JPEG, PNG o WebP). El panel la reduce antes de enviarla.
+    foto: str | None = Field(None, max_length=3_000_000)
 
 
-class Incidente(IncidenteCrear):
+class Incidente(BaseModel):
     id: int
+    escenario_id: str
     sector_id: str | None
+    tipo: str
+    severidad: str
+    descripcion: str
+    lat: float
+    lng: float
+    reportado_por: str
     es_demo: bool
     creado_en: str
+    foto_url: str | None = None

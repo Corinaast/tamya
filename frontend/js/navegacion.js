@@ -61,6 +61,7 @@ export function iniciarNavegacion() {
   $("#boton-menu").addEventListener("click", () => alternarMenu());
   $("#fondo-menu").addEventListener("click", () => alternarMenu(false));
   $$(".nav-item").forEach((b) => b.addEventListener("click", () => irAVista(b.dataset.vista)));
+  $$("[data-ir]").forEach((b) => b.addEventListener("click", () => irAVista(b.dataset.ir)));
 
   $("#boton-flotante-chat").addEventListener("click", () => alternarChat());
   $("#boton-cerrar-chat").addEventListener("click", () => alternarChat(false));

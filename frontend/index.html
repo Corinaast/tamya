@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/novedades.css">
   <link rel="stylesheet" href="css/inicio.css">
+  <link rel="stylesheet" href="css/terreno.css">
+  <link rel="stylesheet" href="css/pantallas.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <script>
     // Aplica el tema guardado antes de dibujar la página (evita un destello del otro tema)
     try {
@@ -57,6 +60,11 @@
     <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="i-ubicar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
     <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M7 22v-6l-2-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2l-2 5v6M10 22v-6M14 22v-6"/></symbol>
+    <symbol id="i-montana" viewBox="0 0 24 24"><path d="M2 20l7-12 4 6 2.5-3.5L22 20z"/><path d="M7.2 11.2l1.8 1.6 1.6-1.4"/></symbol>
+    <symbol id="i-barras" viewBox="0 0 24 24"><path d="M5 21V10M12 21V3M19 21v-7"/></symbol>
+    <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-engranaje" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   </svg>
 
@@ -95,14 +103,18 @@
     <nav class="menu-lateral" id="menu-lateral" aria-label="Secciones">
       <p class="menu-titulo">Monitoreo</p>
       <button class="nav-item activa" data-vista="vista-panel" title="Inicio"><svg class="icono"><use href="#i-inicio"/></svg><span class="nav-texto">Inicio</span></button>
+      <button class="nav-item" data-vista="vista-estadisticas" title="Estadísticas"><svg class="icono"><use href="#i-barras"/></svg><span class="nav-texto">Estadísticas</span></button>
+      <button class="nav-item" data-vista="vista-whatsapp" title="Alertas por WhatsApp"><svg class="icono"><use href="#i-campana"/></svg><span class="nav-texto">Alertas por WhatsApp</span><span class="contador" id="contador-alertas" hidden></span></button>
+      <button class="nav-item" data-vista="vista-incidentes" title="Incidentes"><svg class="icono"><use href="#i-camara"/></svg><span class="nav-texto">Incidentes</span></button>
+      <button class="nav-item" data-vista="vista-reportes" title="Reportes"><svg class="icono"><use href="#i-documento"/></svg><span class="nav-texto">Reportes</span></button>
+      <button class="nav-item" data-vista="vista-terreno" title="Terreno 3D"><svg class="icono"><use href="#i-montana"/></svg><span class="nav-texto">Terreno 3D</span></button>
+      <p class="menu-titulo">Consulta</p>
       <button class="nav-item" data-vista="vista-ciudades" title="Ciudades del Ecuador"><svg class="icono"><use href="#i-pin"/></svg><span class="nav-texto">Ciudades del Ecuador</span></button>
       <button class="nav-item" data-vista="vista-clima" title="Clima y pronóstico"><svg class="icono"><use href="#i-lluvia"/></svg><span class="nav-texto">Clima y pronóstico</span></button>
-      <button class="nav-item" data-vista="vista-whatsapp" title="Alertas por WhatsApp"><svg class="icono"><use href="#i-whatsapp"/></svg><span class="nav-texto">Alertas por WhatsApp</span><span class="contador" id="contador-alertas" hidden></span></button>
-      <p class="menu-titulo">Registros</p>
       <button class="nav-item" data-vista="vista-historial" title="Historial y comparación"><svg class="icono"><use href="#i-reloj"/></svg><span class="nav-texto">Historial y comparación</span></button>
-      <button class="nav-item" data-vista="vista-incidentes" title="Incidentes y socavones"><svg class="icono"><use href="#i-alerta"/></svg><span class="nav-texto">Incidentes y socavones</span></button>
-      <p class="menu-titulo">Proyecto</p>
       <button class="nav-item" data-vista="vista-capacitaciones" title="Capacitaciones"><svg class="icono"><use href="#i-libro"/></svg><span class="nav-texto">Capacitaciones</span></button>
+      <p class="menu-titulo">Sistema</p>
+      <button class="nav-item" data-vista="vista-configuracion" title="Configuración"><svg class="icono"><use href="#i-engranaje"/></svg><span class="nav-texto">Configuración</span></button>
       <button class="nav-item" data-vista="vista-acerca" title="Acerca de"><svg class="icono"><use href="#i-info"/></svg><span class="nav-texto">Acerca de</span></button>
       <div class="menu-pie menu-lema" aria-hidden="true">
         <svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMax slice"><path class="monte-3" d="M0 78 L48 40 L84 66 L128 22 L176 62 L206 44 L240 70 V120 H0z"/><path class="monte-2" d="M0 92 L40 66 L92 90 L140 58 L196 88 L240 72 V120 H0z"/><path class="monte-1" d="M0 106 L60 84 L120 104 L180 86 L240 102 V120 H0z"/></svg>
@@ -121,14 +133,6 @@
         <div><strong id="origen-titulo">Lluvia simulada</strong><span id="origen-detalle">Ajuste la intensidad y la duración con los controles, o use el clima real desde «Clima y pronóstico».</span></div>
         <button class="boton-mini" id="boton-origen" data-accion-origen="clima">Usar clima real</button>
       </div>
-      <div class="kpis" id="kpis">
-        <article class="kpi" id="kpi-indice"><span class="kpi-titulo">Índice máximo</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Ejecute una simulación</span></article>
-        <article class="kpi" id="kpi-alerta"><span class="kpi-titulo">Sectores en alerta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Índice de 50 o más</span></article>
-        <article class="kpi" id="kpi-poblacion"><span class="kpi-titulo">Población expuesta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">En sectores con alerta</span></article>
-        <article class="kpi" id="kpi-cauce"><span class="kpi-titulo">Nivel máximo del cauce</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Frente al nivel de desborde</span></article>
-        <article class="kpi" id="kpi-lluvia"><span class="kpi-titulo">Lluvia acumulada</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Durante el evento</span></article>
-      </div>
-
       <!-- Simulador: barra de controles sobre el mapa -->
       <section class="panel barra-simulador" id="panel-simulador" aria-labelledby="titulo-simulador">
         <div class="sim-cabecera">
@@ -280,6 +284,47 @@
         </aside>
       </div>
 
+    </section>
+
+    <!-- ============ Vista: estadísticas ============ -->
+    <section id="vista-estadisticas" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Estadísticas</h2>
+          <p id="estadisticas-subtitulo">Indicadores y gráficos de la simulación actual.</p>
+        </div>
+        <button class="boton" data-ir="vista-reportes"><svg class="icono"><use href="#i-documento"/></svg> Generar reporte</button>
+      </div>
+      <div class="kpis" id="kpis">
+        <article class="kpi" id="kpi-indice"><span class="kpi-titulo">Índice máximo</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Ejecute una simulación</span></article>
+        <article class="kpi" id="kpi-alerta"><span class="kpi-titulo">Sectores en alerta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Índice de 50 o más</span></article>
+        <article class="kpi" id="kpi-poblacion"><span class="kpi-titulo">Población expuesta</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">En sectores con alerta</span></article>
+        <article class="kpi" id="kpi-cauce"><span class="kpi-titulo">Nivel máximo del cauce</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Frente al nivel de desborde</span></article>
+        <article class="kpi" id="kpi-lluvia"><span class="kpi-titulo">Lluvia acumulada</span><strong class="kpi-valor">--</strong><span class="kpi-detalle">Durante el evento</span></article>
+      </div>
+      <div class="grid-estadisticas">
+        <section class="panel">
+          <h2 class="panel-titulo">Sectores por nivel de riesgo</h2>
+          <p class="subtitulo">Cuántos sectores del escenario caen en cada nivel</p>
+          <div class="dona"><div class="lienzo"><canvas id="grafico-niveles"></canvas></div><ul id="leyenda-niveles" class="leyenda-dona"></ul></div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-titulo">Sectores críticos</h2>
+          <p class="subtitulo">Los que están en alerta, del más al menos grave</p>
+          <div class="tabla-contenedor">
+            <table class="tabla" id="tabla-criticos">
+              <thead><tr><th>Sector</th><th>Índice</th><th>Agua máx.</th><th>Pico</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel panel-clave">
+          <h2 class="panel-titulo"><svg class="icono"><use href="#i-info"/></svg> Información clave</h2>
+          <p id="estadisticas-clave">Ejecute una simulación para ver el resumen.</p>
+          <dl class="datos-clave" id="estadisticas-totales"></dl>
+          <button class="boton primario" data-ir="vista-panel">Ver en el mapa →</button>
+        </section>
+      </div>
       <div class="grid-graficos">
         <section class="panel"><h2 class="panel-titulo">Crecimiento del nivel de agua por sector <span class="etiqueta-dato simulado">Simulación</span></h2><p class="subtitulo">Lámina estimada en cm · los cuatro sectores con mayor índice</p><div class="lienzo"><canvas id="grafico-agua"></canvas></div></section>
         <section class="panel"><h2 class="panel-titulo">Nivel del cauce</h2><p class="subtitulo">Metros · la línea discontinua marca el desborde</p><div class="lienzo"><canvas id="grafico-cauce"></canvas></div></section>
@@ -512,19 +557,303 @@
 
     <!-- ============ Vista: incidentes ============ -->
     <section id="vista-incidentes" class="vista" hidden>
-      <section class="panel">
-        <div class="panel-cabecera">
-          <h2 class="panel-titulo">Incidentes y socavones registrados</h2>
-          <button class="boton primario" id="boton-reportar">Reportar un problema</button>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Incidentes</h2>
+          <p>Inundaciones, deslizamientos y socavones que sí ocurrieron en el Ecuador, con su fotografía. También puede reportar un incidente sobre el mapa del escenario.</p>
         </div>
-        <p class="subtitulo">Reportes ciudadanos: pulse «Reportar un problema» y toque en el mapa el lugar del socavón, hundimiento o calle anegada. Cada reporte aumenta la vulnerabilidad del sector donde ocurre y se refleja en el índice de riesgo.</p>
-        <div class="tabla-contenedor alto">
-          <table class="tabla" id="tabla-incidentes">
-            <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Severidad</th><th>Sector</th><th>Descripción</th><th>Reportado por</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
+        <button class="boton primario" id="boton-reportar">+ Reportar incidente</button>
+      </div>
+      <section class="casos-reales" aria-labelledby="titulo-casos-reales">
+        <div class="casos-cabecera">
+          <h3 id="titulo-casos-reales">Casos reales en Ecuador</h3>
+          <p>Son de consulta: no forman parte de la simulación ni cambian el riesgo de ningún sector. Toque una foto para verla en grande.</p>
         </div>
+        <div class="lista-casos-reales" id="lista-casos-reales" role="list"></div>
+        <p class="casos-nota">Imágenes de Wikimedia Commons, usadas según la licencia indicada en cada una. El lugar, la fecha y lo ocurrido salen de la descripción de cada fotografía.</p>
       </section>
+      <details class="reportes-escenario" id="reportes-escenario">
+        <summary>Reportes de este escenario <span id="total-reportes"></span></summary>
+        <p class="ayuda">Incidentes de práctica registrados sobre el mapa del escenario. Cada uno aumenta la vulnerabilidad del sector donde ocurre.</p>
+        <div class="filtros-incidentes">
+          <label class="control-select">Tipo
+            <select id="filtro-incidente-tipo"><option value="">Todos los tipos</option></select>
+          </label>
+          <label class="control-select">Severidad
+            <select id="filtro-incidente-severidad">
+              <option value="">Todas</option><option value="grave">Grave</option><option value="moderada">Moderada</option><option value="leve">Leve</option>
+            </select>
+          </label>
+          <label class="control-select buscar">Buscar
+            <input id="filtro-incidente-texto" class="campo" type="search" placeholder="Sector o descripción…">
+          </label>
+          <span class="conteo" id="conteo-incidentes"></span>
+        </div>
+        <div class="incidentes-cuerpo">
+          <div class="lista-incidentes" id="lista-incidentes" role="list"></div>
+          <aside class="panel detalle-incidente" id="detalle-incidente" aria-live="polite"></aside>
+        </div>
+      </details>
+      <dialog class="dialogo dialogo-caso" id="dialogo-caso" aria-labelledby="caso-ampliado-titulo">
+        <img id="caso-ampliado-foto" src="" alt="">
+        <div class="caso-ampliado-pie">
+          <div>
+            <strong id="caso-ampliado-titulo"></strong>
+            <span id="caso-ampliado-dato"></span>
+            <span class="caso-credito" id="caso-ampliado-credito"></span>
+          </div>
+          <button class="boton" id="caso-ampliado-cerrar">Cerrar</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ============ Vista: reportes ============ -->
+    <section id="vista-reportes" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Reportes</h2>
+          <p>Informe de la simulación actual con el mapa de riesgo, los sectores, las alertas y los incidentes registrados.</p>
+        </div>
+      </div>
+      <div class="reportes-cuerpo">
+        <section class="panel reporte-opciones">
+          <h2 class="panel-titulo">Contenido del informe</h2>
+          <dl class="datos-clave" id="reporte-contenido"></dl>
+          <p class="subtitulo">Para cambiar el escenario o la lluvia, vuelva a Inicio y ajuste el simulador. El informe usa siempre la simulación que está en pantalla.</p>
+          <h3 class="panel-subtitulo">Formatos disponibles</h3>
+          <div class="formatos">
+            <button class="formato pdf" id="reporte-pdf"><strong>Descargar PDF</strong><span>Informe completo con mapa y tablas</span></button>
+            <button class="formato excel" id="reporte-excel"><strong>Descargar Excel</strong><span>Datos y series de tiempo en hojas</span></button>
+            <button class="formato" id="reporte-imprimir"><strong>Imprimir</strong><span>La vista previa de la derecha</span></button>
+          </div>
+        </section>
+        <section class="panel reporte-previa" id="reporte-previa" aria-label="Vista previa del informe"></section>
+      </div>
+    </section>
+
+    <!-- ============ Vista: configuración ============ -->
+    <section id="vista-configuracion" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Configuración</h2>
+          <p>Preferencias de este navegador y estado del sistema. Los cambios se guardan en este equipo.</p>
+        </div>
+      </div>
+      <div class="pestanas" role="tablist" aria-label="Secciones de configuración">
+        <button role="tab" class="activo" data-pestana="general" aria-selected="true">General</button>
+        <button role="tab" data-pestana="capas" aria-selected="false">Capas</button>
+        <button role="tab" data-pestana="alertas" aria-selected="false">Alertas</button>
+        <button role="tab" data-pestana="equipo" aria-selected="false">Equipo</button>
+        <button role="tab" data-pestana="sistema" aria-selected="false">Sistema</button>
+      </div>
+      <section class="panel pestana" data-panel="general">
+        <h2 class="panel-titulo">Configuración general</h2>
+        <div class="grupo-config">
+          <span class="etiqueta-config">Tema visual</span>
+          <div class="opciones-tema" role="group" aria-label="Tema visual">
+            <button data-tema-config="claro"><svg class="icono"><use href="#i-sol"/></svg>Claro</button>
+            <button data-tema-config="oscuro"><svg class="icono"><use href="#i-luna"/></svg>Oscuro</button>
+            <button data-tema-config="auto"><svg class="icono"><use href="#i-auto"/></svg>Automático</button>
+          </div>
+        </div>
+        <label class="control-select grupo-config">Zona inicial del mapa
+          <select id="config-escenario"></select>
+          <small>El escenario que se abre al entrar a TAMYA.</small>
+        </label>
+        <label class="control-select grupo-config">Lluvia inicial
+          <select id="config-lluvia">
+            <option value="">La del sistema (intensa)</option><option value="moderada">Moderada</option><option value="intensa">Intensa</option><option value="extrema">Extrema</option>
+          </select>
+          <small>La lluvia con la que se hace la primera simulación.</small>
+        </label>
+      </section>
+      <section class="panel pestana" data-panel="capas" hidden>
+        <h2 class="panel-titulo">Capas del mapa de Inicio</h2>
+        <p class="subtitulo">Cómo se abre el mapa. En Inicio se pueden cambiar en cualquier momento con los botones de capas.</p>
+        <div class="grupo-config">
+          <span class="etiqueta-config">Mapa base</span>
+          <div class="opciones-capa" role="group" aria-label="Mapa base">
+            <label><input type="radio" name="config-base" value="satelite"><span>Imágenes satelitales</span><small>Esri World Imagery</small></label>
+            <label><input type="radio" name="config-base" value="calles"><span>Calles</span><small>Esri Street Map</small></label>
+            <label><input type="radio" name="config-base" value="relieve"><span>Relieve topográfico</span><small>Esri Topo Map</small></label>
+          </div>
+        </div>
+        <label class="interruptor"><input type="checkbox" id="config-riesgos"><span>Zonas de riesgo</span><small>Sectores coloreados según la simulación</small></label>
+        <label class="interruptor"><input type="checkbox" id="config-nubes"><span>Nubes meteorológicas</span><small>Imagen satelital del día anterior (NASA GIBS)</small></label>
+      </section>
+      <section class="panel pestana" data-panel="alertas" hidden>
+        <h2 class="panel-titulo">Alertas</h2>
+        <label class="interruptor"><input type="checkbox" id="config-alarma"><span>Alarma sonora</span><small>Suena cuando una simulación deja sectores en alerta crítica</small></label>
+        <div class="grupo-config">
+          <span class="etiqueta-config">Notificaciones del navegador</span>
+          <p class="subtitulo" id="config-notificaciones-estado"></p>
+          <button class="boton" id="config-notificaciones">Permitir notificaciones</button>
+        </div>
+        <h3 class="panel-subtitulo">Umbrales del modelo</h3>
+        <p class="subtitulo">Son parte del motor de riesgo y aquí solo se consultan: cambiarlos alteraría todas las simulaciones y sus pruebas.</p>
+        <table class="tabla tabla-umbrales-config">
+          <thead><tr><th>Nivel</th><th>Índice de riesgo</th><th>Qué ocurre</th></tr></thead>
+          <tbody>
+            <tr><td><span class="nivel nivel-bajo">● Bajo</span></td><td>0 a 24</td><td>Vigilancia normal</td></tr>
+            <tr><td><span class="nivel nivel-moderado">▲ Moderado</span></td><td>25 a 49</td><td>Vigilancia normal</td></tr>
+            <tr><td><span class="nivel nivel-alto">◆ Alto</span></td><td>50 a 74</td><td>Alerta preventiva</td></tr>
+            <tr><td><span class="nivel nivel-critico">■ Crítico</span></td><td>75 a 100</td><td>Alerta crítica y alarma</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="panel pestana" data-panel="equipo" hidden>
+        <h2 class="panel-titulo">Equipo del proyecto</h2>
+        <p class="subtitulo">TAMYA es un prototipo que se abre sin iniciar sesión, por eso no tiene cuentas ni contraseñas que administrar. Estas son las personas responsables de cada parte.</p>
+        <table class="tabla" id="config-equipo"><thead><tr><th>Integrante</th><th>Responsabilidad</th></tr></thead><tbody></tbody></table>
+      </section>
+      <section class="panel pestana" data-panel="sistema" hidden>
+        <div class="panel-cabecera">
+          <h2 class="panel-titulo">Información del sistema</h2>
+          <button class="boton-mini" id="config-actualizar">Actualizar</button>
+        </div>
+        <dl class="datos-clave" id="config-sistema"></dl>
+        <button class="boton peligro" id="config-restablecer">Restablecer preferencias</button>
+      </section>
+    </section>
+
+    <!-- ============ Vista: terreno 3D ============ -->
+    <section id="vista-terreno" class="vista" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2>Terreno 3D</h2>
+          <p class="solo-terreno">Relieve real del Ecuador con las zonas de riesgo encima. Arrastre para girar, use la rueda para acercar y toque un punto para medir su altitud y pendiente.</p>
+          <p class="solo-ciudad" hidden>Edificios y calles reales de OpenStreetMap sobre la imagen satelital, con el agua de la simulación. Mire la ciudad desde arriba o baje a caminar por sus calles.</p>
+        </div>
+        <div class="selector-3d" role="group" aria-label="Sección 3D">
+          <button class="activo" data-seccion3d="terreno"><svg class="icono"><use href="#i-montana"/></svg>Relieve</button>
+          <button data-seccion3d="ciudad"><svg class="icono"><use href="#i-persona"/></svg>Ciudad a pie</button>
+        </div>
+      </div>
+      <div class="terreno-barra">
+        <form id="terreno-buscar" class="terreno-buscar" role="search">
+          <svg class="icono"><use href="#i-buscar"/></svg>
+          <input id="terreno-ciudad" list="terreno-ciudades" placeholder="Ir a una ciudad del Ecuador…" aria-label="Ciudad del Ecuador" autocomplete="off">
+          <datalist id="terreno-ciudades"></datalist>
+          <button class="boton-chip" type="submit">Ver</button>
+        </form>
+        <div class="grupo-botones" role="group" aria-label="Lugares">
+          <button class="boton-chip" data-lugar="escenario">Escenario actual</button>
+          <button class="boton-chip" data-lugar="cotopaxi">Cotopaxi</button>
+          <button class="boton-chip" data-lugar="chimborazo">Chimborazo</button>
+          <button class="boton-chip" data-lugar="quilotoa">Quilotoa</button>
+          <button class="boton-chip" data-lugar="santodomingo">Santo Domingo</button>
+          <button class="boton-chip" data-lugar="guayaquil">Guayaquil</button>
+          <button class="boton-chip" data-lugar="ecuador">Todo el Ecuador</button>
+        </div>
+        <div class="grupo-botones solo-terreno" role="group" aria-label="Imagen del terreno">
+          <button class="boton-chip activo" data-textura="satelite">Satélite</button>
+          <button class="boton-chip" data-textura="relieve">Relieve</button>
+          <button class="boton-chip activo" id="terreno-riesgos" aria-pressed="true">Riesgos</button>
+          <button class="boton-chip" id="terreno-nubes" aria-pressed="false">Nubes</button>
+        </div>
+        <div class="grupo-botones solo-terreno" role="group" aria-label="Alcance de la vista">
+          <button class="boton-chip" data-alcance="barrio">Barrio</button>
+          <button class="boton-chip" data-alcance="ciudad">Ciudad</button>
+          <button class="boton-chip" data-alcance="canton">Cantón</button>
+          <button class="boton-chip" data-alcance="provincia">Provincia</button>
+          <button class="boton-chip" data-alcance="pais">País</button>
+        </div>
+      </div>
+      <div class="terreno-escena" id="terreno-escena">
+        <div id="terreno-lienzo" class="terreno-lienzo" role="img" aria-label="Modelo 3D del relieve con las zonas de riesgo"></div>
+        <p id="terreno-estado" class="terreno-estado vidrio" role="status" hidden></p>
+        <div class="terreno-botones">
+          <button id="terreno-acercar" class="vidrio" aria-label="Acercar" title="Acercar">+</button>
+          <button id="terreno-alejar" class="vidrio" aria-label="Alejar" title="Alejar">−</button>
+          <button id="terreno-girar-izq" class="vidrio" aria-label="Girar a la izquierda" title="Girar a la izquierda">⟲</button>
+          <button id="terreno-girar-der" class="vidrio" aria-label="Girar a la derecha" title="Girar a la derecha">⟳</button>
+          <button id="terreno-reiniciar" class="vidrio" aria-label="Volver a la vista inicial" title="Vista inicial"><svg class="icono"><use href="#i-ubicar"/></svg></button>
+        </div>
+        <p id="terreno-nubes-fecha" class="terreno-nubes-fecha vidrio" hidden></p>
+        <div class="terreno-brujula vidrio" aria-hidden="true"><i id="terreno-aguja"><b>N</b></i></div>
+        <div class="terreno-leyenda vidrio" id="terreno-leyenda" hidden>
+          <strong>Nivel de riesgo</strong>
+          <span><i style="background:#e84c4c"></i>■ Crítico</span>
+          <span><i style="background:#f18a59"></i>◆ Alto</span>
+          <span><i style="background:#fbb315"></i>▲ Moderado</span>
+          <span><i style="background:#16a36a"></i>● Bajo</span>
+          <span><i style="background:#3cc8eb"></i>Cauce</span>
+        </div>
+        <div class="terreno-ficha vidrio" aria-live="polite">
+          <strong id="terreno-nombre">Terreno</strong>
+          <small id="terreno-punto">Centro de la vista</small>
+          <dl>
+            <div><dt>Altitud</dt><dd id="terreno-altitud">—</dd></div>
+            <div><dt>Pendiente</dt><dd id="terreno-pendiente">—</dd></div>
+            <div><dt>Coordenadas</dt><dd id="terreno-coordenadas">—</dd></div>
+            <div><dt>Rango de altitud</dt><dd id="terreno-rango">—</dd></div>
+            <div><dt>Tamaño</dt><dd id="terreno-ancho">—</dd></div>
+          </dl>
+          <label class="terreno-exageracion">Exagerar el relieve <output id="terreno-exageracion-valor">× 1,5</output>
+            <input type="range" id="terreno-exageracion" min="1" max="6" step="0.5" value="1.5">
+          </label>
+        </div>
+      </div>
+      <div class="terreno-escena ciudad-escena" id="ciudad-escena" hidden>
+        <div id="ciudad-lienzo" class="terreno-lienzo" role="img" aria-label="Modelo 3D de los edificios y las calles"></div>
+        <p id="ciudad-estado" class="terreno-estado vidrio" role="status" hidden></p>
+        <div class="ciudad-modos vidrio" role="group" aria-label="Modo de recorrido">
+          <button class="activo" data-modo-ciudad="aereo">Vista aérea</button>
+          <button data-modo-ciudad="pie">A pie</button>
+        </div>
+        <div class="ciudad-mando" id="ciudad-mando" hidden>
+          <button class="vidrio" data-andar="girar-izq" aria-label="Girar a la izquierda">◀</button>
+          <div>
+            <button class="vidrio" data-andar="adelante" aria-label="Avanzar">▲</button>
+            <button class="vidrio" data-andar="atras" aria-label="Retroceder">▼</button>
+          </div>
+          <button class="vidrio" data-andar="girar-der" aria-label="Girar a la derecha">▶</button>
+          <div>
+            <button class="vidrio" data-andar="correr" aria-label="Correr mientras se mantiene pulsado">»</button>
+            <button class="vidrio" data-andar="saltar" aria-label="Saltar">⤒</button>
+          </div>
+        </div>
+        <canvas id="ciudad-minimapa" class="ciudad-minimapa" width="176" height="176" aria-label="Minimapa de las calles cercanas" hidden></canvas>
+        <div class="ciudad-velocidad vidrio" id="ciudad-velocidad" hidden>
+          <strong id="ciudad-kmh">0</strong><span>km/h</span>
+          <em id="ciudad-andar" role="status">De pie</em>
+          <div class="ciudad-ritmo" role="group" aria-label="Velocidad del recorrido">
+            <button data-ritmo="-1" aria-label="Más lento">−</button><b id="ciudad-ritmo">×1</b><button data-ritmo="1" aria-label="Más rápido">+</button>
+          </div>
+        </div>
+        <div class="ciudad-refugio vidrio" id="ciudad-refugio" role="status" hidden>
+          <span id="ciudad-refugio-titulo">Refugio más cercano</span>
+          <strong id="ciudad-refugio-nombre">—</strong>
+          <small id="ciudad-refugio-distancia"></small>
+        </div>
+        <div class="ciudad-teclas" id="ciudad-teclas" hidden>
+          <div class="teclas-wasd" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+          <ul>
+            <li><kbd>Shift</kbd> Correr</li>
+            <li><kbd>Espacio</kbd> Saltar</li>
+            <li><kbd>+</kbd><kbd>−</kbd> Velocidad</li>
+            <li><kbd>Rueda</kbd> Zoom</li>
+            <li><kbd>L</kbd> Lluvia</li>
+            <li><button id="ciudad-camara" type="button"><kbd>C</kbd> Cámara</button></li>
+          </ul>
+          <p>Arrastre para mirar alrededor</p>
+        </div>
+        <div class="terreno-ficha ciudad-ficha vidrio" aria-live="polite">
+          <strong id="ciudad-nombre">Ciudad</strong>
+          <small id="ciudad-conteo">—</small>
+          <label class="terreno-exageracion">Nivel de agua <output id="ciudad-agua-valor">0 cm</output>
+            <input type="range" id="ciudad-agua" min="0" max="200" step="5" value="0">
+          </label>
+          <small id="ciudad-agua-altura">Calle seca</small>
+          <small id="ciudad-agua-origen"></small>
+          <button id="ciudad-llover" class="boton-chip ciudad-llover" type="button">Simular lluvia</button>
+          <small id="ciudad-lluvia-estado" role="status"></small>
+          <button id="ciudad-reintentar" class="boton-chip" type="button" hidden>Reintentar descarga</button>
+        </div>
+        <p id="ciudad-ayuda" class="ciudad-ayuda vidrio"></p>
+      </div>
+      <p class="terreno-fuentes solo-ciudad" hidden>Edificios y calles: © colaboradores de OpenStreetMap (licencia ODbL). Los peatones, carros y buses son figurantes que recorren las calles reales; no representan el tránsito del momento. Los refugios en verde son edificios de dos o más pisos elegidos por el programa para practicar; no son albergues oficiales. Las palmeras, los carros, los buses, los semáforos y los postes de luz (modelados en Blender por el equipo) y los pasos cebra se colocan de forma automática; no marcan su posición real ni los tiempos reales de los semáforos. Imágenes: Esri, Maxar, Earthstar Geographics. La altura usa los pisos anotados en OpenStreetMap y, donde faltan, se asume una casa de uno o dos pisos. El agua es la de la simulación demostrativa, no una medición.</p>
+      <p class="terreno-fuentes solo-terreno">Elevación: Terrain Tiles (datos abiertos SRTM y otros, alojados en AWS). Imágenes: Esri, Maxar, Earthstar Geographics. Las zonas de riesgo son las de la simulación demostrativa del escenario.</p>
     </section>
 
     <!-- ============ Vista: capacitaciones ============ -->
@@ -610,6 +939,10 @@
       <label class="control-select">Reportado por
         <input name="reportado_por" class="campo" maxlength="60" value="Anónimo">
       </label>
+      <label class="control-select">Fotografía (opcional)
+        <input name="foto" id="incidente-foto" class="campo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <img id="incidente-foto-previa" class="foto-previa" alt="Vista previa de la fotografía" hidden>
       <div class="acciones">
         <button class="boton" value="cancelar" formnovalidate>Cancelar</button>
         <button class="boton primario" value="guardar">Guardar</button>
@@ -655,6 +988,21 @@
     <div class="alarma-acciones">
       <button class="boton-mini" id="alarma-ver">Ver alertas</button>
       <button class="boton-cerrar" id="alarma-cerrar" aria-label="Cerrar la notificación"><svg class="icono"><use href="#i-cerrar"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Notificación de zonas seguras -->
+  <div class="notificacion-zonas" id="notificacion-zonas" role="status" hidden>
+    <span class="alarma-icono"><svg class="icono"><use href="#i-pin"/></svg></span>
+    <div class="alarma-cuerpo">
+      <strong id="zonas-titulo">Zonas seguras</strong>
+      <span id="zonas-texto"></span>
+      <span class="alarma-nota">Simulación · no son albergues oficiales · emergencias reales: ECU 911</span>
+    </div>
+    <div class="alarma-acciones">
+      <button class="boton-mini" id="zonas-ruta">Ver ruta</button>
+      <button class="boton-mini" id="zonas-preguntar">Preguntar a Tamya</button>
+      <button class="boton-cerrar" id="zonas-cerrar" aria-label="Cerrar la notificación"><svg class="icono"><use href="#i-cerrar"/></svg></button>
     </div>
   </div>
 
