@@ -4,6 +4,8 @@
 // es la imagen satelital de Esri. La altura usa los pisos anotados en OpenStreetMap; cuando no
 // hay dato se asume una casa de uno o dos pisos. El agua es la lámina de la simulación.
 import * as THREE from "../vendor/three/three.module.min.js";
+import { GLTFLoader } from "../vendor/three/jsm/loaders/GLTFLoader.js";
+import { clone as clonarConEsqueleto } from "../vendor/three/jsm/utils/SkeletonUtils.js";
 import { escuchar, estado } from "./estado.js";
 import { lugarActual } from "./terreno3d.js";
 import { $, $$, numero } from "./ui.js";
@@ -21,6 +23,7 @@ const PAREDES = [
   0xf2e6c8, 0xbfe3d0, 0xf4d9a8, 0xcfe0ee, 0xf3c9b4, 0xe9e4d8, 0xd6e8b8, 0xf0d7df, 0xc8d6e6, 0xf7efc4,
 ];
 const TECHOS = [0x8d4a3a, 0x6f7780, 0x9a5b45, 0x55606b, 0xa8674c];
+const GIRO_MODELO = 0;      // giro para que el modelo mire hacia donde camina
 const GRAVEDAD = 22, SALTO = 7.2;
 const VEL_CAMINAR = 1.5, VEL_CORRER = 5.2;   // metros por segundo
 
@@ -37,7 +40,11 @@ let animando = false;
 const teclas = new Set();
 const persona = { x: 0, y: 0, z: 0, vy: 0, giro: 0, inclinacion: 0, rumbo: 0, fase: 0, mov: 0, corre: 0, velocidad: 0 };
 const camaraPie = { elevacion: 0.24, distancia: 5.2, primera: false, ritmo: 1 };
-let personaje = null;      // figura que camina {grupo, cuerpo, piernas, rodillas, brazos, codos}
+let personaje = null;      // figura que camina: modelo articulado o, si no carga, figura de piezas
+let modeloPersona = null;  // modelo humano animado {escena, caminar, reposo, escala, base}
+let cargaModelo = null;
+const ALTURA_PERSONA = 1.72;
+const CABELLOS = [0x0b0906, 0x24160c, 0x4a2c14, 0x15100c, 0x6b4a2a];
 let vida = null;           // grupo con los peatones, los carros y los buses
 let vias = [];             // tramos de calle dentro del barrio {puntos, tipo, ancho, carro}
 let cruces = new Map();    // punto de calle -> vías que pasan por él
@@ -47,8 +54,8 @@ const lluvia = { activa: false, fuerza: 0, subiendo: false, objetivo: 0, bajando
 const CIELO_SECO = new THREE.Color(0xbfdcf2), CIELO_LLUVIA = new THREE.Color(0x7f8b97);
 const SUELO_SECO = new THREE.Color(0xffffff), SUELO_MOJADO = new THREE.Color(0x8f98a3);
 const ROPA = [0xd9463e, 0xf2b632, 0x3fa46a, 0x8a5cd6, 0xf28a3c, 0xe8e8e8, 0x2f6fd0, 0xd65c9a, 0x3bb7b0];
-const PANTALONES = [0x1f2f52, 0x3a3a3a, 0x5a4632, 0x2c4a3a, 0x6b7280];
-const PIELES = [0xc58c62, 0x9c6b47, 0xe0b08a, 0x7a4f33];
+const PANTALONES = [0x1f2f52, 0x3a3a3a, 0x5a4632, 0x2c4a3a, 0x6b7280, 0xe6c9d8, 0xd9d2c0];
+const PIELES = [0x7a4526, 0x9c6238, 0xb9794a, 0x5e3620, 0xc98a5e];
 const CARROS = [0xd8dde3, 0x2b2f36, 0xb3261e, 0x1f5fbf, 0xf2c230, 0x8a8f96, 0xffffff, 0x2e7d4f];
 const BUSES = [0x1976d2, 0xd32f2f, 0x2e9e5b];
 let sol = null;
@@ -94,9 +101,23 @@ function crearEscena() {
   escena.add(sol, sol.target);
   grupo = new THREE.Group();
   escena.add(grupo);
-  personaje = crearPersonaje();
-  personaje.grupo.visible = false;
-  escena.add(personaje.grupo);
+  // modelo humano animado (CC BY 4.0, ver assets/modelos/CREDITOS.md); si no carga se usan figuras de piezas
+  cargaModelo = new GLTFLoader().loadAsync("assets/modelos/persona.glb").then((gltf) => {
+    // la estatura se mide con el esqueleto: de los pies a la coronilla
+    gltf.scene.updateMatrixWorld(true);
+    let bajo = Infinity, alto = -Infinity;
+    const punto = new THREE.Vector3();
+    gltf.scene.traverse((o) => {
+      if (!o.isBone) return;
+      o.getWorldPosition(punto);
+      if (punto.y < bajo) bajo = punto.y;
+      if (punto.y > alto) alto = punto.y;
+    });
+    const escala = ALTURA_PERSONA / ((alto - bajo) * 1.04);
+    const clip = (nombre) => gltf.animations.find((a) => a.name === nombre);
+    modeloPersona = { escena: gltf.scene, caminar: clip("Walking"), reposo: clip("Idle"), escala, base: -bajo * escala };
+    if (!modeloPersona.caminar || !modeloPersona.reposo) modeloPersona = null;
+  }).catch(() => { modeloPersona = null; });
   vida = new THREE.Group();
   escena.add(vida);
   gotas = crearGotas();
@@ -109,6 +130,7 @@ function crearEscena() {
 // ---------------------------------------------------------------- personaje
 // Figura sencilla hecha con piezas: se anima moviendo caderas, rodillas, hombros y codos
 function crearPersonaje(colores = {}) {
+  if (modeloPersona) return crearPersonaModelo(colores);
   const material = (color) => new THREE.MeshLambertMaterial({ color });
   const piel = material(colores.piel ?? 0xc58c62), camisa = material(colores.camisa ?? 0x2f9bdc);
   const pantalon = material(colores.pantalon ?? 0x1f2f52);
@@ -165,12 +187,41 @@ function crearPersonaje(colores = {}) {
   return { grupo, cuerpo, piernas, rodillas, brazos, codos };
 }
 
+// Persona con esqueleto: una copia del modelo con sus animaciones de reposo y de caminar.
+// A los peatones se les cambia el color de la camiseta, el short, el cabello y la piel.
+function crearPersonaModelo(colores) {
+  const grupo = new THREE.Group(), cuerpo = new THREE.Group();
+  const interior = clonarConEsqueleto(modeloPersona.escena);
+  interior.scale.multiplyScalar(modeloPersona.escala);
+  interior.position.y = modeloPersona.base;
+  interior.rotation.y = GIRO_MODELO;
+  const cambios = colores.camisa ? { "T-shirt": colores.camisa, short: colores.pantalon, hair: colores.pelo, skin: colores.piel } : {};
+  interior.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.frustumCulled = false;
+    const tono = cambios[o.material.name];
+    if (tono !== undefined) { o.material = o.material.clone(); o.material.color.setHex(tono); }
+  });
+  cuerpo.add(interior);
+  grupo.add(cuerpo);
+  const mezclador = new THREE.AnimationMixer(interior);
+  const caminar = mezclador.clipAction(modeloPersona.caminar);
+  const reposo = mezclador.clipAction(modeloPersona.reposo);
+  caminar.timeScale = 0;          // el paso lo marca la distancia recorrida, no el reloj
+  reposo.time = Math.random() * modeloPersona.reposo.duration;
+  caminar.play();
+  reposo.play();
+  return { grupo, cuerpo, mezclador, caminar, reposo, duracion: modeloPersona.caminar.duration };
+}
+
 function animarPersonaje(dt) {
+  if (!personaje) return;
   const figura = personaje.grupo;
   figura.visible = modo === "pie" && !camaraPie.primera;
   figura.position.set(persona.x, persona.y, persona.z);
   girarHacia(figura, persona.rumbo, dt * 12);
-  moverFigura(personaje, persona);
+  moverFigura(personaje, persona, dt);
 }
 
 // Gira un objeto hacia un rumbo por el lado más corto
@@ -181,7 +232,18 @@ function girarHacia(objeto, rumbo, cuanto) {
 }
 
 // Pose de una figura según su paso: fase del andar, cuánto se mueve, si corre y si está en el aire
-function moverFigura(figura, paso) {
+function moverFigura(figura, paso, dt = 0.016) {
+  if (figura.mezclador) {
+    // el ciclo de caminar avanza con la distancia recorrida (los pies no patinan) y se mezcla
+    // con la postura de reposo cuando la persona se detiene
+    const vuelta = (paso.fase / (Math.PI * 2)) % 1;
+    figura.caminar.time = (vuelta < 0 ? vuelta + 1 : vuelta) * figura.duracion;
+    figura.caminar.setEffectiveWeight(paso.mov);
+    figura.reposo.setEffectiveWeight(1 - paso.mov);
+    figura.mezclador.update(dt);
+    figura.cuerpo.rotation.x = 0.14 * paso.corre * paso.mov;
+    return;
+  }
   const { cuerpo, piernas, rodillas, brazos, codos } = figura;
   const m = paso.mov, c = paso.corre;
   const amplitud = (0.5 + 0.42 * c) * m;
@@ -466,14 +528,17 @@ function pintarMinimapa(ahora) {
   ctx.fillRect(0, 0, lado, lado);
   ctx.drawImage(minimapa.lienzo, cx - radio, cy - radio, radio * 2, radio * 2, 0, 0, lado, lado);
   const porMetro = lado / 240;
+  let cercanos = 0;
   for (const a of agentes) {
     const mx = lado / 2 + (a.x - persona.x) * porMetro, my = lado / 2 + (a.z - persona.z) * porMetro;
     if (mx < 0 || my < 0 || mx > lado || my > lado) continue;
+    cercanos++;
     ctx.fillStyle = a.tipo === "peaton" ? "#7fd3ff" : a.tipo === "bus" ? "#ff9f43" : "#ffe066";
     ctx.beginPath();
     ctx.arc(mx, my, a.tipo === "peaton" ? 2 : a.tipo === "bus" ? 4.5 : 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
+  destino.dataset.cercanos = cercanos;
   ctx.translate(lado / 2, lado / 2);
   ctx.rotate(Math.atan2(Math.sin(persona.rumbo), -Math.cos(persona.rumbo)));
   ctx.fillStyle = "#ff5a4d";
@@ -500,7 +565,7 @@ const claveCruce = (q) => `${Math.round(q[0])},${Math.round(q[1])}`;
 const enSuelo = (x, z) => x > limites.oeste && x < limites.este && z > limites.norte && z < limites.sur;
 
 function construirCalles(calles, aMetros) {
-  const posiciones = [];
+  const posiciones = [], rayas = [];
   for (const c of calles) {
     const mitad = (ANCHOS[c.tags.highway] ?? 5) / 2;
     const p = c.geometry.map((q) => aMetros(q.lon, q.lat));
@@ -518,6 +583,15 @@ function construirCalles(calles, aMetros) {
       if (!largo || !enSuelo(x1, z1) || !enSuelo(x2, z2)) continue;
       const nx = (-(z2 - z1) / largo) * mitad, nz = ((x2 - x1) / largo) * mitad;
       const y = 0.07;
+      // raya discontinua al centro de las calles con dos carriles
+      if (mitad >= 3 && PARA_CARROS.has(c.tags.highway)) {
+        const ux = (x2 - x1) / largo, uz = (z2 - z1) / largo, rx = -uz * 0.07, rz = ux * 0.07;
+        for (let d = 2; d + 3 < largo; d += 8) {
+          const ax = x1 + ux * d, az = z1 + uz * d, bx = ax + ux * 3, bz = az + uz * 3;
+          rayas.push(ax + rx, 0.1, az + rz, ax - rx, 0.1, az - rz, bx + rx, 0.1, bz + rz,
+            ax - rx, 0.1, az - rz, bx - rx, 0.1, bz - rz, bx + rx, 0.1, bz + rz);
+        }
+      }
       posiciones.push(
         x1 + nx, y, z1 + nz, x1 - nx, y, z1 - nz, x2 + nx, y, z2 + nz,
         x1 - nx, y, z1 - nz, x2 - nx, y, z2 - nz, x2 + nx, y, z2 + nz,
@@ -533,34 +607,59 @@ function construirCalles(calles, aMetros) {
   geometria.computeVertexNormals();
   mallaCalles.receiveShadow = true;
   grupo.add(mallaCalles);
+  if (rayas.length) {
+    const geoRayas = new THREE.BufferGeometry();
+    geoRayas.setAttribute("position", new THREE.Float32BufferAttribute(rayas, 3));
+    grupo.add(new THREE.Mesh(geoRayas, new THREE.MeshBasicMaterial({ color: 0xf1e6b0, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
+  }
 }
 
 // ---------------------------------------------------------------- vida de la calle
+// Silueta lateral extruida a lo ancho: da forma de carro o de bus en lugar de una caja
+function perfilExtruido(puntos, ancho) {
+  const forma = new THREE.Shape(puntos.map(([x, y]) => new THREE.Vector2(x, y)));
+  const geometria = new THREE.ExtrudeGeometry(forma, { depth: ancho, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 });
+  geometria.translate(0, 0, -ancho / 2);
+  geometria.rotateY(-Math.PI / 2);
+  return geometria;
+}
+
 function crearVehiculo(bus) {
   const g = new THREE.Group();
-  const largo = bus ? 10.5 : 4.2, ancho = bus ? 2.5 : 1.8, alto = bus ? 2.6 : 0.72, piso = bus ? 0.5 : 0.38;
   const lista = bus ? BUSES : CARROS;
-  const pieza = (geometria, color, x, y, z, basico = false) => {
-    const malla = new THREE.Mesh(geometria, basico ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshLambertMaterial({ color }));
+  const color = lista[Math.floor(Math.random() * lista.length)];
+  const pieza = (geometria, tono, x = 0, y = 0, z = 0, basico = false) => {
+    const malla = new THREE.Mesh(geometria, basico ? new THREE.MeshBasicMaterial({ color: tono }) : new THREE.MeshLambertMaterial({ color: tono }));
     malla.position.set(x, y, z);
     malla.castShadow = !basico;
     g.add(malla);
     return malla;
   };
-  pieza(new THREE.BoxGeometry(ancho, alto, largo), lista[Math.floor(Math.random() * lista.length)], 0, piso + alto / 2, 0);
+  const largo = bus ? 10.6 : 4.3, ancho = bus ? 2.5 : 1.76, m = largo / 2;
   if (bus) {
-    pieza(new THREE.BoxGeometry(ancho + 0.04, 0.95, largo * 0.93), 0x1d2733, 0, piso + alto * 0.63, 0);
-    pieza(new THREE.BoxGeometry(ancho * 0.9, 0.12, largo * 0.96), 0xf2f2f2, 0, piso + alto + 0.06, 0);
+    pieza(perfilExtruido([[-m, 0.45], [m, 0.45], [m, 1.5], [m - 0.25, 3.0], [m - 0.6, 3.12], [-m + 0.2, 3.12], [-m, 2.95]], ancho), color);
+    pieza(perfilExtruido([[-m + 0.5, 1.7], [m - 0.75, 1.7], [m - 0.3, 2.72], [-m + 0.5, 2.72]], ancho + 0.14), 0x16202b);
+    pieza(new THREE.BoxGeometry(ancho + 0.16, 0.16, largo * 0.9), 0xf4f4f4, 0, 1.36, 0);
+    pieza(new THREE.BoxGeometry(ancho * 0.8, 0.1, largo * 0.8), 0xe9e9e9, 0, 3.22, 0);
   } else {
-    pieza(new THREE.BoxGeometry(ancho * 0.86, 0.56, largo * 0.52), 0x1d2733, 0, piso + alto + 0.28, -0.25);
+    pieza(perfilExtruido([
+      [-m, 0.34], [m, 0.34], [m, 0.72], [m - 0.3, 0.86], [0.95, 0.96], [0.42, 1.4], [-1.0, 1.44], [-1.62, 1.02], [-m, 0.94],
+    ], ancho), color);
+    pieza(perfilExtruido([[0.84, 1.0], [0.4, 1.34], [-0.96, 1.38], [-1.46, 1.04]], ancho + 0.13), 0x16202b);
   }
   const radio = bus ? 0.5 : 0.33;
-  const rueda = new THREE.CylinderGeometry(radio, radio, 0.28, 12);
-  rueda.rotateZ(Math.PI / 2);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) pieza(rueda, 0x16181c, x * (ancho / 2 - 0.05), radio, z * largo * 0.32);
+  const llanta = new THREE.CylinderGeometry(radio, radio, 0.26, 16);
+  llanta.rotateZ(Math.PI / 2);
+  const aro = new THREE.CylinderGeometry(radio * 0.55, radio * 0.55, 0.28, 12);
+  aro.rotateZ(Math.PI / 2);
   for (const x of [-1, 1]) {
-    pieza(new THREE.BoxGeometry(0.34, 0.16, 0.06), 0xfff3b8, x * ancho * 0.32, piso + 0.3, largo / 2 + 0.01, true);
-    pieza(new THREE.BoxGeometry(0.34, 0.14, 0.06), 0xd9342b, x * ancho * 0.32, piso + 0.3, -largo / 2 - 0.01, true);
+    for (const z of [-1, 1]) {
+      pieza(llanta, 0x15171a, x * (ancho / 2 - 0.02), radio, z * largo * 0.31);
+      pieza(aro, 0xb9bec5, x * (ancho / 2), radio, z * largo * 0.31);
+    }
+    const alto = bus ? 0.95 : 0.62;
+    pieza(new THREE.BoxGeometry(0.36, 0.15, 0.08), 0xfff3b8, x * ancho * 0.33, alto, m + 0.03, true);
+    pieza(new THREE.BoxGeometry(0.36, 0.13, 0.08), 0xd9342b, x * ancho * 0.33, alto + 0.1, -m - 0.03, true);
   }
   return g;
 }
@@ -600,7 +699,9 @@ function poblar() {
     crear("bus", anchas.length ? anchas : deCarro, { grupo: crearVehiculo(true), rapidez: 5.5 + Math.random() * 1.5, paso: 0 });
   }
   for (let n = 0; n < Math.min(30, dePeaton.length * 2); n++) {
-    const figura = crearPersonaje({ camisa: azar(ROPA), pantalon: azar(PANTALONES), piel: azar(PIELES), pelo: Math.random() < 0.2 ? 0x6b4a2a : 0x1c1410 });
+    const figura = crearPersonaje({
+      camisa: azar(ROPA), pantalon: azar(PANTALONES), piel: azar(PIELES), pelo: azar(CABELLOS),
+    });
     figura.grupo.scale.setScalar(0.92 + Math.random() * 0.14);
     crear("peaton", dePeaton, {
       grupo: figura.grupo, figura, rapidez: 1.1 + Math.random() * 0.5,
@@ -704,7 +805,7 @@ function moverAgentes(dt) {
     colocarAgente(a, dt * (a.tipo === "peaton" ? 8 : 5));
     if (a.tipo === "peaton") {
       a.paso.fase += rapidez * dt * (Math.PI * 2) / 1.45;
-      moverFigura(a.figura, a.paso);
+      if (a.grupo.visible) moverFigura(a.figura, a.paso, dt);
     }
   }
 }
@@ -822,6 +923,13 @@ function ponerAgua(metros, automatico = false) {
 async function construir(lugar) {
   if (!listo) { crearEscena(); listo = true; }
   const numero_pedido = ++pedido;
+  await cargaModelo;
+  if (numero_pedido !== pedido) return;
+  if (!personaje) {
+    personaje = crearPersonaje();
+    personaje.grupo.visible = false;
+    escena.add(personaje.grupo);
+  }
   estadoCarga(`Descargando edificios y calles de ${lugar.nombre}…`);
   $("#ciudad-nombre").textContent = lugar.nombre;
   $("#ciudad-conteo").textContent = "Cargando…";
@@ -1118,7 +1226,7 @@ function conectarControles() {
   const escribiendo = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range";
   window.addEventListener("keydown", (e) => {
     if (!animando || modo !== "pie" || escribiendo(e)) return;
-    const tecla = e.key.toLowerCase();
+    const tecla = (e.key ?? "").toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "shift", " "].includes(tecla)) {
       teclas.add(tecla);
       if (tecla.startsWith("arrow") || tecla === " ") e.preventDefault();
@@ -1130,7 +1238,7 @@ function conectarControles() {
       cambiarRitmo(tecla === "+" ? 1 : -1);
     }
   });
-  window.addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
+  window.addEventListener("keyup", (e) => teclas.delete((e.key ?? "").toLowerCase()));
   window.addEventListener("blur", () => teclas.clear());
 
   $$("[data-andar]").forEach((b) => {
